@@ -8804,8 +8804,66 @@ if (katSel === 'BIAS') {
           return;
         }
 
+        const snap = await getDocs(collection(db, COL_KOHORT));
+        const activeVaccineKeys = filterAntigen === 'ALL' ? getActiveVaccineKeysByCategory(katSel) : [filterAntigen];
+        const filteredDocs = [];
+
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          const matchDesa = (desaSel === 'ALL' || (d.desa && d.desa.toLowerCase() === desaSel.toLowerCase()));
+          let hasMatchingVaccineInKat = false;
+          activeVaccineKeys.forEach(vKey => {
+            const fieldKey = `vaksin_${vKey.replace(/[\s\(\)<>-]/g, '_')}`;
+            const vDate = d[fieldKey] || (d.jenis_imunisasi === vKey ? d.tanggal_pelayanan : null);
+            if (isVaccineGivenExactMonth(vDate, thn, bln)) {
+              hasMatchingVaccineInKat = true;
+            }
+          });
+          if (matchDesa && hasMatchingVaccineInKat) {
+            filteredDocs.push(d);
+          }
+        });
+
+        const vTotals = {};
+        activeVaccineKeys.forEach(v => vTotals[v] = 0);
+        let rowsHtml = '';
+        filteredDocs.forEach((d, i) => {
+          let vCols = '';
+          const jsonString = encodeURIComponent(JSON.stringify(d));
+          activeVaccineKeys.forEach(vKey => {
+            const fieldKey = `vaksin_${vKey.replace(/[\s\(\)<>-]/g, '_')}`;
+            const val = d[fieldKey] || (d.jenis_imunisasi === vKey ? d.tanggal_pelayanan : null);
+            if (isVaccineGivenExactMonth(val, thn, bln)) {
+              vTotals[vKey] += 1;
+              vCols += `<td><span class="v-given">✓ (${val})</span></td>`;
+            } else {
+              vCols += `<td style="color:#CBD5E1;">-</td>`;
+            }
+          });
+          rowsHtml += `<tr><td class="sticky-col-0">${i + 1}</td><td class="sticky-col-1">${d.nama_anak}</td><td class="sticky-col-2">${d.tgl_lahir || '-'}</td><td>${d.jk || '-'}</td><td>${d.nama_ibu || '-'}</td><td>${d.wa_anak || '-'}</td><td>${d.desa || '-'}</td>${vCols}<td><button class="btn btn-warning" onclick="goToEdit('${jsonString}')" style="padding:4px 8px; font-size:0.75rem;"><i class="fas fa-edit"></i> Edit</button></td></tr>`;
+        });
+
+        let totalColsHtml = '';
+        activeVaccineKeys.forEach(vKey => {
+          totalColsHtml += `<td style="text-align:center; font-weight:800; color:var(--primary);">${vTotals[vKey]}</td>`;
+        });
+        let headerVColsHtml = '';
+        activeVaccineKeys.forEach(vKey => {
+          headerVColsHtml += `<th>${vKey}</th>`;
+        });
+
+        const htmlOut = `<div style="margin-bottom:10px; background:#F0F7FF; padding:10px 12px; border-radius:8px; font-size:0.82rem;"><strong>Periode:</strong> ${bln === 'ALL' ? 'Semua Bulan' : 'Bulan ' + BULAN_NAME_MAP[bln]} ${thn === 'ALL' ? 'Semua Tahun' : thn} | <strong>Desa:</strong> ${desaSel === 'ALL' ? 'Semua Desa' : desaSel} | <strong>Kategori:</strong> ${katSel} | <strong>Antigen:</strong> ${filterAntigen === 'ALL' ? 'Semua dalam kategori' : filterAntigen}</div><table class="kohort-table"><thead><tr><th class="sticky-col-0" rowspan="2">No</th><th class="sticky-col-1" rowspan="2">Nama Sasaran</th><th class="sticky-col-2" rowspan="2">Tgl Lahir</th><th rowspan="2">L/P</th><th rowspan="2">Orang Tua/Suami</th><th rowspan="2">WhatsApp</th><th rowspan="2">Desa</th><th colspan="${activeVaccineKeys.length}">Imunisasi Terfilter</th><th rowspan="2">Aksi</th></tr><tr>${headerVColsHtml}</tr></thead><tbody>${rowsHtml || '<tr><td colspan="36" style="text-align:center;">Tidak ada data pada filter ini.</td></tr>'}</tbody><tfoot><tr style="background:#E2E8F0; font-weight:bold;"><td class="sticky-col-1" colspan="7" style="text-align:left; color:var(--accent);">TOTAL DOSIS DIBERIKAN:</td>${totalColsHtml}<td>-</td></tr></tfoot></table>`;
+        container.innerHTML = htmlOut;
+        updateKumulatifBadge(filteredDocs.length, 'Sasaran');
+        kumulatifLoadedForKey = getKumulatifFilterKey();
+      } catch (err) {
+        container.innerHTML = `<p style="color:red; text-align:center;">Error: ${err.message}</p>`;
+      }
+    }
+
     // =========================================================================
     // HELPER PEMUAT EXCELJS OTOMATIS (CADANGAN JIKA CDN LAMBAT)
+    // =========================================================================
     // =========================================================================
     async function ensureExcelJSReady() {
       if (window.ExcelJS) return window.ExcelJS;

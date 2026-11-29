@@ -1093,6 +1093,311 @@
     grid-template-columns: 1fr !important;
   }
 }
+    /* === MULAI PATCH CSS TAB 2 / BIAS V2 (PUSKESMAS MELATA) === */
+#bias-v2-root {
+  --bv2-primary: #0f766e;
+  --bv2-primary-dark: #115e59;
+  --bv2-primary-light: #ccfbf1;
+  --bv2-bg: #f8fafc;
+  --bv2-card: #ffffff;
+  --bv2-border: #e2e8f0;
+  --bv2-text: #1e293b;
+  --bv2-muted: #64748b;
+  --bv2-success: #16a34a;
+  --bv2-success-bg: #dcfce7;
+  --bv2-danger: #dc2626;
+  --bv2-danger-bg: #fee2e2;
+  --bv2-warn: #d97706;
+  --bv2-warn-bg: #fef3c7;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--bv2-text);
+  padding: 12px 0 28px;
+}
+#bias-v2-root * { box-sizing: border-box; }
+
+/* Mode Switcher 3 Opsi */
+.bv2-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bv2-card);
+  border: 1px solid var(--bv2-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.bv2-mode-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bv2-primary-dark);
+}
+.bv2-mode-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bv2-mode-btn {
+  border: 1px solid var(--bv2-border);
+  background: #f1f5f9;
+  color: var(--bv2-text);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.bv2-mode-btn.active {
+  background: var(--bv2-primary);
+  color: #fff;
+  border-color: var(--bv2-primary);
+}
+
+/* Alert Banner Jadwal Nasional */
+.bv2-alert {
+  background: linear-gradient(90deg, #eff6ff, #f0fdfa);
+  border: 1px solid #bae6fd;
+  border-left: 4px solid #0284c7;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.bv2-alert-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.bv2-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.bv2-pill-aug { background: #dbeafe; color: #1d4ed8; }
+.bv2-pill-nov { background: #fef3c7; color: #b45309; }
+
+/* Grid 6 Kartu KPI */
+.bv2-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+#bias-v2-root.mode-mobile .bv2-kpi-grid {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+}
+#bias-v2-root.mode-mobile .bv2-kpi-card {
+  min-width: 170px;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+.bv2-kpi-card {
+  background: var(--bv2-card);
+  border: 1px solid var(--bv2-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.03);
+}
+.bv2-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--bv2-muted);
+  margin-bottom: 4px;
+}
+.bv2-kpi-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--bv2-text);
+  line-height: 1.2;
+}
+.bv2-kpi-sub {
+  font-size: 11.5px;
+  color: var(--bv2-muted);
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.bv2-badge-safe {
+  background: var(--bv2-success-bg);
+  color: var(--bv2-success);
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.bv2-badge-warn {
+  background: var(--bv2-danger-bg);
+  color: var(--bv2-danger);
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* Panel & Kartu Umum */
+.bv2-panel {
+  background: var(--bv2-card);
+  border: 1px solid var(--bv2-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.bv2-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--bv2-border);
+}
+.bv2-panel-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bv2-primary-dark);
+  margin: 0;
+}
+
+/* Grid Kartu 23 Sekolah (Opsi 2 Quick-Pick) */
+.bv2-school-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+}
+.bv2-school-card {
+  border: 1px solid var(--bv2-border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s;
+  background: #fff;
+}
+.bv2-school-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0,0,0,.06);
+}
+.bv2-school-card.done {
+  border-left: 4px solid var(--bv2-success);
+  background: #f0fdf4;
+}
+.bv2-school-card.pending {
+  border-left: 4px solid var(--bv2-danger);
+  background: #fef2f2;
+}
+.bv2-sc-name { font-size: 12.5px; font-weight: 700; margin-bottom: 2px; }
+.bv2-sc-desa { font-size: 11px; color: var(--bv2-muted); }
+.bv2-sc-stat {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Filter & Form Grid */
+.bv2-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.bv2-field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--bv2-muted);
+  margin-bottom: 4px;
+}
+.bv2-input, .bv2-select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  background: #fff;
+  color: var(--bv2-text);
+}
+.bv2-input:focus, .bv2-select:focus {
+  outline: none;
+  border-color: var(--bv2-primary);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, .15);
+}
+
+/* Baris Input Kelas Dinamis */
+.bv2-kelas-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.8fr 0.8fr 0.8fr 0.8fr 0.8fr auto;
+  gap: 8px;
+  align-items: end;
+  background: #f8fafc;
+  border: 1px solid var(--bv2-border);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+@media (max-width: 768px) {
+  .bv2-kelas-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.bv2-do-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  background: #e2e8f0;
+}
+
+/* Tombol */
+.bv2-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bv2-btn-primary { background: var(--bv2-primary); color: #fff; }
+.bv2-btn-primary:hover { background: var(--bv2-primary-dark); }
+.bv2-btn-outline { background: #fff; color: var(--bv2-primary); border: 1px solid var(--bv2-primary); }
+.bv2-btn-danger { background: var(--bv2-danger-bg); color: var(--bv2-danger); padding: 7px 10px; }
+.bv2-btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+/* Tabel Responsif */
+.bv2-table-wrap { overflow-x: auto; }
+.bv2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.bv2-table th, .bv2-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--bv2-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.bv2-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+  color: var(--bv2-muted);
+  font-size: 11.5px;
+}
+.bv2-hidden { display: none !important; }
+/* === AKHIR PATCH CSS TAB 2 / BIAS V2 === */
   </style>
 </head>
 <body>
@@ -1925,35 +2230,155 @@
       </div>
     </section>
 <!-- TAB 2: BIAS -->
-    <section id="bias" class="tab-panel" style="display:none">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-          <h2 style="margin:0;"><i class="fas fa-school" style="color:var(--info)"></i> Form BIAS Anak Sekolah</h2>
-          <button type="button" class="btn btn-ghost" onclick="smoothScrollPage('down')" style="padding:5px 10px; font-size:0.78rem;">
-            <i class="fas fa-arrow-down"></i> Scroll Ke Bawah
-          </button>
-        </div>
-        <form id="biasForm">
-          <div class="grid">
-            <div class="form-group full-width">
-              <label>Nama Sekolah <span class="req">*</span></label>
-              <select id="sekolah" required><option value="">-- Pilih Sekolah --</option></select>
-            </div>
-            <div class="form-group full-width">
-              <h3 style="margin:8px 0; font-size:1rem; color:var(--accent);">Input Kelas BIAS</h3>
-              <div id="biasClassReportsContainer"><p class="muted">Pilih sekolah di atas untuk mengaktifkan form.</p></div>
-              <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
-                 <button type="button" id="addBiasClassButton" class="btn btn-info" disabled style="opacity:0.5"><i class="fas fa-plus-circle"></i> Tambah Input Kelas</button>
-              </div>
-            </div>
-          </div>
-          <div class="actions">
-            <button type="submit" class="btn btn-primary"><i class="fas fa-cloud-upload-alt"></i> Simpan BIAS</button>
-          </div>
-        </form>
-      </div>
-    </section>
+    <!-- === MULAI PATCH HTML TAB 2 / BIAS V2 === -->
+<div id="bias-v2-root">
+  <!-- Panel Simulasi 3 Mode Tampilan -->
+  <div class="bv2-mode-bar">
+    <div class="bv2-mode-title">Tampilan Tab 2 / BIAS — Puskesmas Melata</div>
+    <div class="bv2-mode-btns">
+      <button type="button" class="bv2-mode-btn active" data-mode="standard" onclick="BIAS_V2.setMode('standard')">
+        1. Lengkap & Sejajar Tab 1
+      </button>
+      <button type="button" class="bv2-mode-btn" data-mode="cards" onclick="BIAS_V2.setMode('cards')">
+        2. Kartu 23 Sekolah (Quick-Pick)
+      </button>
+      <button type="button" class="bv2-mode-btn" data-mode="mobile" onclick="BIAS_V2.setMode('mobile')">
+        3. Compact Mobile
+      </button>
+    </div>
+  </div>
 
+  <!-- Alert Banner Jadwal Nasional BIAS Kemenkes -->
+  <div class="bv2-alert">
+    <div>
+      <strong>Jadwal Nasional BIAS Kemenkes:</strong> Pastikan jenis vaksin sesuai bulan pelaksanaan kegiatan sekolah.
+    </div>
+    <div class="bv2-alert-badges">
+      <span class="bv2-pill bv2-pill-aug">AGUSTUS: MR (Kls 1) & HPV (Kls 5 & 6 Putri)</span>
+      <span class="bv2-pill bv2-pill-nov">NOVEMBER: DT (Kls 1) & Td (Kls 2 & 5)</span>
+    </div>
+  </div>
+
+  <!-- Grid 6 Kartu KPI Dinamis -->
+  <div class="bv2-kpi-grid" id="bv2-kpi-grid"></div>
+
+  <!-- Filter 13 Desa & 23 Sekolah -->
+  <div class="bv2-panel">
+    <div class="bv2-panel-head">
+      <h4 class="bv2-panel-title">Filter Wilayah (13 Desa) & 23 Sekolah</h4>
+      <button type="button" class="bv2-btn bv2-btn-outline bv2-btn-sm" onclick="BIAS_V2.resetFilter()">Reset Filter</button>
+    </div>
+    <div class="bv2-grid-4">
+      <div class="bv2-field">
+        <label>Filter Desa (13 Wilayah)</label>
+        <select id="bv2-filter-desa" class="bv2-select" onchange="BIAS_V2.onFilterChange()">
+          <option value="">Semua Desa (13 Desa)</option>
+        </select>
+      </div>
+      <div class="bv2-field">
+        <label>Filter Jenjang</label>
+        <select id="bv2-filter-jenjang" class="bv2-select" onchange="BIAS_V2.onFilterChange()">
+          <option value="">Semua Jenjang (SD / MI)</option>
+          <option value="SD">SD Negeri / Swasta</option>
+          <option value="MI">Madrasah Ibtidaiyah (MI)</option>
+        </select>
+      </div>
+      <div class="bv2-field">
+        <label>Filter Sekolah (23 Sekolah)</label>
+        <select id="bv2-filter-sekolah" class="bv2-select" onchange="BIAS_V2.onFilterChange()">
+          <option value="">Semua Sekolah (23 Sekolah)</option>
+        </select>
+      </div>
+      <div class="bv2-field">
+        <label>Filter Bulan / Periode</label>
+        <select id="bv2-filter-periode" class="bv2-select" onchange="BIAS_V2.onFilterChange()">
+          <option value="">Semua Periode BIAS</option>
+          <option value="Agustus">Agustus (MR & HPV)</option>
+          <option value="November">November (DT & Td)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel Khusus Opsi 2: Grid Kartu 23 Sekolah Quick-Pick -->
+  <div class="bv2-panel bv2-hidden" id="bv2-quickpick-panel">
+    <div class="bv2-panel-head">
+      <h4 class="bv2-panel-title">Status 23 Sekolah (Klik Kartu untuk Langsung Input ke Form)</h4>
+      <span style="font-size:12px;color:#64748b;">Hijau = Sudah Input | Merah = Belum Input</span>
+    </div>
+    <div class="bv2-school-grid" id="bv2-school-grid"></div>
+  </div>
+
+  <!-- Form Input BIAS Anak Sekolah -->
+  <div class="bv2-panel" id="bv2-form-panel">
+    <div class="bv2-panel-head">
+      <h4 class="bv2-panel-title">Form Input Capaian BIAS Anak Sekolah</h4>
+      <button type="button" class="bv2-btn bv2-btn-outline bv2-btn-sm" id="bv2-toggle-form-btn" onclick="BIAS_V2.toggleAccordion('bv2-form-body')">
+        Sembunyikan / Buka Form
+      </button>
+    </div>
+    <div id="bv2-form-body">
+      <div class="bv2-grid-4" style="margin-bottom:12px;">
+        <div class="bv2-field">
+          <label>Tanggal Pelaksanaan</label>
+          <input type="date" id="bv2-tgl" class="bv2-input">
+        </div>
+        <div class="bv2-field">
+          <label>Desa Lokasi Sekolah</label>
+          <select id="bv2-form-desa" class="bv2-select" onchange="BIAS_V2.syncFormSekolah()">
+            <option value="">-- Pilih Desa --</option>
+          </select>
+        </div>
+        <div class="bv2-field">
+          <label>Nama Sekolah (SD / MI)</label>
+          <select id="bv2-form-sekolah" class="bv2-select">
+            <option value="">-- Pilih Sekolah --</option>
+          </select>
+        </div>
+        <div class="bv2-field">
+          <label>Periode Kegiatan BIAS</label>
+          <select id="bv2-form-periode" class="bv2-select">
+            <option value="Agustus">Agustus (MR & HPV)</option>
+            <option value="November">November (DT & Td)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:12.5px;color:#334155;">Rincian Sasaran & Capaian per Kelas (Drop Out Otomatis)</strong>
+        <button type="button" class="bv2-btn bv2-btn-outline bv2-btn-sm" onclick="BIAS_V2.addKelasRow()">
+          + Tambah Input Kelas
+        </button>
+      </div>
+
+      <div id="bv2-kelas-container"></div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="bv2-btn bv2-btn-outline" onclick="BIAS_V2.resetForm()">Bersihkan Form</button>
+        <button type="button" class="bv2-btn bv2-btn-primary" onclick="BIAS_V2.simpanBias()">Simpan BIAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel Tabel Monitoring -->
+  <div class="bv2-panel">
+    <div class="bv2-panel-head">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button type="button" class="bv2-mode-btn active" id="bv2-tab-riwayat-btn" onclick="BIAS_V2.switchTable('riwayat')">
+          Riwayat Input BIAS Terbaru
+        </button>
+        <button type="button" class="bv2-mode-btn" id="bv2-tab-kelengkapan-btn" onclick="BIAS_V2.switchTable('kelengkapan')">
+          Status Kelengkapan 23 Sekolah
+        </button>
+      </div>
+      <span id="bv2-table-info" style="font-size:12px;color:#64748b;"></span>
+    </div>
+
+    <div id="bv2-table-riwayat" class="bv2-table-wrap"></div>
+    <div id="bv2-table-kelengkapan" class="bv2-table-wrap bv2-hidden"></div>
+  </div>
+</div>
+<!-- === AKHIR PATCH HTML TAB 2 / BIAS V2 === -->
 <!-- TAB 3: CATCH UP -->
     <section id="catchup" class="tab-panel" style="display:none">
       <div class="card">
@@ -10172,5 +10597,552 @@ let catchUpDataLoadedForDesa = null;
   });
 })();
 </script>
+  <!-- === MULAI PATCH JS TAB 2 / BIAS V2 === -->
+<script>
+window.BIAS_V2 = (function () {
+  const STORAGE_KEY = 'puskesmas_melata_bias_v2_records';
+
+  // Data Referensi 13 Desa & 23 Sekolah Wilayah Puskesmas Melata (Kec. Menthobi Raya)
+  // Anda bisa menyesuaikan nama sekolah di bawah ini kapan saja sesuai data register desa
+  const MASTER_SEKOLAH = [
+    { id: 'S01', desa: 'Melata', jenjang: 'SD', nama: 'SDN 1 Melata' },
+    { id: 'S02', desa: 'Melata', jenjang: 'SD', nama: 'SDN 2 Melata' },
+    { id: 'S03', desa: 'Batu Hambawang', jenjang: 'SD', nama: 'SDN Batu Hambawang' },
+    { id: 'S04', desa: 'Batu Hambawang', jenjang: 'MI', nama: 'MIS Al-Hidayah Batu Hambawang' },
+    { id: 'S05', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SDN Bukit Harum' },
+    { id: 'S06', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SDS Sawit Bukit Harum' },
+    { id: 'S07', desa: 'Bukit Makmur', jenjang: 'SD', nama: 'SDN 1 Bukit Makmur' },
+    { id: 'S08', desa: 'Bukit Makmur', jenjang: 'SD', nama: 'SDN 2 Bukit Makmur' },
+    { id: 'S09', desa: 'Bukit Raya', jenjang: 'SD', nama: 'SDN Bukit Raya' },
+    { id: 'S10', desa: 'Bukit Raya', jenjang: 'MI', nama: 'MIS Nurul Iman Bukit Raya' },
+    { id: 'S11', desa: 'Lubuk Hiju', jenjang: 'SD', nama: 'SDN Lubuk Hiju' },
+    { id: 'S12', desa: 'Lubuk Hiju', jenjang: 'SD', nama: 'SDS Estate Lubuk Hiju' },
+    { id: 'S13', desa: 'Modang Mas', jenjang: 'SD', nama: 'SDN 1 Modang Mas' },
+    { id: 'S14', desa: 'Modang Mas', jenjang: 'SD', nama: 'SDN 2 Modang Mas' },
+    { id: 'S15', desa: 'Mukti Manunggal', jenjang: 'SD', nama: 'SDN Mukti Manunggal' },
+    { id: 'S16', desa: 'Mukti Manunggal', jenjang: 'MI', nama: 'MIS Darussalam Mukti Manunggal' },
+    { id: 'S17', desa: 'Nanuah', jenjang: 'SD', nama: 'SDN Nanuah' },
+    { id: 'S18', desa: 'Sumber Jaya', jenjang: 'SD', nama: 'SDN 1 Sumber Jaya' },
+    { id: 'S19', desa: 'Sumber Jaya', jenjang: 'SD', nama: 'SDN 2 Sumber Jaya' },
+    { id: 'S20', desa: 'Topalan', jenjang: 'SD', nama: 'SDN Topalan' },
+    { id: 'S21', desa: 'Menthobi', jenjang: 'SD', nama: 'SDN Menthobi' },
+    { id: 'S22', desa: 'Tanjung Beringin', jenjang: 'SD', nama: 'SDN Tanjung Beringin' },
+    { id: 'S23', desa: 'Karya Bersama', jenjang: 'SD', nama: 'SDN Karya Bersama' }
+  ];
+
+  // Contoh data awal jika penyimpanan lokal masih kosong
+  const SEED_RECORDS = [
+    { id: 'R1', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SDN 1 Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 28, sasaranP: 26, capaianL: 27, capaianP: 26 },
+    { id: 'R2', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SDN 1 Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 5', vaksin: 'HPV', sasaranL: 0, sasaranP: 24, capaianL: 0, capaianP: 23 },
+    { id: 'R3', tanggal: '2026-08-14', desa: 'Bukit Makmur', sekolahId: 'S07', sekolahNama: 'SDN 1 Bukit Makmur', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 31, sasaranP: 29, capaianL: 29, capaianP: 28 },
+    { id: 'R4', tanggal: '2026-11-05', desa: 'Modang Mas', sekolahId: 'S13', sekolahNama: 'SDN 1 Modang Mas', jenjang: 'SD', periode: 'November', kelas: 'Kelas 2', vaksin: 'Td', sasaranL: 25, sasaranP: 22, capaianL: 24, capaianP: 22 }
+  ];
+
+  let records = [];
+  let currentMode = 'standard';
+  let currentTable = 'riwayat';
+
+  function loadRecords() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      records = raw ? JSON.parse(raw) : [...SEED_RECORDS];
+      if (!raw) saveRecords();
+    } catch (e) {
+      records = [...SEED_RECORDS];
+    }
+  }
+
+  function saveRecords() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      // Jembatan otomatis jika aplikasi utama punya fungsi sinkronisasi/simpan global
+      if (typeof window.simpanDataKeStorage === 'function') {
+        window.simpanDataKeStorage();
+      }
+    } catch (e) {
+      console.warn('Gagal menyimpan BIAS ke localStorage:', e);
+    }
+  }
+
+  function getUniqueDesa() {
+    return [...new Set(MASTER_SEKOLAH.map(s => s.desa))];
+  }
+
+  function initDropdowns() {
+    const desaList = getUniqueDesa();
+    const fDesa = document.getElementById('bv2-filter-desa');
+    const formDesa = document.getElementById('bv2-form-desa');
+    const fSekolah = document.getElementById('bv2-filter-sekolah');
+    const formSekolah = document.getElementById('bv2-form-sekolah');
+    if (!fDesa) return;
+
+    desaList.forEach(d => {
+      fDesa.innerHTML += `<option value="${d}">${d}</option>`;
+      formDesa.innerHTML += `<option value="${d}">${d}</option>`;
+    });
+
+    MASTER_SEKOLAH.forEach(s => {
+      fSekolah.innerHTML += `<option value="${s.id}">${s.nama} (${s.desa})</option>`;
+      formSekolah.innerHTML += `<option value="${s.id}">${s.nama}</option>`;
+    });
+
+    const tglInput = document.getElementById('bv2-tgl');
+    if (tglInput && !tglInput.value) {
+      tglInput.value = new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  function syncFormSekolah() {
+    const desa = document.getElementById('bv2-form-desa').value;
+    const formSekolah = document.getElementById('bv2-form-sekolah');
+    const filtered = desa ? MASTER_SEKOLAH.filter(s => s.desa === desa) : MASTER_SEKOLAH;
+    formSekolah.innerHTML = '<option value="">-- Pilih Sekolah --</option>' +
+      filtered.map(s => `<option value="${s.id}">${s.nama}</option>`).join('');
+  }
+
+  function addKelasRow(preset) {
+    const container = document.getElementById('bv2-kelas-container');
+    if (!container) return;
+    const rowId = 'bv2-row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+    const p = preset || { kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 0, sasaranP: 0, capaianL: 0, capaianP: 0 };
+
+    const div = document.createElement('div');
+    div.className = 'bv2-kelas-row';
+    div.id = rowId;
+    div.innerHTML = `
+      <div class="bv2-field">
+        <label>Kelas</label>
+        <select class="bv2-select rk-kelas">
+          <option ${p.kelas === 'Kelas 1' ? 'selected' : ''}>Kelas 1</option>
+          <option ${p.kelas === 'Kelas 2' ? 'selected' : ''}>Kelas 2</option>
+          <option ${p.kelas === 'Kelas 5' ? 'selected' : ''}>Kelas 5</option>
+          <option ${p.kelas === 'Kelas 6' ? 'selected' : ''}>Kelas 6</option>
+        </select>
+      </div>
+      <div class="bv2-field">
+        <label>Jenis Vaksin</label>
+        <select class="bv2-select rk-vaksin">
+          <option ${p.vaksin === 'MR' ? 'selected' : ''}>MR</option>
+          <option ${p.vaksin === 'HPV' ? 'selected' : ''}>HPV</option>
+          <option ${p.vaksin === 'DT' ? 'selected' : ''}>DT</option>
+          <option ${p.vaksin === 'Td' ? 'selected' : ''}>Td</option>
+        </select>
+      </div>
+      <div class="bv2-field">
+        <label>Sasaran L</label>
+        <input type="number" min="0" class="bv2-input rk-sl" value="${p.sasaranL}" oninput="BIAS_V2.calcRowDO('${rowId}')">
+      </div>
+      <div class="bv2-field">
+        <label>Sasaran P</label>
+        <input type="number" min="0" class="bv2-input rk-sp" value="${p.sasaranP}" oninput="BIAS_V2.calcRowDO('${rowId}')">
+      </div>
+      <div class="bv2-field">
+        <label>Capaian L</label>
+        <input type="number" min="0" class="bv2-input rk-cl" value="${p.capaianL}" oninput="BIAS_V2.calcRowDO('${rowId}')">
+      </div>
+      <div class="bv2-field">
+        <label>Capaian P</label>
+        <input type="number" min="0" class="bv2-input rk-cp" value="${p.capaianP}" oninput="BIAS_V2.calcRowDO('${rowId}')">
+      </div>
+      <div class="bv2-field">
+        <label>Drop Out</label>
+        <div class="bv2-do-box rk-do">0</div>
+      </div>
+      <div>
+        <button type="button" class="bv2-btn bv2-btn-danger" title="Hapus Baris" onclick="BIAS_V2.removeKelasRow('${rowId}')">✕</button>
+      </div>
+    `;
+    container.appendChild(div);
+    calcRowDO(rowId);
+  }
+
+  function removeKelasRow(rowId) {
+    const container = document.getElementById('bv2-kelas-container');
+    if (container && container.children.length > 1) {
+      document.getElementById(rowId)?.remove();
+    } else {
+      alert('Minimal harus ada 1 baris kelas di form input.');
+    }
+  }
+
+  function calcRowDO(rowId) {
+    const row = document.getElementById(rowId);
+    if (!row) return;
+    const sl = Number(row.querySelector('.rk-sl').value) || 0;
+    const sp = Number(row.querySelector('.rk-sp').value) || 0;
+    const cl = Number(row.querySelector('.rk-cl').value) || 0;
+    const cp = Number(row.querySelector('.rk-cp').value) || 0;
+    const sasaran = sl + sp;
+    const capaian = cl + cp;
+    const dropOut = Math.max(0, sasaran - capaian);
+    const doBox = row.querySelector('.rk-do');
+    doBox.textContent = dropOut;
+    const pctDO = sasaran > 0 ? (dropOut / sasaran) * 100 : 0;
+    doBox.style.background = pctDO > 5 ? '#fee2e2' : '#dcfce7';
+    doBox.style.color = pctDO > 5 ? '#dc2626' : '#16a34a';
+  }
+
+  function getFilteredData() {
+    const fDesa = document.getElementById('bv2-filter-desa')?.value || '';
+    const fJenjang = document.getElementById('bv2-filter-jenjang')?.value || '';
+    const fSekolah = document.getElementById('bv2-filter-sekolah')?.value || '';
+    const fPeriode = document.getElementById('bv2-filter-periode')?.value || '';
+
+    const filteredSchools = MASTER_SEKOLAH.filter(s => {
+      if (fDesa && s.desa !== fDesa) return false;
+      if (fJenjang && s.jenjang !== fJenjang) return false;
+      if (fSekolah && s.id !== fSekolah) return false;
+      return true;
+    });
+
+    const allowedIds = new Set(filteredSchools.map(s => s.id));
+    const filteredRecords = records.filter(r => {
+      if (!allowedIds.has(r.sekolahId)) return false;
+      if (fPeriode && r.periode !== fPeriode) return false;
+      return true;
+    });
+
+    return { filteredSchools, filteredRecords };
+  }
+
+  function renderKPI() {
+    const { filteredSchools, filteredRecords } = getFilteredData();
+    const reportedSchoolIds = new Set(filteredRecords.map(r => r.sekolahId));
+    const totalSchools = filteredSchools.length;
+    const doneSchools = filteredSchools.filter(s => reportedSchoolIds.has(s.id)).length;
+    const pctSchool = totalSchools > 0 ? Math.round((doneSchools / totalSchools) * 100) : 0;
+
+    let sasL = 0, sasP = 0, capTotal = 0;
+    let mrSas = 0, mrCap = 0;
+    let dttdSas = 0, dttdCap = 0;
+    let hpvSas = 0, hpvCap = 0;
+
+    filteredRecords.forEach(r => {
+      const s = (Number(r.sasaranL) || 0) + (Number(r.sasaranP) || 0);
+      const c = (Number(r.capaianL) || 0) + (Number(r.capaianP) || 0);
+      sasL += Number(r.sasaranL) || 0;
+      sasP += Number(r.sasaranP) || 0;
+      capTotal += c;
+
+      if (r.vaksin === 'MR') { mrSas += s; mrCap += c; }
+      if (r.vaksin === 'DT' || r.vaksin === 'Td') { dttdSas += s; dttdCap += c; }
+      if (r.vaksin === 'HPV') { hpvSas += s; hpvCap += c; }
+    });
+
+    const sasTotal = sasL + sasP;
+    const doTotal = Math.max(0, sasTotal - capTotal);
+    const pctDO = sasTotal > 0 ? ((doTotal / sasTotal) * 100).toFixed(1) : '0.0';
+    const isDOAlert = Number(pctDO) > 5;
+
+    const pctMR = mrSas > 0 ? ((mrCap / mrSas) * 100).toFixed(1) : '0.0';
+    const pctDTTd = dttdSas > 0 ? ((dttdCap / dttdSas) * 100).toFixed(1) : '0.0';
+    const pctHPV = hpvSas > 0 ? ((hpvCap / hpvSas) * 100).toFixed(1) : '0.0';
+
+    document.getElementById('bv2-kpi-grid').innerHTML = `
+      <div class="bv2-kpi-card">
+        <div class="bv2-kpi-label">Progres Sekolah Lapor</div>
+        <div class="bv2-kpi-val">${doneSchools} / ${totalSchools}</div>
+        <div class="bv2-kpi-sub"><span>Kelengkapan input</span><span class="bv2-badge-safe">${pctSchool}%</span></div>
+      </div>
+      <div class="bv2-kpi-card">
+        <div class="bv2-kpi-label">Sasaran Siswa BIAS</div>
+        <div class="bv2-kpi-val">${sasTotal.toLocaleString('id-ID')}</div>
+        <div class="bv2-kpi-sub"><span>L: ${sasL} Siswa</span><span>P: ${sasP} Siswa</span></div>
+      </div>
+      <div class="bv2-kpi-card">
+        <div class="bv2-kpi-label">Capaian MR (Agustus)</div>
+        <div class="bv2-kpi-val">${mrCap} <small style="font-size:13px;font-weight:600;">/ ${mrSas}</small></div>
+        <div class="bv2-kpi-sub"><span>Kelas 1 SD/MI</span><span class="bv2-badge-safe">${pctMR}%</span></div>
+      </div>
+      <div class="bv2-kpi-card">
+        <div class="bv2-kpi-label">Capaian DT & Td (Nov)</div>
+        <div class="bv2-kpi-val">${dttdCap} <small style="font-size:13px;font-weight:600;">/ ${dttdSas}</small></div>
+        <div class="bv2-kpi-sub"><span>Kelas 1, 2 & 5</span><span class="bv2-badge-safe">${pctDTTd}%</span></div>
+      </div>
+      <div class="bv2-kpi-card">
+        <div class="bv2-kpi-label">Capaian HPV (Agustus)</div>
+        <div class="bv2-kpi-val">${hpvCap} <small style="font-size:13px;font-weight:600;">/ ${hpvSas}</small></div>
+        <div class="bv2-kpi-sub"><span>Kelas 5 & 6 Putri</span><span class="bv2-badge-safe">${pctHPV}%</span></div>
+      </div>
+      <div class="bv2-kpi-card">
+        <div class="bv2-kpi-label">Drop Out (Belum Terlayani)</div>
+        <div class="bv2-kpi-val">${doTotal} <small style="font-size:13px;font-weight:600;">(${pctDO}%)</small></div>
+        <div class="bv2-kpi-sub">
+          <span>Batas toleransi 5%</span>
+          <span class="${isDOAlert ? 'bv2-badge-warn' : 'bv2-badge-safe'}">${isDOAlert ? 'Waspada >5%' : 'Aman ≤5%'}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderQuickPickCards() {
+    const { filteredSchools, filteredRecords } = getFilteredData();
+    const grid = document.getElementById('bv2-school-grid');
+    if (!grid) return;
+
+    grid.innerHTML = filteredSchools.map(s => {
+      const sRecs = filteredRecords.filter(r => r.sekolahId === s.id);
+      const isDone = sRecs.length > 0;
+      const cap = sRecs.reduce((acc, r) => acc + (Number(r.capaianL) || 0) + (Number(r.capaianP) || 0), 0);
+      return `
+        <div class="bv2-school-card ${isDone ? 'done' : 'pending'}" onclick="BIAS_V2.pickSchool('${s.id}')">
+          <div class="bv2-sc-name">${s.nama}</div>
+          <div class="bv2-sc-desa">Desa ${s.desa} • ${s.jenjang}</div>
+          <div class="bv2-sc-stat">
+            <span style="color:${isDone ? '#16a34a' : '#dc2626'}">${isDone ? '✓ Sudah Input' : '● Belum Input'}</span>
+            <span>${isDone ? cap + ' Siswa' : 'Klik Input →'}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderTables() {
+    const { filteredSchools, filteredRecords } = getFilteredData();
+    const infoEl = document.getElementById('bv2-table-info');
+
+    // Tabel 1: Riwayat Input BIAS
+    const riwayatEl = document.getElementById('bv2-table-riwayat');
+    if (filteredRecords.length === 0) {
+      riwayatEl.innerHTML = '<p style="color:#64748b;font-size:13px;padding:10px 0;">Belum ada data input BIAS pada filter yang dipilih.</p>';
+    } else {
+      riwayatEl.innerHTML = `
+        <table class="bv2-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Desa</th>
+              <th>Sekolah</th>
+              <th>Periode</th>
+              <th>Kelas</th>
+              <th>Vaksin</th>
+              <th>Sasaran (L/P)</th>
+              <th>Capaian (L/P)</th>
+              <th>Drop Out</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredRecords.slice().reverse().map(r => {
+              const sas = (Number(r.sasaranL) || 0) + (Number(r.sasaranP) || 0);
+              const cap = (Number(r.capaianL) || 0) + (Number(r.capaianP) || 0);
+              const dOut = Math.max(0, sas - cap);
+              const pct = sas > 0 ? ((dOut / sas) * 100).toFixed(1) : '0.0';
+              return `
+                <tr>
+                  <td>${r.tanggal}</td>
+                  <td>${r.desa}</td>
+                  <td><strong>${r.sekolahNama}</strong></td>
+                  <td>${r.periode}</td>
+                  <td>${r.kelas}</td>
+                  <td><span class="bv2-pill ${r.periode === 'Agustus' ? 'bv2-pill-aug' : 'bv2-pill-nov'}">${r.vaksin}</span></td>
+                  <td>${sas} (${r.sasaranL}/${r.sasaranP})</td>
+                  <td>${cap} (${r.capaianL}/${r.capaianP})</td>
+                  <td><span class="${Number(pct) > 5 ? 'bv2-badge-warn' : 'bv2-badge-safe'}">${dOut} (${pct}%)</span></td>
+                  <td><button type="button" class="bv2-btn bv2-btn-danger bv2-btn-sm" onclick="BIAS_V2.hapusRecord('${r.id}')">Hapus</button></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // Tabel 2: Kelengkapan 23 Sekolah
+    const kelengkapanEl = document.getElementById('bv2-table-kelengkapan');
+    kelengkapanEl.innerHTML = `
+      <table class="bv2-table">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama Sekolah</th>
+            <th>Desa</th>
+            <th>Total Sasaran</th>
+            <th>Total Capaian</th>
+            <th>Drop Out</th>
+            <th>Status</th>
+            <th>Tindakan</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filteredSchools.map((s, idx) => {
+            const sRecs = filteredRecords.filter(r => r.sekolahId === s.id);
+            const sas = sRecs.reduce((a, r) => a + (Number(r.sasaranL) || 0) + (Number(r.sasaranP) || 0), 0);
+            const cap = sRecs.reduce((a, r) => a + (Number(r.capaianL) || 0) + (Number(r.capaianP) || 0), 0);
+            const dOut = Math.max(0, sas - cap);
+            const isDone = sRecs.length > 0;
+            return `
+              <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${s.nama}</strong></td>
+                <td>${s.desa}</td>
+                <td>${sas}</td>
+                <td>${cap}</td>
+                <td>${dOut}</td>
+                <td><span class="${isDone ? 'bv2-badge-safe' : 'bv2-badge-warn'}">${isDone ? 'Sudah Input' : 'Belum Input'}</span></td>
+                <td><button type="button" class="bv2-btn bv2-btn-outline bv2-btn-sm" onclick="BIAS_V2.pickSchool('${s.id}')">Input / Tambah</button></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+
+    if (infoEl) {
+      infoEl.textContent = currentTable === 'riwayat'
+        ? `Menampilkan ${filteredRecords.length} catatan input BIAS`
+        : `Menampilkan ${filteredSchools.length} sekolah wilayah Puskesmas Melata`;
+    }
+  }
+
+  function refreshAll() {
+    renderKPI();
+    renderQuickPickCards();
+    renderTables();
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    const root = document.getElementById('bias-v2-root');
+    const qp = document.getElementById('bv2-quickpick-panel');
+    root.classList.toggle('mode-mobile', mode === 'mobile');
+    qp.classList.toggle('bv2-hidden', mode !== 'cards');
+
+    document.querySelectorAll('.bv2-mode-btns .bv2-mode-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+  }
+
+  function switchTable(tab) {
+    currentTable = tab;
+    document.getElementById('bv2-table-riwayat').classList.toggle('bv2-hidden', tab !== 'riwayat');
+    document.getElementById('bv2-table-kelengkapan').classList.toggle('bv2-hidden', tab !== 'kelengkapan');
+    document.getElementById('bv2-tab-riwayat-btn').classList.toggle('active', tab === 'riwayat');
+    document.getElementById('bv2-tab-kelengkapan-btn').classList.toggle('active', tab === 'kelengkapan');
+    renderTables();
+  }
+
+  function pickSchool(sekolahId) {
+    const s = MASTER_SEKOLAH.find(item => item.id === sekolahId);
+    if (!s) return;
+    document.getElementById('bv2-form-desa').value = s.desa;
+    syncFormSekolah();
+    document.getElementById('bv2-form-sekolah').value = s.id;
+    const formBody = document.getElementById('bv2-form-body');
+    formBody.classList.remove('bv2-hidden');
+    document.getElementById('bv2-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function simpanBias() {
+    const tanggal = document.getElementById('bv2-tgl').value;
+    const sekolahId = document.getElementById('bv2-form-sekolah').value;
+    const periode = document.getElementById('bv2-form-periode').value;
+
+    if (!tanggal || !sekolahId) {
+      alert('Harap pilih Tanggal Pelaksanaan dan Nama Sekolah terlebih dahulu.');
+      return;
+    }
+
+    const school = MASTER_SEKOLAH.find(s => s.id === sekolahId);
+    const rows = document.querySelectorAll('#bv2-kelas-container .bv2-kelas-row');
+    let addedCount = 0;
+
+    rows.forEach((row, idx) => {
+      const kelas = row.querySelector('.rk-kelas').value;
+      const vaksin = row.querySelector('.rk-vaksin').value;
+      const sasaranL = Number(row.querySelector('.rk-sl').value) || 0;
+      const sasaranP = Number(row.querySelector('.rk-sp').value) || 0;
+      const capaianL = Number(row.querySelector('.rk-cl').value) || 0;
+      const capaianP = Number(row.querySelector('.rk-cp').value) || 0;
+
+      if (sasaranL + sasaranP > 0 || capaianL + capaianP > 0) {
+        records.push({
+          id: 'R-' + Date.now() + '-' + idx,
+          tanggal,
+          desa: school.desa,
+          sekolahId: school.id,
+          sekolahNama: school.nama,
+          jenjang: school.jenjang,
+          periode,
+          kelas,
+          vaksin,
+          sasaranL,
+          sasaranP,
+          capaianL,
+          capaianP
+        });
+        addedCount++;
+      }
+    });
+
+    if (addedCount === 0) {
+      alert('Isi minimal satu angka Sasaran atau Capaian siswa sebelum menyimpan.');
+      return;
+    }
+
+    saveRecords();
+    refreshAll();
+    alert(`Berhasil menyimpan ${addedCount} data kelas BIAS untuk ${school.nama}!`);
+  }
+
+  function hapusRecord(id) {
+    if (!confirm('Hapus catatan input BIAS ini?')) return;
+    records = records.filter(r => r.id !== id);
+    saveRecords();
+    refreshAll();
+  }
+
+  function resetFilter() {
+    document.getElementById('bv2-filter-desa').value = '';
+    document.getElementById('bv2-filter-jenjang').value = '';
+    document.getElementById('bv2-filter-sekolah').value = '';
+    document.getElementById('bv2-filter-periode').value = '';
+    refreshAll();
+  }
+
+  function resetForm() {
+    document.getElementById('bv2-form-desa').value = '';
+    syncFormSekolah();
+    document.getElementById('bv2-kelas-container').innerHTML = '';
+    addKelasRow();
+  }
+
+  function toggleAccordion(elId) {
+    document.getElementById(elId)?.classList.toggle('bv2-hidden');
+  }
+
+  function init() {
+    if (!document.getElementById('bias-v2-root')) return;
+    loadRecords();
+    initDropdowns();
+    addKelasRow();
+    refreshAll();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  return {
+    setMode,
+    switchTable,
+    onFilterChange: refreshAll,
+    resetFilter,
+    syncFormSekolah,
+    addKelasRow,
+    removeKelasRow,
+    calcRowDO,
+    pickSchool,
+    simpanBias,
+    hapusRecord,
+    resetForm,
+    toggleAccordion,
+    getRecords: () => records
+  };
+})();
+</script>
+<!-- === AKHIR PATCH JS TAB 2 / BIAS V2 === -->
 </body>
 </html>

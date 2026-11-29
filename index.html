@@ -2230,6 +2230,7 @@
       </div>
     </section>
 <!-- TAB 2: BIAS -->
+  <section id="bias" class="tab-panel" style="display:none">
     <!-- === MULAI PATCH HTML TAB 2 / BIAS V2 === -->
 <div id="bias-v2-root">
   <!-- Panel Simulasi 3 Mode Tampilan -->
@@ -2381,6 +2382,7 @@
   </div>
 </div>
 <!-- === AKHIR PATCH HTML TAB 2 / BIAS V2 === -->
+    </section>
 <!-- TAB 3: CATCH UP -->
     <section id="catchup" class="tab-panel" style="display:none">
       <div class="card">
@@ -8690,94 +8692,117 @@ let catchUpDataLoadedForDesa = null;
       container.innerHTML = '<p class="muted" style="text-align:center; padding:15px;"><i class="fas fa-spinner fa-spin"></i> Memuat rekapitulasi terfilter...</p>';
 
       try {
-        if (katSel === 'BIAS') {
+if (katSel === 'BIAS') {
           const snapBias = await getDocs(collection(db, COL_BIAS));
           const biasRows = [];
           snapBias.forEach(docSnap => {
             const d = docSnap.data();
-            const schoolDesa = SCHOOL_DESA_MAP[d.sekolah] || 'Melata';
+            const schKeyUpper = String(d.sekolah || '').trim().toUpperCase();
+            const matchedSchName = Object.keys(SCHOOL_DESA_MAP).find(k => k.toUpperCase() === schKeyUpper) || d.sekolah;
+            const schoolDesa = d.desa || SCHOOL_DESA_MAP[matchedSchName] || 'Melata';
             const matchDesa = (desaSel === 'ALL' || schoolDesa.toLowerCase() === desaSel.toLowerCase());
-            const matchAntigen = (filterAntigen === 'ALL' || (d.jenis_vaksin && d.jenis_vaksin.toUpperCase() === filterAntigen.toUpperCase()));
+            const vNorm = String(d.jenis_vaksin || '').toUpperCase();
+            const matchAntigen = (filterAntigen === 'ALL' || vNorm === filterAntigen.toUpperCase() || (filterAntigen === 'HPV' && vNorm.startsWith('HPV')));
             if (matchDesa && matchAntigen && isVaccineGivenExactMonth(d.tanggal, thn, bln)) {
-              biasRows.push({ ...d, desa: schoolDesa });
+              biasRows.push({ ...d, sekolah: matchedSchName || d.sekolah, desa: schoolDesa });
             }
           });
-         if (biasRows.length === 0) {
+
+          if (biasRows.length === 0) {
             container.innerHTML = `<p style="text-align:center; padding:15px;">Tidak ada data BIAS pada periode ini.</p>`;
             updateKumulatifBadge(0, 'Kelas');
             kumulatifLoadedForKey = getKumulatifFilterKey();
             return;
           }
 
-          let biasHtml = `<div style="margin-bottom:10px; background:#F0F7FF; padding:10px 12px; border-radius:8px; font-size:0.82rem;"><strong>BIAS:</strong> ${bln === 'ALL' ? 'Semua Bulan' : 'Bulan ' + BULAN_NAME_MAP[bln]} ${thn === 'ALL' ? 'Semua Tahun' : thn} | <strong>Desa:</strong> ${desaSel === 'ALL' ? 'Semua Desa' : desaSel}</div><table class="kohort-table"><thead><tr><th class="sticky-col-0">No</th><th>Sekolah</th><th>Desa</th><th>Kls</th><th>Vaksin</th><th>Tgl</th><th>Sas L</th><th>Sas P</th><th>Cap L</th><th>Cap P</th><th>Total</th><th>DO</th><th>Petugas</th></tr></thead><tbody>`;
+          // Hitung Ringkasan 6 Kartu KPI BIAS sesuai filter
+          const allTargetSchools = Object.keys(SCHOOL_DATA).filter(sch => {
+            const sDesa = SCHOOL_DESA_MAP[sch] || 'Melata';
+            return desaSel === 'ALL' || sDesa.toLowerCase() === desaSel.toLowerCase();
+          });
+          const reportedSet = new Set(biasRows.map(r => String(r.sekolah || '').trim().toUpperCase()));
+          const totalSch = allTargetSchools.length || reportedSet.size;
+          const doneSch = allTargetSchools.filter(s => reportedSet.has(s.toUpperCase())).length || reportedSet.size;
+          const pctSch = totalSch > 0 ? Math.round((doneSch / totalSch) * 100) : 0;
+
           let sumSasL = 0, sumSasP = 0, sumCapL = 0, sumCapP = 0, sumDO = 0;
+          let mrSas = 0, mrCap = 0, dttdSas = 0, dttdCap = 0, hpvSas = 0, hpvCap = 0;
+
+          biasRows.forEach(b => {
+            const dt = b.data || {};
+            const sL = Number(dt.Sasaran_L || 0), sP = Number(dt.Sasaran_P || 0);
+            const cL = Number(dt.Capaian_L || 0), cP = Number(dt.Capaian_P || 0);
+            const dO = Number(dt.DropOut ?? Math.max(0, (sL + sP) - (cL + cP)));
+            const vk = String(b.jenis_vaksin || '').toUpperCase();
+
+            sumSasL += sL; sumSasP += sP; sumCapL += cL; sumCapP += cP; sumDO += dO;
+            if (vk === 'MR') { mrSas += (sL + sP); mrCap += (cL + cP); }
+            if (vk === 'DT' || vk === 'TD') { dttdSas += (sL + sP); dttdCap += (cL + cP); }
+            if (vk === 'HPV' || vk === 'HPV KEJAR') { hpvSas += (sL + sP); hpvCap += (cL + cP); }
+          });
+
+          const totalSas = sumSasL + sumSasP;
+          const totalCap = sumCapL + sumCapP;
+          const pctDO = totalSas > 0 ? ((sumDO / totalSas) * 100).toFixed(1) : '0.0';
+          const pctMR = mrSas > 0 ? ((mrCap / mrSas) * 100).toFixed(1) : '0.0';
+          const pctDTTd = dttdSas > 0 ? ((dttdCap / dttdSas) * 100).toFixed(1) : '0.0';
+          const pctHPV = hpvSas > 0 ? ((hpvCap / hpvSas) * 100).toFixed(1) : '0.0';
+          const isDOAlert = Number(pctDO) > 5;
+
+          const cardsHtml = `
+            <div class="bv2-kpi-grid" style="margin-bottom:12px;">
+              <div class="bv2-kpi-card">
+                <div class="bv2-kpi-label">Progres Sekolah Lapor</div>
+                <div class="bv2-kpi-val">${doneSch} / ${totalSch}</div>
+                <div class="bv2-kpi-sub"><span>Kelengkapan input</span><span class="bv2-badge-safe">${pctSch}%</span></div>
+              </div>
+              <div class="bv2-kpi-card">
+                <div class="bv2-kpi-label">Sasaran Siswa BIAS</div>
+                <div class="bv2-kpi-val">${totalSas.toLocaleString('id-ID')}</div>
+                <div class="bv2-kpi-sub"><span>L: ${sumSasL} Siswa</span><span>P: ${sumSasP} Siswa</span></div>
+              </div>
+              <div class="bv2-kpi-card">
+                <div class="bv2-kpi-label">Capaian MR (Agustus)</div>
+                <div class="bv2-kpi-val">${mrCap} <small style="font-size:13px;font-weight:600;">/ ${mrSas}</small></div>
+                <div class="bv2-kpi-sub"><span>Kelas 1 SD/MI</span><span class="bv2-badge-safe">${pctMR}%</span></div>
+              </div>
+              <div class="bv2-kpi-card">
+                <div class="bv2-kpi-label">Capaian DT &amp; Td (Nov)</div>
+                <div class="bv2-kpi-val">${dttdCap} <small style="font-size:13px;font-weight:600;">/ ${dttdSas}</small></div>
+                <div class="bv2-kpi-sub"><span>Kelas 1, 2 &amp; 5</span><span class="bv2-badge-safe">${pctDTTd}%</span></div>
+              </div>
+              <div class="bv2-kpi-card">
+                <div class="bv2-kpi-label">Capaian HPV (Agustus)</div>
+                <div class="bv2-kpi-val">${hpvCap} <small style="font-size:13px;font-weight:600;">/ ${hpvSas}</small></div>
+                <div class="bv2-kpi-sub"><span>Kls 5, 6 &amp; 9 Putri</span><span class="bv2-badge-safe">${pctHPV}%</span></div>
+              </div>
+              <div class="bv2-kpi-card">
+                <div class="bv2-kpi-label">Drop Out (Belum Terlayani)</div>
+                <div class="bv2-kpi-val">${sumDO} <small style="font-size:13px;font-weight:600;">(${pctDO}%)</small></div>
+                <div class="bv2-kpi-sub"><span>Batas toleransi 5%</span><span class="${isDOAlert ? 'bv2-badge-warn' : 'bv2-badge-safe'}">${isDOAlert ? 'Waspada >5%' : 'Aman ≤5%'}</span></div>
+              </div>
+            </div>`;
+
+          let biasHtml = `
+            <div style="margin-bottom:10px; background:#F0F7FF; padding:10px 12px; border-radius:8px; font-size:0.82rem;">
+              <strong>BIAS:</strong> ${bln === 'ALL' ? 'Semua Bulan' : 'Bulan ' + BULAN_NAME_MAP[bln]} ${thn === 'ALL' ? 'Semua Tahun' : thn} | <strong>Desa:</strong> ${desaSel === 'ALL' ? 'Semua Desa' : desaSel}
+            </div>
+            ${cardsHtml}
+            <table class="kohort-table"><thead><tr><th class="sticky-col-0">No</th><th>Sekolah</th><th>Desa</th><th>Kls</th><th>Vaksin</th><th>Tgl</th><th>Sas L</th><th>Sas P</th><th>Cap L</th><th>Cap P</th><th>Total</th><th>DO</th><th>Petugas</th></tr></thead><tbody>`;
+
           biasRows.forEach((b, i) => {
             const data = b.data || {};
-            const capL = data.Capaian_L || 0, capP = data.Capaian_P || 0, sasL = data.Sasaran_L || 0, sasP = data.Sasaran_P || 0, doVal = data.DropOut || 0;
-            sumSasL += sasL; sumSasP += sasP; sumCapL += capL; sumCapP += capP; sumDO += doVal;
-            biasHtml += `<tr><td class="sticky-col-0">${i + 1}</td><td style="text-align:left; font-weight:700;">${b.sekolah}</td><td>Desa ${b.desa}</td><td>Kls ${b.kelas}</td><td><span class="v-given">${b.jenis_vaksin}</span></td><td>${b.tanggal}</td><td>${sasL}</td><td>${sasP}</td><td>${capL}</td><td>${capP}</td><td style="font-weight:800; color:var(--primary);">${capL + capP}</td><td>${doVal}</td><td>${b.last_updated_by || '-'}</td></tr>`;
+            const capL = Number(data.Capaian_L || 0), capP = Number(data.Capaian_P || 0), sasL = Number(data.Sasaran_L || 0), sasP = Number(data.Sasaran_P || 0);
+            const doVal = Number(data.DropOut ?? Math.max(0, (sasL + sasP) - (capL + capP)));
+            const klsClean = String(b.kelas || '-').replace(/^Kelas\s+/i, '');
+            biasHtml += `<tr><td class="sticky-col-0">${i + 1}</td><td style="text-align:left; font-weight:700;">${b.sekolah}</td><td>Desa ${b.desa}</td><td>Kls ${klsClean}</td><td><span class="v-given">${b.jenis_vaksin}</span></td><td>${b.tanggal}</td><td>${sasL}</td><td>${sasP}</td><td>${capL}</td><td>${capP}</td><td style="font-weight:800; color:var(--primary);">${capL + capP}</td><td>${doVal}</td><td>${b.last_updated_by || '-'}</td></tr>`;
           });
-          biasHtml += `</tbody><tfoot><tr style="background:#E2E8F0; font-weight:bold;"><td colspan="6" style="text-align:left; color:var(--accent);">TOTAL BIAS:</td><td>${sumSasL}</td><td>${sumSasP}</td><td>${sumCapL}</td><td>${sumCapP}</td><td style="color:var(--primary);">${sumCapL + sumCapP}</td><td>${sumDO}</td><td>-</td></tr></tfoot></table>`;
+          biasHtml += `</tbody><tfoot><tr style="background:#E2E8F0; font-weight:bold;"><td colspan="6" style="text-align:left; color:var(--accent);">TOTAL BIAS:</td><td>${sumSasL}</td><td>${sumSasP}</td><td>${sumCapL}</td><td>${sumCapP}</td><td style="color:var(--primary);">${totalCap}</td><td>${sumDO}</td><td>-</td></tr></tfoot></table>`;
           container.innerHTML = biasHtml;
+          updateKumulatifBadge(biasRows.length, 'Kelas');
+          kumulatifLoadedForKey = getKumulatifFilterKey();
           return;
         }
-
-        const snap = await getDocs(collection(db, COL_KOHORT));
-        const activeVaccineKeys = filterAntigen === 'ALL' ? getActiveVaccineKeysByCategory(katSel) : [filterAntigen];
-        const filteredDocs = [];
-
-        snap.forEach(docSnap => {
-          const d = docSnap.data();
-          const matchDesa = (desaSel === 'ALL' || (d.desa && d.desa.toLowerCase() === desaSel.toLowerCase()));
-          let hasMatchingVaccineInKat = false;
-          activeVaccineKeys.forEach(vKey => {
-            const fieldKey = `vaksin_${vKey.replace(/[\s\(\)<>-]/g, '_')}`;
-            const vDate = d[fieldKey] || (d.jenis_imunisasi === vKey ? d.tanggal_pelayanan : null);
-            if (isVaccineGivenExactMonth(vDate, thn, bln)) {
-              hasMatchingVaccineInKat = true;
-            }
-          });
-          if (matchDesa && hasMatchingVaccineInKat) {
-            filteredDocs.push(d);
-          }
-        });
-
-        const vTotals = {};
-        activeVaccineKeys.forEach(v => vTotals[v] = 0);
-        let rowsHtml = '';
-        filteredDocs.forEach((d, i) => {
-          let vCols = '';
-          const jsonString = encodeURIComponent(JSON.stringify(d));
-          activeVaccineKeys.forEach(vKey => {
-            const fieldKey = `vaksin_${vKey.replace(/[\s\(\)<>-]/g, '_')}`;
-            const val = d[fieldKey] || (d.jenis_imunisasi === vKey ? d.tanggal_pelayanan : null);
-            if (isVaccineGivenExactMonth(val, thn, bln)) {
-              vTotals[vKey] += 1;
-              vCols += `<td><span class="v-given">✓ (${val})</span></td>`;
-            } else {
-              vCols += `<td style="color:#CBD5E1;">-</td>`;
-            }
-          });
-          rowsHtml += `<tr><td class="sticky-col-0">${i + 1}</td><td class="sticky-col-1">${d.nama_anak}</td><td class="sticky-col-2">${d.tgl_lahir || '-'}</td><td>${d.jk || '-'}</td><td>${d.nama_ibu || '-'}</td><td>${d.wa_anak || '-'}</td><td>${d.desa || '-'}</td>${vCols}<td><button class="btn btn-warning" onclick="goToEdit('${jsonString}')" style="padding:4px 8px; font-size:0.75rem;"><i class="fas fa-edit"></i> Edit</button></td></tr>`;
-        });
-
-        let totalColsHtml = '';
-        activeVaccineKeys.forEach(vKey => {
-          totalColsHtml += `<td style="text-align:center; font-weight:800; color:var(--primary);">${vTotals[vKey]}</td>`;
-        });
-        let headerVColsHtml = '';
-        activeVaccineKeys.forEach(vKey => {
-          headerVColsHtml += `<th>${vKey}</th>`;
-        });
-
-        const html = `<div style="margin-bottom:10px; background:#F0F7FF; padding:10px 12px; border-radius:8px; font-size:0.82rem;"><strong>Periode:</strong> ${bln === 'ALL' ? 'Semua Bulan' : 'Bulan ' + BULAN_NAME_MAP[bln]} ${thn === 'ALL' ? 'Semua Tahun' : thn} | <strong>Desa:</strong> ${desaSel === 'ALL' ? 'Semua Desa' : desaSel} | <strong>Kategori:</strong> ${katSel} | <strong>Antigen:</strong> ${filterAntigen === 'ALL' ? 'Semua dalam kategori' : filterAntigen}</div><table class="kohort-table"><thead><tr><th class="sticky-col-0" rowspan="2">No</th><th class="sticky-col-1" rowspan="2">Nama Sasaran</th><th class="sticky-col-2" rowspan="2">Tgl Lahir</th><th rowspan="2">L/P</th><th rowspan="2">Orang Tua/Suami</th><th rowspan="2">WhatsApp</th><th rowspan="2">Desa</th><th colspan="${activeVaccineKeys.length}">Imunisasi Terfilter</th><th rowspan="2">Aksi</th></tr><tr>${headerVColsHtml}</tr></thead><tbody>${rowsHtml || '<tr><td colspan="36" style="text-align:center;">Tidak ada data pada filter ini.</td></tr>'}</tbody><tfoot><tr style="background:#E2E8F0; font-weight:bold;"><td class="sticky-col-1" colspan="7" style="text-align:left; color:var(--accent);">TOTAL DOSIS DIBERIKAN:</td>${totalColsHtml}<td>-</td></tr></tfoot></table>`;
-        container.innerHTML = html;
-        updateKumulatifBadge(filteredDocs.length, 'Sasaran');
-        kumulatifLoadedForKey = getKumulatifFilterKey();
-      } catch (err) {
-        container.innerHTML = `<p style="color:red; text-align:center;">Error: ${err.message}</p>`;
-      }
-    }
 
     // =========================================================================
     // HELPER PEMUAT EXCELJS OTOMATIS (CADANGAN JIKA CDN LAMBAT)
@@ -8794,8 +8819,8 @@ let catchUpDataLoadedForDesa = null;
       return window.ExcelJS;
     }
 
-   // =========================================================================
-    // EKSPOR EXCEL KHUSUS BIAS (SESUAI TEMPLATE XLS + RINCIAN L/P & 3 SHEET)
+// =========================================================================
+    // EKSPOR EXCEL KHUSUS BIAS (SERAGAM TEMA XLS + RINGKASAN KARTU KPI BIAS)
     // =========================================================================
     async function exportBiasKumulatifExcel({ thn, bln, desaSel, antigenSel }) {
       const monthNameStr = BULAN_NAME_MAP[bln] || bln;
@@ -8813,11 +8838,14 @@ let catchUpDataLoadedForDesa = null;
         const filteredBiasDocs = [];
         snapBias.forEach(docSnap => {
           const d = docSnap.data();
-          const schoolDesa = SCHOOL_DESA_MAP[d.sekolah] || 'Melata';
+          const schKeyUpper = String(d.sekolah || '').trim().toUpperCase();
+          const matchedSchName = Object.keys(SCHOOL_DESA_MAP).find(k => k.toUpperCase() === schKeyUpper) || d.sekolah;
+          const schoolDesa = d.desa || SCHOOL_DESA_MAP[matchedSchName] || 'Melata';
           const matchDesa = (desaSel === 'ALL' || schoolDesa.toLowerCase() === desaSel.toLowerCase());
-          const matchAntigen = (antigenSel === 'ALL' || (d.jenis_vaksin && d.jenis_vaksin.toUpperCase() === antigenSel.toUpperCase()));
+          const vNorm = String(d.jenis_vaksin || '').toUpperCase();
+          const matchAntigen = (antigenSel === 'ALL' || vNorm === antigenSel.toUpperCase() || (antigenSel === 'HPV' && vNorm.startsWith('HPV')));
           if (matchDesa && matchAntigen && isVaccineGivenExactMonth(d.tanggal, thn, bln)) {
-            filteredBiasDocs.push({ ...d, desa: schoolDesa });
+            filteredBiasDocs.push({ ...d, sekolah: matchedSchName || d.sekolah, desa: schoolDesa });
           }
         });
 
@@ -8834,7 +8862,6 @@ let catchUpDataLoadedForDesa = null;
           right: { style: 'thin', color: { argb: 'FF94A3B8' } }
         };
 
-        // Tentukan urutan slot Kelas & Vaksin sesuai template IMUNISASI BIAS + data dinamis
         const baseSlots = [
           { kelas: '1', vaksin: 'MR', label: 'KELAS 1 — VAKSIN MR' },
           { kelas: '5', vaksin: 'HPV', label: 'KELAS 5 — VAKSIN HPV' },
@@ -8847,18 +8874,13 @@ let catchUpDataLoadedForDesa = null;
           ? [...baseSlots]
           : baseSlots.filter(s => s.vaksin.toUpperCase() === antigenSel.toUpperCase());
 
-        // Tambahkan otomatis jika ada input kelas/vaksin lain di database (mis. Kelas 6 HPV / Kelas 9)
         filteredBiasDocs.forEach(d => {
-          const kStr = String(d.kelas || '').trim();
+          const kStr = String(d.kelas || '').replace(/^Kelas\s+/i, '').trim();
           const vStr = String(d.jenis_vaksin || '').trim();
           if (!kStr || !vStr) return;
           const exists = activeSlots.some(s => s.kelas === kStr && s.vaksin.toUpperCase() === vStr.toUpperCase());
           if (!exists) {
-            activeSlots.push({
-              kelas: kStr,
-              vaksin: vStr,
-              label: `KELAS ${kStr} — VAKSIN ${vStr}`
-            });
+            activeSlots.push({ kelas: kStr, vaksin: vStr, label: `KELAS ${kStr} — VAKSIN ${vStr}` });
           }
         });
 
@@ -8866,7 +8888,6 @@ let catchUpDataLoadedForDesa = null;
           activeSlots.push({ kelas: 'ALL', vaksin: antigenSel, label: `SEMUA KELAS — VAKSIN ${antigenSel}` });
         }
 
-        // Susun daftar sekolah sesuai filter desa (mempertahankan daftar sekolah resmi Puskesmas)
         const schoolSet = new Set();
         Object.keys(SCHOOL_DATA).forEach(sch => {
           const schDesa = SCHOOL_DESA_MAP[sch] || 'Melata';
@@ -8879,11 +8900,41 @@ let catchUpDataLoadedForDesa = null;
         });
         const schoolList = Array.from(schoolSet);
 
+        // Hitung Metrik 6 Kartu KPI BIAS untuk Blok Ringkasan Sheet 1
+        const reportedSchoolUpper = new Set(filteredBiasDocs.map(d => String(d.sekolah || '').trim().toUpperCase()));
+        const totalSekolahTarget = schoolList.length;
+        const totalSekolahLapor = schoolList.filter(s => reportedSchoolUpper.has(s.toUpperCase())).length;
+        const pctSekolahLapor = totalSekolahTarget > 0 ? (totalSekolahLapor / totalSekolahTarget) : 0;
+
+        let kpiSasL = 0, kpiSasP = 0, kpiDO = 0;
+        let kpiMrSas = 0, kpiMrCap = 0;
+        let kpiDtTdSas = 0, kpiDtTdCap = 0;
+        let kpiHpvSas = 0, kpiHpvCap = 0;
+
+        filteredBiasDocs.forEach(d => {
+          const dt = d.data || {};
+          const sL = Number(dt.Sasaran_L || 0), sP = Number(dt.Sasaran_P || 0);
+          const cL = Number(dt.Capaian_L || 0), cP = Number(dt.Capaian_P || 0);
+          const dVal = Number(dt.DropOut ?? Math.max(0, (sL + sP) - (cL + cP)));
+          const vk = String(d.jenis_vaksin || '').toUpperCase();
+
+          kpiSasL += sL; kpiSasP += sP; kpiDO += dVal;
+          if (vk === 'MR') { kpiMrSas += (sL + sP); kpiMrCap += (cL + cP); }
+          if (vk === 'DT' || vk === 'TD') { kpiDtTdSas += (sL + sP); kpiDtTdCap += (cL + cP); }
+          if (vk === 'HPV' || vk === 'HPV KEJAR') { kpiHpvSas += (sL + sP); kpiHpvCap += (cL + cP); }
+        });
+
+        const kpiSasTotal = kpiSasL + kpiSasP;
+        const kpiPctDO = kpiSasTotal > 0 ? (kpiDO / kpiSasTotal) : 0;
+        const kpiPctMR = kpiMrSas > 0 ? (kpiMrCap / kpiMrSas) : 0;
+        const kpiPctDtTd = kpiDtTdSas > 0 ? (kpiDtTdCap / kpiDtTdSas) : 0;
+        const kpiPctHpv = kpiHpvSas > 0 ? (kpiHpvCap / kpiHpvSas) : 0;
+
         // =====================================================================
-        // SHEET 1: REKAP BIAS PER SEKOLAH (MODEL TEMPLATE BIAS + L/P)
+        // SHEET 1: REKAP BIAS PER SEKOLAH + RINGKASAN DATA KARTU KPI (BARIS 4-7)
         // =====================================================================
         const ws1 = workbook.addWorksheet('Rekap BIAS Per Sekolah', {
-          views: [{ state: 'frozen', xSplit: 4, ySplit: 6 }]
+          views: [{ state: 'frozen', xSplit: 4, ySplit: 11 }]
         });
 
         const totalColsS1 = 4 + (activeSlots.length * 8) + 8;
@@ -8896,24 +8947,108 @@ let catchUpDataLoadedForDesa = null;
 
         ws1.mergeCells(`A2:${endColLetterS1}2`);
         ws1.getCell('A2').value = `Periode: ${monthNameStr} ${yearLabelStr} | Wilayah: ${desaLabelStr} | Filter: ${antigenLabelStr}`;
-        ws1.getCell('A2').font = { name: 'Calibri', size: 10, italic: false, color: { argb: 'FF475569' } };
+        ws1.getCell('A2').font = { name: 'Calibri', size: 10, color: { argb: 'FF475569' } };
         ws1.getRow(2).height = 17;
         ws1.getRow(3).height = 8;
 
-        const r4 = ws1.getRow(4);
-        const r5 = ws1.getRow(5);
-        const r6 = ws1.getRow(6);
-        r4.height = 22;
-        r5.height = 20;
-        r6.height = 19;
+        // --- BLOK DATA KARTU KPI BIAS (BARIS 4 s/d 7) ---
+        const kpiCardsExcel = [
+          {
+            c1: 1, c2: 2,
+            title: '1. PROGRES SEKOLAH LAPOR',
+            main: `${totalSekolahLapor} / ${totalSekolahTarget} Sekolah`,
+            sub: `Kelengkapan Input: ${(pctSekolahLapor * 100).toFixed(1)}%`,
+            bg: 'FFEFF6FF', borderClr: 'FF2563EB', valClr: 'FF002B5B'
+          },
+          {
+            c1: 3, c2: 4,
+            title: '2. SASARAN SISWA BIAS',
+            main: `${kpiSasTotal} Siswa`,
+            sub: `Laki-laki: ${kpiSasL} | Perempuan: ${kpiSasP}`,
+            bg: 'FFF8FAFC', borderClr: 'FF002B5B', valClr: 'FF0F172A'
+          },
+          {
+            c1: 5, c2: 6,
+            title: '3. CAPAIAN MR (AGUSTUS)',
+            main: `${kpiMrCap} / ${kpiMrSas} Siswa`,
+            sub: `Capaian: ${(kpiPctMR * 100).toFixed(1)}% (Kelas 1)`,
+            bg: 'FFECFDF5', borderClr: 'FF059669', valClr: 'FF065F46'
+          },
+          {
+            c1: 7, c2: 8,
+            title: '4. CAPAIAN DT & Td (NOV)',
+            main: `${kpiDtTdCap} / ${kpiDtTdSas} Siswa`,
+            sub: `Capaian: ${(kpiPctDtTd * 100).toFixed(1)}% (Kls 1, 2 & 5)`,
+            bg: 'FFECFDF5', borderClr: 'FF0D9488', valClr: 'FF065F46'
+          },
+          {
+            c1: 9, c2: 10,
+            title: '5. CAPAIAN HPV (AGUSTUS)',
+            main: `${kpiHpvCap} / ${kpiHpvSas} Siswi`,
+            sub: `Capaian: ${(kpiPctHpv * 100).toFixed(1)}% (Kls 5, 6 & 9 Putri)`,
+            bg: 'FFF5F3FF', borderClr: 'FF7C3AED', valClr: 'FF5B21B6'
+          },
+          {
+            c1: 11, c2: 12,
+            title: '6. DROP OUT (BELUM TERLAYANI)',
+            main: `${kpiDO} Siswa (${(kpiPctDO * 100).toFixed(1)}%)`,
+            sub: (kpiPctDO * 100) > 5 ? 'STATUS: WASPADA (> 5%)' : 'STATUS: AMAN (<= 5%)',
+            bg: (kpiPctDO * 100) > 5 ? 'FFFEF2F2' : 'FFECFDF5',
+            borderClr: (kpiPctDO * 100) > 5 ? 'FFDC2626' : 'FF16A34A',
+            valClr: (kpiPctDO * 100) > 5 ? 'FF991B1B' : 'FF065F46'
+          }
+        ];
 
-        // 4 Kolom Identitas Sekolah di kiri (merge vertikal baris 4 s/d 6)
+        ws1.getRow(4).height = 18;
+        ws1.getRow(5).height = 21;
+        ws1.getRow(6).height = 17;
+        ws1.getRow(7).height = 9;
+
+        kpiCardsExcel.forEach(card => {
+          const l1 = ws1.getColumn(card.c1).letter;
+          const l2 = ws1.getColumn(card.c2).letter;
+          ws1.mergeCells(`${l1}4:${l2}4`);
+          ws1.mergeCells(`${l1}5:${l2}5`);
+          ws1.mergeCells(`${l1}6:${l2}6`);
+
+          for (let col = card.c1; col <= card.c2; col++) {
+            const cTitle = ws1.getRow(4).getCell(col);
+            cTitle.value = card.title;
+            cTitle.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002B5B' } };
+            cTitle.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FFFFFFFF' } };
+            cTitle.alignment = { horizontal: 'center', vertical: 'middle' };
+            cTitle.border = thinBorder;
+
+            const cMain = ws1.getRow(5).getCell(col);
+            cMain.value = card.main;
+            cMain.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: card.bg } };
+            cMain.font = { name: 'Calibri', size: 11, bold: true, color: { argb: card.valClr } };
+            cMain.alignment = { horizontal: 'center', vertical: 'middle' };
+            cMain.border = thinBorder;
+
+            const cSub = ws1.getRow(6).getCell(col);
+            cSub.value = card.sub;
+            cSub.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: card.bg } };
+            cSub.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FF334155' } };
+            cSub.alignment = { horizontal: 'center', vertical: 'middle' };
+            cSub.border = thinBorder;
+          }
+        });
+
+        // --- TABEL UTAMA PER SEKOLAH (HEADER BARIS 8-10, DATA BARIS 11+) ---
+        const r8 = ws1.getRow(8);
+        const r9 = ws1.getRow(9);
+        const r10 = ws1.getRow(10);
+        r8.height = 22;
+        r9.height = 20;
+        r10.height = 19;
+
         const idHeadersS1 = ['No.', 'Nama Sekolah', 'Jenjang', 'Desa / Wilayah'];
         idHeadersS1.forEach((hText, idx) => {
           const colNum = idx + 1;
           const colLtr = ws1.getColumn(colNum).letter;
-          ws1.mergeCells(`${colLtr}4:${colLtr}6`);
-          [4, 5, 6].forEach(rIdx => {
+          ws1.mergeCells(`${colLtr}8:${colLtr}10`);
+          [8, 9, 10].forEach(rIdx => {
             const c = ws1.getRow(rIdx).getCell(colNum);
             c.value = hText;
             c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002B5B' } };
@@ -8923,51 +9058,44 @@ let catchUpDataLoadedForDesa = null;
           });
         });
 
-        // Header Blok per Kelas & Jenis Vaksin (8 kolom per blok)
         let colPtr = 5;
         activeSlots.forEach(slot => {
           const cStart = colPtr;
           const cEnd = colPtr + 7;
-          ws1.mergeCells(`${ws1.getColumn(cStart).letter}4:${ws1.getColumn(cEnd).letter}4`);
+          ws1.mergeCells(`${ws1.getColumn(cStart).letter}8:${ws1.getColumn(cEnd).letter}8`);
           for (let c = cStart; c <= cEnd; c++) {
-            const cell4 = r4.getCell(c);
-            cell4.value = slot.label;
-            cell4.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002B5B' } };
-            cell4.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell4.alignment = { horizontal: 'center', vertical: 'middle' };
-            cell4.border = thinBorder;
+            const cell8 = r8.getCell(c);
+            cell8.value = slot.label;
+            cell8.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002B5B' } };
+            cell8.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell8.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell8.border = thinBorder;
           }
 
-          // Sub-grup Sasaran Siswa (3 kolom)
-          ws1.mergeCells(`${ws1.getColumn(cStart).letter}5:${ws1.getColumn(cStart + 2).letter}5`);
+          ws1.mergeCells(`${ws1.getColumn(cStart).letter}9:${ws1.getColumn(cStart + 2).letter}9`);
           for (let c = cStart; c <= cStart + 2; c++) {
-            const cell5 = r5.getCell(c);
-            cell5.value = 'Sasaran Siswa';
-            cell5.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F4C81' } };
-            cell5.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell5.alignment = { horizontal: 'center', vertical: 'middle' };
-            cell5.border = thinBorder;
+            const cell9 = r9.getCell(c);
+            cell9.value = 'Sasaran Siswa';
+            cell9.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F4C81' } };
+            cell9.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell9.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell9.border = thinBorder;
           }
 
-          // Sub-grup Penerima Vaksin / Divaksin (3 kolom)
-          ws1.mergeCells(`${ws1.getColumn(cStart + 3).letter}5:${ws1.getColumn(cStart + 5).letter}5`);
+          ws1.mergeCells(`${ws1.getColumn(cStart + 3).letter}9:${ws1.getColumn(cStart + 5).letter}9`);
           for (let c = cStart + 3; c <= cStart + 5; c++) {
-            const cell5 = r5.getCell(c);
-            cell5.value = 'Penerima Vaksin (Divaksin)';
-            cell5.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D9488' } };
-            cell5.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell5.alignment = { horizontal: 'center', vertical: 'middle' };
-            cell5.border = thinBorder;
+            const cell9 = r9.getCell(c);
+            cell9.value = 'Penerima Vaksin (Divaksin)';
+            cell9.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D9488' } };
+            cell9.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell9.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell9.border = thinBorder;
           }
 
-          // Capaian (%) & Drop Out (merge vertikal baris 5-6)
-          [
-            { col: cStart + 6, text: 'Capaian (%)' },
-            { col: cStart + 7, text: 'Drop Out' }
-          ].forEach(extra => {
+          [{ col: cStart + 6, text: 'Capaian (%)' }, { col: cStart + 7, text: 'Drop Out' }].forEach(extra => {
             const ltr = ws1.getColumn(extra.col).letter;
-            ws1.mergeCells(`${ltr}5:${ltr}6`);
-            [5, 6].forEach(rIdx => {
+            ws1.mergeCells(`${ltr}9:${ltr}10`);
+            [9, 10].forEach(rIdx => {
               const cellE = ws1.getRow(rIdx).getCell(extra.col);
               cellE.value = extra.text;
               cellE.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
@@ -8977,63 +9105,54 @@ let catchUpDataLoadedForDesa = null;
             });
           });
 
-          // Baris 6: L, P, Jml / Total
           ['L', 'P', 'Jml', 'L', 'P', 'Total'].forEach((subLbl, sIdx) => {
-            const cell6 = r6.getCell(cStart + sIdx);
-            cell6.value = subLbl;
-            cell6.fill = {
-              type: 'pattern',
-              pattern: 'solid',
-              fgColor: { argb: sIdx < 3 ? 'FF1D4ED8' : 'FF0F766E' }
-            };
-            cell6.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell6.alignment = { horizontal: 'center', vertical: 'middle' };
-            cell6.border = thinBorder;
+            const cell10 = r10.getCell(cStart + sIdx);
+            cell10.value = subLbl;
+            cell10.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sIdx < 3 ? 'FF1D4ED8' : 'FF0F766E' } };
+            cell10.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell10.alignment = { horizontal: 'center', vertical: 'middle' };
+            cell10.border = thinBorder;
           });
 
           colPtr += 8;
         });
 
-        // Header Blok Rekap Total per Sekolah di ujung kanan (8 kolom)
         const sumStartCol = colPtr;
         const sumEndCol = colPtr + 7;
-        ws1.mergeCells(`${ws1.getColumn(sumStartCol).letter}4:${ws1.getColumn(sumEndCol).letter}4`);
+        ws1.mergeCells(`${ws1.getColumn(sumStartCol).letter}8:${ws1.getColumn(sumEndCol).letter}8`);
         for (let c = sumStartCol; c <= sumEndCol; c++) {
-          const cell4 = r4.getCell(c);
-          cell4.value = 'TOTAL KESELURUHAN PER SEKOLAH';
-          cell4.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002B5B' } };
-          cell4.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell4.alignment = { horizontal: 'center', vertical: 'middle' };
-          cell4.border = thinBorder;
+          const cell8 = r8.getCell(c);
+          cell8.value = 'TOTAL KESELURUHAN PER SEKOLAH';
+          cell8.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002B5B' } };
+          cell8.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell8.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell8.border = thinBorder;
         }
 
-        ws1.mergeCells(`${ws1.getColumn(sumStartCol).letter}5:${ws1.getColumn(sumStartCol + 2).letter}5`);
+        ws1.mergeCells(`${ws1.getColumn(sumStartCol).letter}9:${ws1.getColumn(sumStartCol + 2).letter}9`);
         for (let c = sumStartCol; c <= sumStartCol + 2; c++) {
-          const cell5 = r5.getCell(c);
-          cell5.value = 'Total Sasaran';
-          cell5.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F4C81' } };
-          cell5.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell5.alignment = { horizontal: 'center', vertical: 'middle' };
-          cell5.border = thinBorder;
+          const cell9 = r9.getCell(c);
+          cell9.value = 'Total Sasaran';
+          cell9.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F4C81' } };
+          cell9.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell9.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell9.border = thinBorder;
         }
 
-        ws1.mergeCells(`${ws1.getColumn(sumStartCol + 3).letter}5:${ws1.getColumn(sumStartCol + 5).letter}5`);
+        ws1.mergeCells(`${ws1.getColumn(sumStartCol + 3).letter}9:${ws1.getColumn(sumStartCol + 5).letter}9`);
         for (let c = sumStartCol + 3; c <= sumStartCol + 5; c++) {
-          const cell5 = r5.getCell(c);
-          cell5.value = 'Total Penerima Vaksin';
-          cell5.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D9488' } };
-          cell5.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell5.alignment = { horizontal: 'center', vertical: 'middle' };
-          cell5.border = thinBorder;
+          const cell9 = r9.getCell(c);
+          cell9.value = 'Total Penerima Vaksin';
+          cell9.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0D9488' } };
+          cell9.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell9.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell9.border = thinBorder;
         }
 
-        [
-          { col: sumStartCol + 6, text: 'Capaian (%)' },
-          { col: sumStartCol + 7, text: 'Total DO' }
-        ].forEach(extra => {
+        [{ col: sumStartCol + 6, text: 'Capaian (%)' }, { col: sumStartCol + 7, text: 'Total DO' }].forEach(extra => {
           const ltr = ws1.getColumn(extra.col).letter;
-          ws1.mergeCells(`${ltr}5:${ltr}6`);
-          [5, 6].forEach(rIdx => {
+          ws1.mergeCells(`${ltr}9:${ltr}10`);
+          [9, 10].forEach(rIdx => {
             const cellE = ws1.getRow(rIdx).getCell(extra.col);
             cellE.value = extra.text;
             cellE.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
@@ -9044,29 +9163,25 @@ let catchUpDataLoadedForDesa = null;
         });
 
         ['L', 'P', 'Jml', 'L', 'P', 'Total'].forEach((subLbl, sIdx) => {
-          const cell6 = r6.getCell(sumStartCol + sIdx);
-          cell6.value = subLbl;
-          cell6.fill = {
-            type: 'pattern',
-            pattern: 'solid',
-            fgColor: { argb: sIdx < 3 ? 'FF1D4ED8' : 'FF0F766E' }
-          };
-          cell6.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
-          cell6.alignment = { horizontal: 'center', vertical: 'middle' };
-          cell6.border = thinBorder;
+          const cell10 = r10.getCell(sumStartCol + sIdx);
+          cell10.value = subLbl;
+          cell10.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sIdx < 3 ? 'FF1D4ED8' : 'FF0F766E' } };
+          cell10.font = { name: 'Calibri', size: 9, bold: true, color: { argb: 'FFFFFFFF' } };
+          cell10.alignment = { horizontal: 'center', vertical: 'middle' };
+          cell10.border = thinBorder;
         });
 
-        // Isi Data Sekolah (Baris 7 ke bawah)
+        // Isi Data Sekolah mulai Baris 11
+        const startDataRowS1 = 11;
         schoolList.forEach((schName, idx) => {
-          const rNum = 7 + idx;
+          const rNum = startDataRowS1 + idx;
           const row = ws1.getRow(rNum);
           row.height = 20;
           const zebraArgb = (rNum % 2 === 0) ? 'FFF8FAFC' : 'FFFFFFFF';
           const jenjang = SCHOOL_DATA[schName] || 'SD';
           const desaSch = SCHOOL_DESA_MAP[schName] || 'Melata';
 
-          const baseCells = [idx + 1, schName, jenjang, desaSch];
-          baseCells.forEach((val, bIdx) => {
+          [idx + 1, schName, jenjang, desaSch].forEach((val, bIdx) => {
             const cell = row.getCell(bIdx + 1);
             cell.value = val;
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: zebraArgb } };
@@ -9080,10 +9195,11 @@ let catchUpDataLoadedForDesa = null;
           const sasLCols = [], sasPCols = [], capLCols = [], capPCols = [], doCols = [];
 
           activeSlots.forEach(slot => {
-            const matchedDocs = schoolDocs.filter(d =>
-              (slot.kelas === 'ALL' || String(d.kelas).trim() === slot.kelas) &&
-              String(d.jenis_vaksin || '').toUpperCase() === slot.vaksin.toUpperCase()
-            );
+            const matchedDocs = schoolDocs.filter(d => {
+              const kClean = String(d.kelas || '').replace(/^Kelas\s+/i, '').trim();
+              return (slot.kelas === 'ALL' || kClean === slot.kelas) &&
+                String(d.jenis_vaksin || '').toUpperCase() === slot.vaksin.toUpperCase();
+            });
 
             let sasL = 0, sasP = 0, capL = 0, capP = 0, doVal = 0;
             matchedDocs.forEach(md => {
@@ -9110,7 +9226,7 @@ let catchUpDataLoadedForDesa = null;
             capPCols.push(`${lCapP}${rNum}`);
             doCols.push(`${lDo}${rNum}`);
 
-            const slotCells = [
+            [
               { col: cPtr, val: sasL, bg: zebraArgb, color: 'FF1E293B', bold: false },
               { col: cPtr + 1, val: sasP, bg: zebraArgb, color: 'FF1E293B', bold: false },
               { col: cPtr + 2, val: { formula: `SUM(${lSasL}${rNum}:${lSasP}${rNum})` }, bg: 'FFEFF6FF', color: 'FF002B5B', bold: true },
@@ -9119,9 +9235,7 @@ let catchUpDataLoadedForDesa = null;
               { col: cPtr + 5, val: { formula: `SUM(${lCapL}${rNum}:${lCapP}${rNum})` }, bg: (capL + capP) > 0 ? 'FFECFDF5' : zebraArgb, color: (capL + capP) > 0 ? 'FF065F46' : 'FF1E293B', bold: (capL + capP) > 0 },
               { col: cPtr + 6, val: { formula: `IFERROR(${lCapTot}${rNum}/${lSasJml}${rNum},0)` }, bg: zebraArgb, color: 'FF002B5B', bold: true, fmt: '0.0%' },
               { col: cPtr + 7, val: doVal, bg: doVal > 0 ? 'FFFEF2F2' : zebraArgb, color: doVal > 0 ? 'FF991B1B' : 'FF64748B', bold: doVal > 0 }
-            ];
-
-            slotCells.forEach(sc => {
+            ].forEach(sc => {
               const cell = row.getCell(sc.col);
               cell.value = sc.val;
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: sc.bg } };
@@ -9134,17 +9248,14 @@ let catchUpDataLoadedForDesa = null;
             cPtr += 8;
           });
 
-          // Kolom Rekap Total Sekolah di Ujung Kanan
           const sLtr0 = ws1.getColumn(sumStartCol).letter;
           const sLtr1 = ws1.getColumn(sumStartCol + 1).letter;
           const sLtr2 = ws1.getColumn(sumStartCol + 2).letter;
           const sLtr3 = ws1.getColumn(sumStartCol + 3).letter;
           const sLtr4 = ws1.getColumn(sumStartCol + 4).letter;
           const sLtr5 = ws1.getColumn(sumStartCol + 5).letter;
-          const sLtr6 = ws1.getColumn(sumStartCol + 6).letter;
-          const sLtr7 = ws1.getColumn(sumStartCol + 7).letter;
 
-          const rightSummaryDefs = [
+          [
             { col: sumStartCol, val: { formula: sasLCols.join('+') || '0' }, bg: 'FFEFF6FF', color: 'FF002B5B', bold: true },
             { col: sumStartCol + 1, val: { formula: sasPCols.join('+') || '0' }, bg: 'FFEFF6FF', color: 'FF002B5B', bold: true },
             { col: sumStartCol + 2, val: { formula: `SUM(${sLtr0}${rNum}:${sLtr1}${rNum})` }, bg: 'FFDBEAFE', color: 'FF002B5B', bold: true },
@@ -9153,9 +9264,7 @@ let catchUpDataLoadedForDesa = null;
             { col: sumStartCol + 5, val: { formula: `SUM(${sLtr3}${rNum}:${sLtr4}${rNum})` }, bg: 'FFD1FAE5', color: 'FF065F46', bold: true },
             { col: sumStartCol + 6, val: { formula: `IFERROR(${sLtr5}${rNum}/${sLtr2}${rNum},0)` }, bg: 'FFF8FAFC', color: 'FF002B5B', bold: true, fmt: '0.0%' },
             { col: sumStartCol + 7, val: { formula: doCols.join('+') || '0' }, bg: 'FFFEF2F2', color: 'FF991B1B', bold: true }
-          ];
-
-          rightSummaryDefs.forEach(rs => {
+          ].forEach(rs => {
             const cell = row.getCell(rs.col);
             cell.value = rs.val;
             cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rs.bg } };
@@ -9166,8 +9275,7 @@ let catchUpDataLoadedForDesa = null;
           });
         });
 
-        // Baris Total Keseluruhan di Bawah Tabel Sheet 1
-        const lastSchoolRow = 6 + schoolList.length;
+        const lastSchoolRow = (startDataRowS1 - 1) + schoolList.length;
         const totRowNum1 = lastSchoolRow + 1;
         const totRow1 = ws1.getRow(totRowNum1);
         totRow1.height = 23;
@@ -9194,7 +9302,7 @@ let catchUpDataLoadedForDesa = null;
             cell.numFmt = '0.0%';
           } else {
             cell.value = schoolList.length > 0
-              ? { formula: `SUM(${ltr}7:${ltr}${lastSchoolRow})` }
+              ? { formula: `SUM(${ltr}${startDataRowS1}:${ltr}${lastSchoolRow})` }
               : 0;
           }
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
@@ -9203,13 +9311,13 @@ let catchUpDataLoadedForDesa = null;
           cell.border = totalBorder;
         }
 
-        ws1.getColumn(1).width = 5;
+        ws1.getColumn(1).width = 6;
         ws1.getColumn(2).width = 33;
-        ws1.getColumn(3).width = 10;
+        ws1.getColumn(3).width = 11;
         ws1.getColumn(4).width = 17;
         for (let c = 5; c <= sumEndCol; c++) {
           const relOffset = (c - 5) % 8;
-          ws1.getColumn(c).width = relOffset === 6 ? 10.5 : 7.5;
+          ws1.getColumn(c).width = relOffset === 6 ? 11.5 : 8.5;
         }
 
         // =====================================================================
@@ -10599,86 +10707,122 @@ let catchUpDataLoadedForDesa = null;
   });
 })();
 </script>
-  <!-- === MULAI PATCH JS TAB 2 / BIAS V2 === -->
-<script>
+<!-- === MULAI PATCH JS TAB 2 / BIAS V2 (TERHUBUNG FIRESTORE laporan_bias) === -->
+<script type="module">
+import { getFirestore, collection, getDocs, setDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
 window.BIAS_V2 = (function () {
-  const STORAGE_KEY = 'puskesmas_melata_bias_v2_records';
+  const dbRef = getFirestore();
+  const COL_BIAS_NAME = 'laporan_bias';
+  const CACHE_KEY = 'pkm_bias_v2_cloud_cache';
 
-  // Data Resmi 21 Sekolah Wilayah Kerja Puskesmas Melata (11 Desa, Kec. Menthobi Raya)
   const MASTER_SEKOLAH = [
-    { id: 'S01', desa: 'Melata', jenjang: 'SD', nama: 'SD Negeri Melata' },
-    { id: 'S02', desa: 'Nanuah', jenjang: 'SD', nama: 'SD Negeri Nanuah' },
-    { id: 'S03', desa: 'Topalan', jenjang: 'SD', nama: 'SD Negeri Topalan' },
-    { id: 'S04', desa: 'Batu Ampar', jenjang: 'SD', nama: 'SD Negeri Batu Ampar' },
-    { id: 'S05', desa: 'Lubuk Hiju', jenjang: 'SD', nama: 'SD Negeri Lubuk Hiju' },
-    { id: 'S06', desa: 'Bukit Makmur', jenjang: 'SD', nama: 'SD Negeri Bukit Makmur' },
-    { id: 'S07', desa: 'Bukit Raya', jenjang: 'SD', nama: 'SD Negeri Bukit Raya' },
-    { id: 'S08', desa: 'Modang Mas', jenjang: 'SD', nama: 'SD Negeri Modang Mas' },
-    { id: 'S09', desa: 'Mukti Manunggal', jenjang: 'SD', nama: 'SD Negeri Mukti Manunggal' },
-    { id: 'S10', desa: 'Sumber Jaya', jenjang: 'SD', nama: 'SD Negeri Sumber Jaya' },
-    { id: 'S11', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SD Negeri Bukit Harum' },
-    { id: 'S12', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SD Swasta Tanjung Sawit Abadi' },
-    { id: 'S13', desa: 'Modang Mas', jenjang: 'MI', nama: 'MIS Raudhatul Ulum' },
-    { id: 'S14', desa: 'Melata', jenjang: 'SMP', nama: 'SMP Negeri 1 Menthobi Raya' },
-    { id: 'S15', desa: 'Bukit Makmur', jenjang: 'SMP', nama: 'SMP Negeri 2 Menthobi Raya' },
-    { id: 'S16', desa: 'Mukti Manunggal', jenjang: 'SMP', nama: 'SMP Negeri 3 Menthobi Raya' },
-    { id: 'S17', desa: 'Bukit Raya', jenjang: 'SMP', nama: 'SMP Negeri 4 Menthobi Raya' },
-    { id: 'S18', desa: 'Sumber Jaya', jenjang: 'SMP', nama: 'SMP Negeri 5 Menthobi Raya' },
-    { id: 'S19', desa: 'Bukit Harum', jenjang: 'SMP', nama: 'SMP Negeri Satu Atap 6 Menthobi Raya' },
-    { id: 'S20', desa: 'Melata', jenjang: 'SMA/SMK', nama: 'SMA Negeri 1 Menthobi Raya' },
-    { id: 'S21', desa: 'Modang Mas', jenjang: 'SMA/SMK', nama: 'SMK Negeri 1 Menthobi Raya' }
-  ];
-
-  // Contoh data awal agar kartu KPI langsung terisi saat pertama dibuka
-  const SEED_RECORDS = [
-    { id: 'R1', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SD Negeri Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 28, sasaranP: 26, capaianL: 27, capaianP: 26 },
-    { id: 'R2', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SD Negeri Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 5', vaksin: 'HPV', sasaranL: 0, sasaranP: 24, capaianL: 0, capaianP: 23 },
-    { id: 'R3', tanggal: '2026-08-14', desa: 'Bukit Makmur', sekolahId: 'S06', sekolahNama: 'SD Negeri Bukit Makmur', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 31, sasaranP: 29, capaianL: 29, capaianP: 28 },
-    { id: 'R4', tanggal: '2026-11-05', desa: 'Modang Mas', sekolahId: 'S08', sekolahNama: 'SD Negeri Modang Mas', jenjang: 'SD', periode: 'November', kelas: 'Kelas 2', vaksin: 'Td', sasaranL: 25, sasaranP: 22, capaianL: 24, capaianP: 22 }
+    { id: 'S01', desa: 'Melata', jenjang: 'SD', nama: 'SD NEGERI MELATA' },
+    { id: 'S02', desa: 'Nanuah', jenjang: 'SD', nama: 'SD NEGERI NANUAH' },
+    { id: 'S03', desa: 'Topalan', jenjang: 'SD', nama: 'SD NEGERI TOPALAN' },
+    { id: 'S04', desa: 'Batu Ampar', jenjang: 'SD', nama: 'SD NEGERI BATU AMPAR' },
+    { id: 'S05', desa: 'Lubuk Hiju', jenjang: 'SD', nama: 'SD NEGERI LUBUK HIJU' },
+    { id: 'S06', desa: 'Bukit Makmur', jenjang: 'SD', nama: 'SD NEGERI BUKIT MAKMUR' },
+    { id: 'S07', desa: 'Bukit Raya', jenjang: 'SD', nama: 'SD NEGERI BUKIT RAYA' },
+    { id: 'S08', desa: 'Modang Mas', jenjang: 'SD', nama: 'SD NEGERI MODANG MAS' },
+    { id: 'S09', desa: 'Mukti Manunggal', jenjang: 'SD', nama: 'SD NEGERI MUKTI MANUNGGAL' },
+    { id: 'S10', desa: 'Sumber Jaya', jenjang: 'SD', nama: 'SD NEGERI SUMBER JAYA' },
+    { id: 'S11', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SD NEGERI BUKIT HARUM' },
+    { id: 'S12', desa: 'PT. TSA', jenjang: 'SD', nama: 'SD SWASTA TANJUNG SAWIT ABADI' },
+    { id: 'S13', desa: 'Melata', jenjang: 'MI', nama: 'MIS RAUDHATUL ULUM' },
+    { id: 'S14', desa: 'Melata', jenjang: 'SMP', nama: 'SMP NEGERI 1 MENTHOBI RAYA' },
+    { id: 'S15', desa: 'Batu Ampar', jenjang: 'SMP', nama: 'SMP NEGERI 2 MENTHOBI RAYA' },
+    { id: 'S16', desa: 'Bukit Raya', jenjang: 'SMP', nama: 'SMP NEGERI 3 MENTHOBI RAYA' },
+    { id: 'S17', desa: 'Mukti Manunggal', jenjang: 'SMP', nama: 'SMP NEGERI 4 MENTHOBI RAYA' },
+    { id: 'S18', desa: 'Sumber Jaya', jenjang: 'SMP', nama: 'SMP NEGERI 5 MENTHOBI RAYA' },
+    { id: 'S19', desa: 'Lubuk Hiju', jenjang: 'SMP', nama: 'SMP NEGERI SATU ATAP 6 MENTHOBI RAYA' },
+    { id: 'S20', desa: 'Melata', jenjang: 'SMP', nama: 'SMP ISLAM AT-TANWIR' },
+    { id: 'S21', desa: 'Melata', jenjang: 'SMP', nama: 'MTS RAUDHATUL ULUM' },
+    { id: 'S22', desa: 'Melata', jenjang: 'SMA/SMK', nama: 'SMA NEGERI 1 MENTHOBI RAYA' },
+    { id: 'S23', desa: 'Bukit Raya', jenjang: 'SMA/SMK', nama: 'SMK NEGERI 1 MENTHOBI RAYA' }
   ];
 
   let records = [];
   let currentMode = 'standard';
   let currentTable = 'riwayat';
 
-  function loadRecords() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      records = raw ? JSON.parse(raw) : [...SEED_RECORDS];
-      if (!raw) saveRecords();
-    } catch (e) {
-      records = [...SEED_RECORDS];
-    }
+  function findSchoolMeta(schoolName) {
+    const clean = String(schoolName || '').trim().toUpperCase();
+    return MASTER_SEKOLAH.find(s => s.nama.toUpperCase() === clean) || {
+      id: 'EXT-' + clean.replace(/\s+/g, '_'),
+      desa: 'Melata',
+      jenjang: 'SD',
+      nama: schoolName || '-'
+    };
   }
 
-  function saveRecords() {
+  function detectPeriode(tanggal, vaksin) {
+    const v = String(vaksin || '').toUpperCase();
+    if (v === 'MR' || v.startsWith('HPV')) return 'Agustus';
+    if (v === 'DT' || v === 'TD') return 'November';
+    const bln = String(tanggal || '').slice(5, 7);
+    return bln === '11' ? 'November' : 'Agustus';
+  }
+
+  async function syncFromCloud() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      if (typeof window.simpanDataKeStorage === 'function') {
-        window.simpanDataKeStorage();
+      const snap = await getDocs(collection(dbRef, COL_BIAS_NAME));
+      const cloudList = [];
+      snap.forEach(docSnap => {
+        const d = docSnap.data();
+        const dt = d.data || {};
+        const meta = findSchoolMeta(d.sekolah);
+        const klsRaw = String(d.kelas || '').replace(/^Kelas\s+/i, '').trim();
+        cloudList.push({
+          id: docSnap.id,
+          tanggal: d.tanggal || '',
+          desa: d.desa || meta.desa,
+          sekolahId: meta.id,
+          sekolahNama: meta.nama,
+          jenjang: d.jenjang || meta.jenjang,
+          periode: d.periode || detectPeriode(d.tanggal, d.jenis_vaksin),
+          kelas: klsRaw ? `Kelas ${klsRaw}` : 'Kelas 1',
+          kelasNum: klsRaw || '1',
+          vaksin: d.jenis_vaksin || 'MR',
+          sasaranL: Number(dt.Sasaran_L ?? d.sasaranL ?? 0),
+          sasaranP: Number(dt.Sasaran_P ?? d.sasaranP ?? 0),
+          capaianL: Number(dt.Capaian_L ?? d.capaianL ?? 0),
+          capaianP: Number(dt.Capaian_P ?? d.capaianP ?? 0),
+          dropOut: Number(dt.DropOut ?? 0),
+          petugas: d.last_updated_by || '-'
+        });
+      });
+      cloudList.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+      records = cloudList;
+      localStorage.setItem(CACHE_KEY, JSON.stringify(records));
+    } catch (e) {
+      console.warn('Memuat cache lokal BIAS:', e);
+      try {
+        records = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
+      } catch (_) {
+        records = [];
       }
-    } catch (e) {
-      console.warn('Gagal menyimpan BIAS ke localStorage:', e);
     }
-  }
-
-  function getUniqueDesa() {
-    return [...new Set(MASTER_SEKOLAH.map(s => s.desa))];
+    refreshAll();
   }
 
   function initDropdowns() {
-    const desaList = getUniqueDesa();
+    const desaList = [...new Set(MASTER_SEKOLAH.map(s => s.desa))];
     const fDesa = document.getElementById('bv2-filter-desa');
     const formDesa = document.getElementById('bv2-form-desa');
     const fSekolah = document.getElementById('bv2-filter-sekolah');
     const formSekolah = document.getElementById('bv2-form-sekolah');
     if (!fDesa) return;
 
+    fDesa.innerHTML = '<option value="">Semua Desa (12 Wilayah)</option>';
+    formDesa.innerHTML = '<option value="">-- Pilih Desa --</option>';
     desaList.forEach(d => {
       fDesa.innerHTML += `<option value="${d}">${d}</option>`;
       formDesa.innerHTML += `<option value="${d}">${d}</option>`;
     });
 
+    fSekolah.innerHTML = '<option value="">Semua Sekolah (23 Sekolah)</option>';
+    formSekolah.innerHTML = '<option value="">-- Pilih Sekolah --</option>';
     MASTER_SEKOLAH.forEach((s, idx) => {
       fSekolah.innerHTML += `<option value="${s.id}">${idx + 1}. ${s.nama}</option>`;
       formSekolah.innerHTML += `<option value="${s.id}">${idx + 1}. ${s.nama}</option>`;
@@ -10703,52 +10847,33 @@ window.BIAS_V2 = (function () {
     if (!container) return;
     const rowId = 'bv2-row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
     const p = preset || { kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 0, sasaranP: 0, capaianL: 0, capaianP: 0 };
-
-    const kelasOptions = [
-      'Kelas 1', 'Kelas 2', 'Kelas 5', 'Kelas 6',
-      'Kelas 7 (SMP)', 'Kelas 8 (SMP)', 'Kelas 9 (SMP)', 'Kelas 10 (SMA/SMK)'
-    ];
+    const kelasOptions = ['Kelas 1', 'Kelas 2', 'Kelas 5', 'Kelas 6', 'Kelas 7', 'Kelas 8', 'Kelas 9', 'Kelas 10'];
     const vaksinOptions = ['MR', 'HPV', 'HPV Kejar', 'DT', 'Td'];
 
     const div = document.createElement('div');
     div.className = 'bv2-kelas-row';
     div.id = rowId;
     div.innerHTML = `
-      <div class="bv2-field">
-        <label>Kelas</label>
-        <select class="bv2-select rk-kelas">
-          ${kelasOptions.map(k => `<option ${p.kelas === k ? 'selected' : ''}>${k}</option>`).join('')}
-        </select>
+      <div class="bv2-field"><label>Kelas</label>
+        <select class="bv2-select rk-kelas">${kelasOptions.map(k => `<option ${p.kelas === k ? 'selected' : ''}>${k}</option>`).join('')}</select>
       </div>
-      <div class="bv2-field">
-        <label>Jenis Vaksin</label>
-        <select class="bv2-select rk-vaksin">
-          ${vaksinOptions.map(v => `<option ${p.vaksin === v ? 'selected' : ''}>${v}</option>`).join('')}
-        </select>
+      <div class="bv2-field"><label>Jenis Vaksin</label>
+        <select class="bv2-select rk-vaksin">${vaksinOptions.map(v => `<option ${p.vaksin === v ? 'selected' : ''}>${v}</option>`).join('')}</select>
       </div>
-      <div class="bv2-field">
-        <label>Sasaran L</label>
+      <div class="bv2-field"><label>Sasaran L</label>
         <input type="number" min="0" class="bv2-input rk-sl" value="${p.sasaranL}" oninput="BIAS_V2.calcRowDO('${rowId}')">
       </div>
-      <div class="bv2-field">
-        <label>Sasaran P</label>
+      <div class="bv2-field"><label>Sasaran P</label>
         <input type="number" min="0" class="bv2-input rk-sp" value="${p.sasaranP}" oninput="BIAS_V2.calcRowDO('${rowId}')">
       </div>
-      <div class="bv2-field">
-        <label>Capaian L</label>
+      <div class="bv2-field"><label>Capaian L</label>
         <input type="number" min="0" class="bv2-input rk-cl" value="${p.capaianL}" oninput="BIAS_V2.calcRowDO('${rowId}')">
       </div>
-      <div class="bv2-field">
-        <label>Capaian P</label>
+      <div class="bv2-field"><label>Capaian P</label>
         <input type="number" min="0" class="bv2-input rk-cp" value="${p.capaianP}" oninput="BIAS_V2.calcRowDO('${rowId}')">
       </div>
-      <div class="bv2-field">
-        <label>Drop Out</label>
-        <div class="bv2-do-box rk-do">0</div>
-      </div>
-      <div>
-        <button type="button" class="bv2-btn bv2-btn-danger" title="Hapus Baris" onclick="BIAS_V2.removeKelasRow('${rowId}')">✕</button>
-      </div>
+      <div class="bv2-field"><label>Drop Out</label><div class="bv2-do-box rk-do">0</div></div>
+      <div><button type="button" class="bv2-btn bv2-btn-danger" title="Hapus Baris" onclick="BIAS_V2.removeKelasRow('${rowId}')">✕</button></div>
     `;
     container.appendChild(div);
     calcRowDO(rowId);
@@ -10756,22 +10881,14 @@ window.BIAS_V2 = (function () {
 
   function removeKelasRow(rowId) {
     const container = document.getElementById('bv2-kelas-container');
-    if (container && container.children.length > 1) {
-      document.getElementById(rowId)?.remove();
-    } else {
-      alert('Minimal harus ada 1 baris kelas di form input.');
-    }
+    if (container && container.children.length > 1) document.getElementById(rowId)?.remove();
   }
 
   function calcRowDO(rowId) {
     const row = document.getElementById(rowId);
     if (!row) return;
-    const sl = Number(row.querySelector('.rk-sl').value) || 0;
-    const sp = Number(row.querySelector('.rk-sp').value) || 0;
-    const cl = Number(row.querySelector('.rk-cl').value) || 0;
-    const cp = Number(row.querySelector('.rk-cp').value) || 0;
-    const sasaran = sl + sp;
-    const capaian = cl + cp;
+    const sasaran = (Number(row.querySelector('.rk-sl').value) || 0) + (Number(row.querySelector('.rk-sp').value) || 0);
+    const capaian = (Number(row.querySelector('.rk-cl').value) || 0) + (Number(row.querySelector('.rk-cp').value) || 0);
     const dropOut = Math.max(0, sasaran - capaian);
     const doBox = row.querySelector('.rk-do');
     doBox.textContent = dropOut;
@@ -10793,9 +10910,9 @@ window.BIAS_V2 = (function () {
       return true;
     });
 
-    const allowedIds = new Set(filteredSchools.map(s => s.id));
+    const allowedNames = new Set(filteredSchools.map(s => s.nama.toUpperCase()));
     const filteredRecords = records.filter(r => {
-      if (!allowedIds.has(r.sekolahId)) return false;
+      if (!allowedNames.has(String(r.sekolahNama || '').toUpperCase())) return false;
       if (fPeriode && r.periode !== fPeriode) return false;
       return true;
     });
@@ -10805,36 +10922,28 @@ window.BIAS_V2 = (function () {
 
   function renderKPI() {
     const { filteredSchools, filteredRecords } = getFilteredData();
-    const reportedSchoolIds = new Set(filteredRecords.map(r => r.sekolahId));
+    const reportedNames = new Set(filteredRecords.map(r => String(r.sekolahNama || '').toUpperCase()));
     const totalSchools = filteredSchools.length;
-    const doneSchools = filteredSchools.filter(s => reportedSchoolIds.has(s.id)).length;
+    const doneSchools = filteredSchools.filter(s => reportedNames.has(s.nama.toUpperCase())).length;
     const pctSchool = totalSchools > 0 ? Math.round((doneSchools / totalSchools) * 100) : 0;
 
-    let sasL = 0, sasP = 0, capTotal = 0;
-    let mrSas = 0, mrCap = 0;
-    let dttdSas = 0, dttdCap = 0;
-    let hpvSas = 0, hpvCap = 0;
-
+    let sasL = 0, sasP = 0, capTotal = 0, mrSas = 0, mrCap = 0, dttdSas = 0, dttdCap = 0, hpvSas = 0, hpvCap = 0;
     filteredRecords.forEach(r => {
       const s = (Number(r.sasaranL) || 0) + (Number(r.sasaranP) || 0);
       const c = (Number(r.capaianL) || 0) + (Number(r.capaianP) || 0);
       sasL += Number(r.sasaranL) || 0;
       sasP += Number(r.sasaranP) || 0;
       capTotal += c;
-
-      if (r.vaksin === 'MR') { mrSas += s; mrCap += c; }
-      if (r.vaksin === 'DT' || r.vaksin === 'Td') { dttdSas += s; dttdCap += c; }
-      if (r.vaksin === 'HPV' || r.vaksin === 'HPV Kejar') { hpvSas += s; hpvCap += c; }
+      const vk = String(r.vaksin || '').toUpperCase();
+      if (vk === 'MR') { mrSas += s; mrCap += c; }
+      if (vk === 'DT' || vk === 'TD') { dttdSas += s; dttdCap += c; }
+      if (vk === 'HPV' || vk === 'HPV KEJAR') { hpvSas += s; hpvCap += c; }
     });
 
     const sasTotal = sasL + sasP;
     const doTotal = Math.max(0, sasTotal - capTotal);
     const pctDO = sasTotal > 0 ? ((doTotal / sasTotal) * 100).toFixed(1) : '0.0';
     const isDOAlert = Number(pctDO) > 5;
-
-    const pctMR = mrSas > 0 ? ((mrCap / mrSas) * 100).toFixed(1) : '0.0';
-    const pctDTTd = dttdSas > 0 ? ((dttdCap / dttdSas) * 100).toFixed(1) : '0.0';
-    const pctHPV = hpvSas > 0 ? ((hpvCap / hpvSas) * 100).toFixed(1) : '0.0';
 
     document.getElementById('bv2-kpi-grid').innerHTML = `
       <div class="bv2-kpi-card">
@@ -10850,25 +10959,22 @@ window.BIAS_V2 = (function () {
       <div class="bv2-kpi-card">
         <div class="bv2-kpi-label">Capaian MR (Agustus)</div>
         <div class="bv2-kpi-val">${mrCap} <small style="font-size:13px;font-weight:600;">/ ${mrSas}</small></div>
-        <div class="bv2-kpi-sub"><span>Kelas 1 SD/MI</span><span class="bv2-badge-safe">${pctMR}%</span></div>
+        <div class="bv2-kpi-sub"><span>Kelas 1 SD/MI</span><span class="bv2-badge-safe">${mrSas > 0 ? ((mrCap / mrSas) * 100).toFixed(1) : '0.0'}%</span></div>
       </div>
       <div class="bv2-kpi-card">
-        <div class="bv2-kpi-label">Capaian DT & Td (Nov)</div>
+        <div class="bv2-kpi-label">Capaian DT &amp; Td (Nov)</div>
         <div class="bv2-kpi-val">${dttdCap} <small style="font-size:13px;font-weight:600;">/ ${dttdSas}</small></div>
-        <div class="bv2-kpi-sub"><span>Kelas 1, 2 & 5</span><span class="bv2-badge-safe">${pctDTTd}%</span></div>
+        <div class="bv2-kpi-sub"><span>Kelas 1, 2 &amp; 5</span><span class="bv2-badge-safe">${dttdSas > 0 ? ((dttdCap / dttdSas) * 100).toFixed(1) : '0.0'}%</span></div>
       </div>
       <div class="bv2-kpi-card">
         <div class="bv2-kpi-label">Capaian HPV (Agustus)</div>
         <div class="bv2-kpi-val">${hpvCap} <small style="font-size:13px;font-weight:600;">/ ${hpvSas}</small></div>
-        <div class="bv2-kpi-sub"><span>Kls 5, 6 & 9 Putri</span><span class="bv2-badge-safe">${pctHPV}%</span></div>
+        <div class="bv2-kpi-sub"><span>Kls 5, 6 &amp; 9 Putri</span><span class="bv2-badge-safe">${hpvSas > 0 ? ((hpvCap / hpvSas) * 100).toFixed(1) : '0.0'}%</span></div>
       </div>
       <div class="bv2-kpi-card">
         <div class="bv2-kpi-label">Drop Out (Belum Terlayani)</div>
         <div class="bv2-kpi-val">${doTotal} <small style="font-size:13px;font-weight:600;">(${pctDO}%)</small></div>
-        <div class="bv2-kpi-sub">
-          <span>Batas toleransi 5%</span>
-          <span class="${isDOAlert ? 'bv2-badge-warn' : 'bv2-badge-safe'}">${isDOAlert ? 'Waspada >5%' : 'Aman ≤5%'}</span>
-        </div>
+        <div class="bv2-kpi-sub"><span>Batas toleransi 5%</span><span class="${isDOAlert ? 'bv2-badge-warn' : 'bv2-badge-safe'}">${isDOAlert ? 'Waspada >5%' : 'Aman ≤5%'}</span></div>
       </div>
     `;
   }
@@ -10877,9 +10983,8 @@ window.BIAS_V2 = (function () {
     const { filteredSchools, filteredRecords } = getFilteredData();
     const grid = document.getElementById('bv2-school-grid');
     if (!grid) return;
-
     grid.innerHTML = filteredSchools.map(s => {
-      const sRecs = filteredRecords.filter(r => r.sekolahId === s.id);
+      const sRecs = filteredRecords.filter(r => String(r.sekolahNama || '').toUpperCase() === s.nama.toUpperCase());
       const isDone = sRecs.length > 0;
       const cap = sRecs.reduce((acc, r) => acc + (Number(r.capaianL) || 0) + (Number(r.capaianP) || 0), 0);
       return `
@@ -10898,8 +11003,8 @@ window.BIAS_V2 = (function () {
   function renderTables() {
     const { filteredSchools, filteredRecords } = getFilteredData();
     const infoEl = document.getElementById('bv2-table-info');
-
     const riwayatEl = document.getElementById('bv2-table-riwayat');
+
     if (filteredRecords.length === 0) {
       riwayatEl.innerHTML = '<p style="color:#64748b;font-size:13px;padding:10px 0;">Belum ada data input BIAS pada filter yang dipilih.</p>';
     } else {
@@ -10907,16 +11012,8 @@ window.BIAS_V2 = (function () {
         <table class="bv2-table">
           <thead>
             <tr>
-              <th>Tanggal</th>
-              <th>Desa</th>
-              <th>Sekolah</th>
-              <th>Periode</th>
-              <th>Kelas</th>
-              <th>Vaksin</th>
-              <th>Sasaran (L/P)</th>
-              <th>Capaian (L/P)</th>
-              <th>Drop Out</th>
-              <th>Aksi</th>
+              <th>Tanggal</th><th>Desa</th><th>Sekolah</th><th>Periode</th><th>Kelas</th>
+              <th>Vaksin</th><th>Sasaran (L/P)</th><th>Capaian (L/P)</th><th>Drop Out</th><th>Petugas</th><th>Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -10927,15 +11024,13 @@ window.BIAS_V2 = (function () {
               const pct = sas > 0 ? ((dOut / sas) * 100).toFixed(1) : '0.0';
               return `
                 <tr>
-                  <td>${r.tanggal}</td>
-                  <td>${r.desa}</td>
-                  <td><strong>${r.sekolahNama}</strong></td>
-                  <td>${r.periode}</td>
-                  <td>${r.kelas}</td>
+                  <td>${r.tanggal}</td><td>${r.desa}</td><td><strong>${r.sekolahNama}</strong></td>
+                  <td>${r.periode}</td><td>${r.kelas}</td>
                   <td><span class="bv2-pill ${r.periode === 'Agustus' ? 'bv2-pill-aug' : 'bv2-pill-nov'}">${r.vaksin}</span></td>
                   <td>${sas} (${r.sasaranL}/${r.sasaranP})</td>
                   <td>${cap} (${r.capaianL}/${r.capaianP})</td>
                   <td><span class="${Number(pct) > 5 ? 'bv2-badge-warn' : 'bv2-badge-safe'}">${dOut} (${pct}%)</span></td>
+                  <td>${r.petugas || '-'}</td>
                   <td><button type="button" class="bv2-btn bv2-btn-danger bv2-btn-sm" onclick="BIAS_V2.hapusRecord('${r.id}')">Hapus</button></td>
                 </tr>
               `;
@@ -10950,33 +11045,21 @@ window.BIAS_V2 = (function () {
       <table class="bv2-table">
         <thead>
           <tr>
-            <th>No</th>
-            <th>Nama Sekolah</th>
-            <th>Jenjang</th>
-            <th>Desa</th>
-            <th>Total Sasaran</th>
-            <th>Total Capaian</th>
-            <th>Drop Out</th>
-            <th>Status</th>
-            <th>Tindakan</th>
+            <th>No</th><th>Nama Sekolah</th><th>Jenjang</th><th>Desa</th>
+            <th>Total Sasaran</th><th>Total Capaian</th><th>Drop Out</th><th>Status</th><th>Tindakan</th>
           </tr>
         </thead>
         <tbody>
           ${filteredSchools.map((s, idx) => {
-            const sRecs = filteredRecords.filter(r => r.sekolahId === s.id);
+            const sRecs = filteredRecords.filter(r => String(r.sekolahNama || '').toUpperCase() === s.nama.toUpperCase());
             const sas = sRecs.reduce((a, r) => a + (Number(r.sasaranL) || 0) + (Number(r.sasaranP) || 0), 0);
             const cap = sRecs.reduce((a, r) => a + (Number(r.capaianL) || 0) + (Number(r.capaianP) || 0), 0);
             const dOut = Math.max(0, sas - cap);
             const isDone = sRecs.length > 0;
             return `
               <tr>
-                <td>${idx + 1}</td>
-                <td><strong>${s.nama}</strong></td>
-                <td>${s.jenjang}</td>
-                <td>${s.desa}</td>
-                <td>${sas}</td>
-                <td>${cap}</td>
-                <td>${dOut}</td>
+                <td>${idx + 1}</td><td><strong>${s.nama}</strong></td><td>${s.jenjang}</td><td>${s.desa}</td>
+                <td>${sas}</td><td>${cap}</td><td>${dOut}</td>
                 <td><span class="${isDone ? 'bv2-badge-safe' : 'bv2-badge-warn'}">${isDone ? 'Sudah Input' : 'Belum Input'}</span></td>
                 <td><button type="button" class="bv2-btn bv2-btn-outline bv2-btn-sm" onclick="BIAS_V2.pickSchool('${s.id}')">Input / Tambah</button></td>
               </tr>
@@ -10988,7 +11071,7 @@ window.BIAS_V2 = (function () {
 
     if (infoEl) {
       infoEl.textContent = currentTable === 'riwayat'
-        ? `Menampilkan ${filteredRecords.length} catatan input BIAS`
+        ? `Menampilkan ${filteredRecords.length} catatan input BIAS dari Cloud`
         : `Menampilkan ${filteredSchools.length} sekolah wilayah Puskesmas Melata`;
     }
   }
@@ -10999,13 +11082,81 @@ window.BIAS_V2 = (function () {
     renderTables();
   }
 
+  async function simpanBias() {
+    const tanggal = document.getElementById('bv2-tgl').value;
+    const sekolahId = document.getElementById('bv2-form-sekolah').value;
+    const periode = document.getElementById('bv2-form-periode').value;
+
+    if (!tanggal || !sekolahId) {
+      alert('Harap pilih Tanggal Pelaksanaan dan Nama Sekolah terlebih dahulu.');
+      return;
+    }
+
+    const school = MASTER_SEKOLAH.find(s => s.id === sekolahId);
+    const rows = document.querySelectorAll('#bv2-kelas-container .bv2-kelas-row');
+    const petugas = localStorage.getItem('pkm_app_username') || 'Petugas';
+    let addedCount = 0;
+
+    for (let idx = 0; idx < rows.length; idx++) {
+      const row = rows[idx];
+      const kelasLabel = row.querySelector('.rk-kelas').value;
+      const kelasNum = kelasLabel.replace(/^Kelas\s+/i, '').trim();
+      const vaksin = row.querySelector('.rk-vaksin').value;
+      const sasaranL = Number(row.querySelector('.rk-sl').value) || 0;
+      const sasaranP = Number(row.querySelector('.rk-sp').value) || 0;
+      const capaianL = Number(row.querySelector('.rk-cl').value) || 0;
+      const capaianP = Number(row.querySelector('.rk-cp').value) || 0;
+      const dropOut = Math.max(0, (sasaranL + sasaranP) - (capaianL + capaianP));
+
+      if (sasaranL + sasaranP > 0 || capaianL + capaianP > 0) {
+        const docId = `${tanggal}_${school.nama}_kls${kelasNum}_${vaksin}`.replace(/[\s\/]/g, '_').toLowerCase();
+        await setDoc(doc(dbRef, COL_BIAS_NAME, docId), {
+          sekolah: school.nama,
+          desa: school.desa,
+          jenjang: school.jenjang,
+          periode,
+          kelas: kelasNum,
+          tanggal,
+          jenis_vaksin: vaksin,
+          data: {
+            Sasaran_L: sasaranL,
+            Sasaran_P: sasaranP,
+            Capaian_L: capaianL,
+            Capaian_P: capaianP,
+            DropOut: dropOut
+          },
+          updated_at: new Date().toISOString(),
+          last_updated_by: petugas
+        }, { merge: true });
+        addedCount++;
+      }
+    }
+
+    if (addedCount === 0) {
+      alert('Isi minimal satu angka Sasaran atau Capaian siswa sebelum menyimpan.');
+      return;
+    }
+
+    await syncFromCloud();
+    alert(`Berhasil menyimpan ${addedCount} data kelas BIAS (${school.nama}) ke Cloud!`);
+  }
+
+  async function hapusRecord(id) {
+    if (!confirm('Hapus catatan input BIAS ini dari database Cloud?')) return;
+    try {
+      await deleteDoc(doc(dbRef, COL_BIAS_NAME, id));
+      await syncFromCloud();
+    } catch (e) {
+      alert('Gagal menghapus data BIAS: ' + e.message);
+    }
+  }
+
   function setMode(mode) {
     currentMode = mode;
     const root = document.getElementById('bias-v2-root');
     const qp = document.getElementById('bv2-quickpick-panel');
     root.classList.toggle('mode-mobile', mode === 'mobile');
     qp.classList.toggle('bv2-hidden', mode !== 'cards');
-
     document.querySelectorAll('.bv2-mode-btns .bv2-mode-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mode === mode);
     });
@@ -11026,68 +11177,8 @@ window.BIAS_V2 = (function () {
     document.getElementById('bv2-form-desa').value = s.desa;
     syncFormSekolah();
     document.getElementById('bv2-form-sekolah').value = s.id;
-    const formBody = document.getElementById('bv2-form-body');
-    formBody.classList.remove('bv2-hidden');
+    document.getElementById('bv2-form-body').classList.remove('bv2-hidden');
     document.getElementById('bv2-form-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
-  function simpanBias() {
-    const tanggal = document.getElementById('bv2-tgl').value;
-    const sekolahId = document.getElementById('bv2-form-sekolah').value;
-    const periode = document.getElementById('bv2-form-periode').value;
-
-    if (!tanggal || !sekolahId) {
-      alert('Harap pilih Tanggal Pelaksanaan dan Nama Sekolah terlebih dahulu.');
-      return;
-    }
-
-    const school = MASTER_SEKOLAH.find(s => s.id === sekolahId);
-    const rows = document.querySelectorAll('#bv2-kelas-container .bv2-kelas-row');
-    let addedCount = 0;
-
-    rows.forEach((row, idx) => {
-      const kelas = row.querySelector('.rk-kelas').value;
-      const vaksin = row.querySelector('.rk-vaksin').value;
-      const sasaranL = Number(row.querySelector('.rk-sl').value) || 0;
-      const sasaranP = Number(row.querySelector('.rk-sp').value) || 0;
-      const capaianL = Number(row.querySelector('.rk-cl').value) || 0;
-      const capaianP = Number(row.querySelector('.rk-cp').value) || 0;
-
-      if (sasaranL + sasaranP > 0 || capaianL + capaianP > 0) {
-        records.push({
-          id: 'R-' + Date.now() + '-' + idx,
-          tanggal,
-          desa: school.desa,
-          sekolahId: school.id,
-          sekolahNama: school.nama,
-          jenjang: school.jenjang,
-          periode,
-          kelas,
-          vaksin,
-          sasaranL,
-          sasaranP,
-          capaianL,
-          capaianP
-        });
-        addedCount++;
-      }
-    });
-
-    if (addedCount === 0) {
-      alert('Isi minimal satu angka Sasaran atau Capaian siswa sebelum menyimpan.');
-      return;
-    }
-
-    saveRecords();
-    refreshAll();
-    alert(`Berhasil menyimpan ${addedCount} data kelas BIAS untuk ${school.nama}!`);
-  }
-
-  function hapusRecord(id) {
-    if (!confirm('Hapus catatan input BIAS ini?')) return;
-    records = records.filter(r => r.id !== id);
-    saveRecords();
-    refreshAll();
   }
 
   function resetFilter() {
@@ -11111,10 +11202,9 @@ window.BIAS_V2 = (function () {
 
   function init() {
     if (!document.getElementById('bias-v2-root')) return;
-    loadRecords();
     initDropdowns();
     addKelasRow();
-    refreshAll();
+    syncFromCloud();
   }
 
   if (document.readyState === 'loading') {
@@ -11124,20 +11214,9 @@ window.BIAS_V2 = (function () {
   }
 
   return {
-    setMode,
-    switchTable,
-    onFilterChange: refreshAll,
-    resetFilter,
-    syncFormSekolah,
-    addKelasRow,
-    removeKelasRow,
-    calcRowDO,
-    pickSchool,
-    simpanBias,
-    hapusRecord,
-    resetForm,
-    toggleAccordion,
-    getRecords: () => records
+    setMode, switchTable, onFilterChange: refreshAll, resetFilter, syncFormSekolah,
+    addKelasRow, removeKelasRow, calcRowDO, pickSchool, simpanBias, hapusRecord,
+    resetForm, toggleAccordion, syncFromCloud, getRecords: () => records
   };
 })();
 </script>

@@ -2234,13 +2234,13 @@
 <div id="bias-v2-root">
   <!-- Panel Simulasi 3 Mode Tampilan -->
   <div class="bv2-mode-bar">
-    <div class="bv2-mode-title">Tampilan Tab 2 / BIAS — Puskesmas Melata</div>
+    <div class="bv2-mode-title">Tampilan Tab 2 / BIAS — Puskesmas Melata (21 Sekolah)</div>
     <div class="bv2-mode-btns">
       <button type="button" class="bv2-mode-btn active" data-mode="standard" onclick="BIAS_V2.setMode('standard')">
         1. Lengkap & Sejajar Tab 1
       </button>
       <button type="button" class="bv2-mode-btn" data-mode="cards" onclick="BIAS_V2.setMode('cards')">
-        2. Kartu 23 Sekolah (Quick-Pick)
+        2. Kartu 21 Sekolah (Quick-Pick)
       </button>
       <button type="button" class="bv2-mode-btn" data-mode="mobile" onclick="BIAS_V2.setMode('mobile')">
         3. Compact Mobile
@@ -2254,7 +2254,7 @@
       <strong>Jadwal Nasional BIAS Kemenkes:</strong> Pastikan jenis vaksin sesuai bulan pelaksanaan kegiatan sekolah.
     </div>
     <div class="bv2-alert-badges">
-      <span class="bv2-pill bv2-pill-aug">AGUSTUS: MR (Kls 1) & HPV (Kls 5 & 6 Putri)</span>
+      <span class="bv2-pill bv2-pill-aug">AGUSTUS: MR (Kls 1) & HPV (Kls 5, 6 & 9 Putri)</span>
       <span class="bv2-pill bv2-pill-nov">NOVEMBER: DT (Kls 1) & Td (Kls 2 & 5)</span>
     </div>
   </div>
@@ -2262,31 +2262,33 @@
   <!-- Grid 6 Kartu KPI Dinamis -->
   <div class="bv2-kpi-grid" id="bv2-kpi-grid"></div>
 
-  <!-- Filter 13 Desa & 23 Sekolah -->
+  <!-- Filter 11 Desa & 21 Sekolah -->
   <div class="bv2-panel">
     <div class="bv2-panel-head">
-      <h4 class="bv2-panel-title">Filter Wilayah (13 Desa) & 23 Sekolah</h4>
+      <h4 class="bv2-panel-title">Filter Wilayah (11 Desa) & 21 Sekolah</h4>
       <button type="button" class="bv2-btn bv2-btn-outline bv2-btn-sm" onclick="BIAS_V2.resetFilter()">Reset Filter</button>
     </div>
     <div class="bv2-grid-4">
       <div class="bv2-field">
-        <label>Filter Desa (13 Wilayah)</label>
+        <label>Filter Desa (11 Desa)</label>
         <select id="bv2-filter-desa" class="bv2-select" onchange="BIAS_V2.onFilterChange()">
-          <option value="">Semua Desa (13 Desa)</option>
+          <option value="">Semua Desa (11 Desa)</option>
         </select>
       </div>
       <div class="bv2-field">
         <label>Filter Jenjang</label>
         <select id="bv2-filter-jenjang" class="bv2-select" onchange="BIAS_V2.onFilterChange()">
-          <option value="">Semua Jenjang (SD / MI)</option>
-          <option value="SD">SD Negeri / Swasta</option>
-          <option value="MI">Madrasah Ibtidaiyah (MI)</option>
+          <option value="">Semua Jenjang (SD / MI / SMP / SMA-SMK)</option>
+          <option value="SD">SD Negeri / Swasta (12)</option>
+          <option value="MI">Madrasah Ibtidaiyah / MIS (1)</option>
+          <option value="SMP">SMP Negeri / Satu Atap (6)</option>
+          <option value="SMA/SMK">SMA / SMK Negeri (2)</option>
         </select>
       </div>
       <div class="bv2-field">
-        <label>Filter Sekolah (23 Sekolah)</label>
+        <label>Filter Sekolah (21 Sekolah)</label>
         <select id="bv2-filter-sekolah" class="bv2-select" onchange="BIAS_V2.onFilterChange()">
-          <option value="">Semua Sekolah (23 Sekolah)</option>
+          <option value="">Semua Sekolah (21 Sekolah)</option>
         </select>
       </div>
       <div class="bv2-field">
@@ -2300,10 +2302,10 @@
     </div>
   </div>
 
-  <!-- Panel Khusus Opsi 2: Grid Kartu 23 Sekolah Quick-Pick -->
+  <!-- Panel Khusus Opsi 2: Grid Kartu 21 Sekolah Quick-Pick -->
   <div class="bv2-panel bv2-hidden" id="bv2-quickpick-panel">
     <div class="bv2-panel-head">
-      <h4 class="bv2-panel-title">Status 23 Sekolah (Klik Kartu untuk Langsung Input ke Form)</h4>
+      <h4 class="bv2-panel-title">Status 21 Sekolah (Klik Kartu untuk Langsung Input ke Form)</h4>
       <span style="font-size:12px;color:#64748b;">Hijau = Sudah Input | Merah = Belum Input</span>
     </div>
     <div class="bv2-school-grid" id="bv2-school-grid"></div>
@@ -2330,7 +2332,7 @@
           </select>
         </div>
         <div class="bv2-field">
-          <label>Nama Sekolah (SD / MI)</label>
+          <label>Nama Sekolah (21 Sekolah)</label>
           <select id="bv2-form-sekolah" class="bv2-select">
             <option value="">-- Pilih Sekolah --</option>
           </select>
@@ -2368,7 +2370,7 @@
           Riwayat Input BIAS Terbaru
         </button>
         <button type="button" class="bv2-mode-btn" id="bv2-tab-kelengkapan-btn" onclick="BIAS_V2.switchTable('kelengkapan')">
-          Status Kelengkapan 23 Sekolah
+          Status Kelengkapan 21 Sekolah
         </button>
       </div>
       <span id="bv2-table-info" style="font-size:12px;color:#64748b;"></span>
@@ -10602,40 +10604,37 @@ let catchUpDataLoadedForDesa = null;
 window.BIAS_V2 = (function () {
   const STORAGE_KEY = 'puskesmas_melata_bias_v2_records';
 
-  // Data Referensi 13 Desa & 23 Sekolah Wilayah Puskesmas Melata (Kec. Menthobi Raya)
-  // Anda bisa menyesuaikan nama sekolah di bawah ini kapan saja sesuai data register desa
+  // Data Resmi 21 Sekolah Wilayah Kerja Puskesmas Melata (11 Desa, Kec. Menthobi Raya)
   const MASTER_SEKOLAH = [
-    { id: 'S01', desa: 'Melata', jenjang: 'SD', nama: 'SDN 1 Melata' },
-    { id: 'S02', desa: 'Melata', jenjang: 'SD', nama: 'SDN 2 Melata' },
-    { id: 'S03', desa: 'Batu Hambawang', jenjang: 'SD', nama: 'SDN Batu Hambawang' },
-    { id: 'S04', desa: 'Batu Hambawang', jenjang: 'MI', nama: 'MIS Al-Hidayah Batu Hambawang' },
-    { id: 'S05', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SDN Bukit Harum' },
-    { id: 'S06', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SDS Sawit Bukit Harum' },
-    { id: 'S07', desa: 'Bukit Makmur', jenjang: 'SD', nama: 'SDN 1 Bukit Makmur' },
-    { id: 'S08', desa: 'Bukit Makmur', jenjang: 'SD', nama: 'SDN 2 Bukit Makmur' },
-    { id: 'S09', desa: 'Bukit Raya', jenjang: 'SD', nama: 'SDN Bukit Raya' },
-    { id: 'S10', desa: 'Bukit Raya', jenjang: 'MI', nama: 'MIS Nurul Iman Bukit Raya' },
-    { id: 'S11', desa: 'Lubuk Hiju', jenjang: 'SD', nama: 'SDN Lubuk Hiju' },
-    { id: 'S12', desa: 'Lubuk Hiju', jenjang: 'SD', nama: 'SDS Estate Lubuk Hiju' },
-    { id: 'S13', desa: 'Modang Mas', jenjang: 'SD', nama: 'SDN 1 Modang Mas' },
-    { id: 'S14', desa: 'Modang Mas', jenjang: 'SD', nama: 'SDN 2 Modang Mas' },
-    { id: 'S15', desa: 'Mukti Manunggal', jenjang: 'SD', nama: 'SDN Mukti Manunggal' },
-    { id: 'S16', desa: 'Mukti Manunggal', jenjang: 'MI', nama: 'MIS Darussalam Mukti Manunggal' },
-    { id: 'S17', desa: 'Nanuah', jenjang: 'SD', nama: 'SDN Nanuah' },
-    { id: 'S18', desa: 'Sumber Jaya', jenjang: 'SD', nama: 'SDN 1 Sumber Jaya' },
-    { id: 'S19', desa: 'Sumber Jaya', jenjang: 'SD', nama: 'SDN 2 Sumber Jaya' },
-    { id: 'S20', desa: 'Topalan', jenjang: 'SD', nama: 'SDN Topalan' },
-    { id: 'S21', desa: 'Menthobi', jenjang: 'SD', nama: 'SDN Menthobi' },
-    { id: 'S22', desa: 'Tanjung Beringin', jenjang: 'SD', nama: 'SDN Tanjung Beringin' },
-    { id: 'S23', desa: 'Karya Bersama', jenjang: 'SD', nama: 'SDN Karya Bersama' }
+    { id: 'S01', desa: 'Melata', jenjang: 'SD', nama: 'SD Negeri Melata' },
+    { id: 'S02', desa: 'Nanuah', jenjang: 'SD', nama: 'SD Negeri Nanuah' },
+    { id: 'S03', desa: 'Topalan', jenjang: 'SD', nama: 'SD Negeri Topalan' },
+    { id: 'S04', desa: 'Batu Ampar', jenjang: 'SD', nama: 'SD Negeri Batu Ampar' },
+    { id: 'S05', desa: 'Lubuk Hiju', jenjang: 'SD', nama: 'SD Negeri Lubuk Hiju' },
+    { id: 'S06', desa: 'Bukit Makmur', jenjang: 'SD', nama: 'SD Negeri Bukit Makmur' },
+    { id: 'S07', desa: 'Bukit Raya', jenjang: 'SD', nama: 'SD Negeri Bukit Raya' },
+    { id: 'S08', desa: 'Modang Mas', jenjang: 'SD', nama: 'SD Negeri Modang Mas' },
+    { id: 'S09', desa: 'Mukti Manunggal', jenjang: 'SD', nama: 'SD Negeri Mukti Manunggal' },
+    { id: 'S10', desa: 'Sumber Jaya', jenjang: 'SD', nama: 'SD Negeri Sumber Jaya' },
+    { id: 'S11', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SD Negeri Bukit Harum' },
+    { id: 'S12', desa: 'Bukit Harum', jenjang: 'SD', nama: 'SD Swasta Tanjung Sawit Abadi' },
+    { id: 'S13', desa: 'Modang Mas', jenjang: 'MI', nama: 'MIS Raudhatul Ulum' },
+    { id: 'S14', desa: 'Melata', jenjang: 'SMP', nama: 'SMP Negeri 1 Menthobi Raya' },
+    { id: 'S15', desa: 'Bukit Makmur', jenjang: 'SMP', nama: 'SMP Negeri 2 Menthobi Raya' },
+    { id: 'S16', desa: 'Mukti Manunggal', jenjang: 'SMP', nama: 'SMP Negeri 3 Menthobi Raya' },
+    { id: 'S17', desa: 'Bukit Raya', jenjang: 'SMP', nama: 'SMP Negeri 4 Menthobi Raya' },
+    { id: 'S18', desa: 'Sumber Jaya', jenjang: 'SMP', nama: 'SMP Negeri 5 Menthobi Raya' },
+    { id: 'S19', desa: 'Bukit Harum', jenjang: 'SMP', nama: 'SMP Negeri Satu Atap 6 Menthobi Raya' },
+    { id: 'S20', desa: 'Melata', jenjang: 'SMA/SMK', nama: 'SMA Negeri 1 Menthobi Raya' },
+    { id: 'S21', desa: 'Modang Mas', jenjang: 'SMA/SMK', nama: 'SMK Negeri 1 Menthobi Raya' }
   ];
 
-  // Contoh data awal jika penyimpanan lokal masih kosong
+  // Contoh data awal agar kartu KPI langsung terisi saat pertama dibuka
   const SEED_RECORDS = [
-    { id: 'R1', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SDN 1 Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 28, sasaranP: 26, capaianL: 27, capaianP: 26 },
-    { id: 'R2', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SDN 1 Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 5', vaksin: 'HPV', sasaranL: 0, sasaranP: 24, capaianL: 0, capaianP: 23 },
-    { id: 'R3', tanggal: '2026-08-14', desa: 'Bukit Makmur', sekolahId: 'S07', sekolahNama: 'SDN 1 Bukit Makmur', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 31, sasaranP: 29, capaianL: 29, capaianP: 28 },
-    { id: 'R4', tanggal: '2026-11-05', desa: 'Modang Mas', sekolahId: 'S13', sekolahNama: 'SDN 1 Modang Mas', jenjang: 'SD', periode: 'November', kelas: 'Kelas 2', vaksin: 'Td', sasaranL: 25, sasaranP: 22, capaianL: 24, capaianP: 22 }
+    { id: 'R1', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SD Negeri Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 28, sasaranP: 26, capaianL: 27, capaianP: 26 },
+    { id: 'R2', tanggal: '2026-08-12', desa: 'Melata', sekolahId: 'S01', sekolahNama: 'SD Negeri Melata', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 5', vaksin: 'HPV', sasaranL: 0, sasaranP: 24, capaianL: 0, capaianP: 23 },
+    { id: 'R3', tanggal: '2026-08-14', desa: 'Bukit Makmur', sekolahId: 'S06', sekolahNama: 'SD Negeri Bukit Makmur', jenjang: 'SD', periode: 'Agustus', kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 31, sasaranP: 29, capaianL: 29, capaianP: 28 },
+    { id: 'R4', tanggal: '2026-11-05', desa: 'Modang Mas', sekolahId: 'S08', sekolahNama: 'SD Negeri Modang Mas', jenjang: 'SD', periode: 'November', kelas: 'Kelas 2', vaksin: 'Td', sasaranL: 25, sasaranP: 22, capaianL: 24, capaianP: 22 }
   ];
 
   let records = [];
@@ -10655,7 +10654,6 @@ window.BIAS_V2 = (function () {
   function saveRecords() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      // Jembatan otomatis jika aplikasi utama punya fungsi sinkronisasi/simpan global
       if (typeof window.simpanDataKeStorage === 'function') {
         window.simpanDataKeStorage();
       }
@@ -10681,9 +10679,9 @@ window.BIAS_V2 = (function () {
       formDesa.innerHTML += `<option value="${d}">${d}</option>`;
     });
 
-    MASTER_SEKOLAH.forEach(s => {
-      fSekolah.innerHTML += `<option value="${s.id}">${s.nama} (${s.desa})</option>`;
-      formSekolah.innerHTML += `<option value="${s.id}">${s.nama}</option>`;
+    MASTER_SEKOLAH.forEach((s, idx) => {
+      fSekolah.innerHTML += `<option value="${s.id}">${idx + 1}. ${s.nama}</option>`;
+      formSekolah.innerHTML += `<option value="${s.id}">${idx + 1}. ${s.nama}</option>`;
     });
 
     const tglInput = document.getElementById('bv2-tgl');
@@ -10706,6 +10704,12 @@ window.BIAS_V2 = (function () {
     const rowId = 'bv2-row-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
     const p = preset || { kelas: 'Kelas 1', vaksin: 'MR', sasaranL: 0, sasaranP: 0, capaianL: 0, capaianP: 0 };
 
+    const kelasOptions = [
+      'Kelas 1', 'Kelas 2', 'Kelas 5', 'Kelas 6',
+      'Kelas 7 (SMP)', 'Kelas 8 (SMP)', 'Kelas 9 (SMP)', 'Kelas 10 (SMA/SMK)'
+    ];
+    const vaksinOptions = ['MR', 'HPV', 'HPV Kejar', 'DT', 'Td'];
+
     const div = document.createElement('div');
     div.className = 'bv2-kelas-row';
     div.id = rowId;
@@ -10713,19 +10717,13 @@ window.BIAS_V2 = (function () {
       <div class="bv2-field">
         <label>Kelas</label>
         <select class="bv2-select rk-kelas">
-          <option ${p.kelas === 'Kelas 1' ? 'selected' : ''}>Kelas 1</option>
-          <option ${p.kelas === 'Kelas 2' ? 'selected' : ''}>Kelas 2</option>
-          <option ${p.kelas === 'Kelas 5' ? 'selected' : ''}>Kelas 5</option>
-          <option ${p.kelas === 'Kelas 6' ? 'selected' : ''}>Kelas 6</option>
+          ${kelasOptions.map(k => `<option ${p.kelas === k ? 'selected' : ''}>${k}</option>`).join('')}
         </select>
       </div>
       <div class="bv2-field">
         <label>Jenis Vaksin</label>
         <select class="bv2-select rk-vaksin">
-          <option ${p.vaksin === 'MR' ? 'selected' : ''}>MR</option>
-          <option ${p.vaksin === 'HPV' ? 'selected' : ''}>HPV</option>
-          <option ${p.vaksin === 'DT' ? 'selected' : ''}>DT</option>
-          <option ${p.vaksin === 'Td' ? 'selected' : ''}>Td</option>
+          ${vaksinOptions.map(v => `<option ${p.vaksin === v ? 'selected' : ''}>${v}</option>`).join('')}
         </select>
       </div>
       <div class="bv2-field">
@@ -10826,7 +10824,7 @@ window.BIAS_V2 = (function () {
 
       if (r.vaksin === 'MR') { mrSas += s; mrCap += c; }
       if (r.vaksin === 'DT' || r.vaksin === 'Td') { dttdSas += s; dttdCap += c; }
-      if (r.vaksin === 'HPV') { hpvSas += s; hpvCap += c; }
+      if (r.vaksin === 'HPV' || r.vaksin === 'HPV Kejar') { hpvSas += s; hpvCap += c; }
     });
 
     const sasTotal = sasL + sasP;
@@ -10862,7 +10860,7 @@ window.BIAS_V2 = (function () {
       <div class="bv2-kpi-card">
         <div class="bv2-kpi-label">Capaian HPV (Agustus)</div>
         <div class="bv2-kpi-val">${hpvCap} <small style="font-size:13px;font-weight:600;">/ ${hpvSas}</small></div>
-        <div class="bv2-kpi-sub"><span>Kelas 5 & 6 Putri</span><span class="bv2-badge-safe">${pctHPV}%</span></div>
+        <div class="bv2-kpi-sub"><span>Kls 5, 6 & 9 Putri</span><span class="bv2-badge-safe">${pctHPV}%</span></div>
       </div>
       <div class="bv2-kpi-card">
         <div class="bv2-kpi-label">Drop Out (Belum Terlayani)</div>
@@ -10901,7 +10899,6 @@ window.BIAS_V2 = (function () {
     const { filteredSchools, filteredRecords } = getFilteredData();
     const infoEl = document.getElementById('bv2-table-info');
 
-    // Tabel 1: Riwayat Input BIAS
     const riwayatEl = document.getElementById('bv2-table-riwayat');
     if (filteredRecords.length === 0) {
       riwayatEl.innerHTML = '<p style="color:#64748b;font-size:13px;padding:10px 0;">Belum ada data input BIAS pada filter yang dipilih.</p>';
@@ -10948,7 +10945,6 @@ window.BIAS_V2 = (function () {
       `;
     }
 
-    // Tabel 2: Kelengkapan 23 Sekolah
     const kelengkapanEl = document.getElementById('bv2-table-kelengkapan');
     kelengkapanEl.innerHTML = `
       <table class="bv2-table">
@@ -10956,6 +10952,7 @@ window.BIAS_V2 = (function () {
           <tr>
             <th>No</th>
             <th>Nama Sekolah</th>
+            <th>Jenjang</th>
             <th>Desa</th>
             <th>Total Sasaran</th>
             <th>Total Capaian</th>
@@ -10975,6 +10972,7 @@ window.BIAS_V2 = (function () {
               <tr>
                 <td>${idx + 1}</td>
                 <td><strong>${s.nama}</strong></td>
+                <td>${s.jenjang}</td>
                 <td>${s.desa}</td>
                 <td>${sas}</td>
                 <td>${cap}</td>

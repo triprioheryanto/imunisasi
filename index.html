@@ -2307,8 +2307,7 @@
             </div>
             <div class="form-group">
               <label>Nama Posyandu / Pustu <span class="req">*</span></label>
-              <input type="text" id="reg_kegiatan" list="datalist_pos_imunisasi" placeholder="Pilih atau ketik nama Posyandu / Pustu" required>
-              <datalist id="datalist_pos_imunisasi"></datalist>
+              <input type="text" id="reg_kegiatan" placeholder="Contoh: Posyandu Flamboyan" required>
             </div>
             <div class="form-group">
               <label>Tgl Pelayanan Dosis <span class="req">*</span></label>
@@ -3076,18 +3075,6 @@
               <i class="fas fa-sliders" style="color:#D97706; font-size:0.95rem;"></i>
               <span>Target, Kemasan &amp; Prioritas QR</span>
             </button>
-
-            <!-- === TAMBAHAN TOMBOL BARU 1: MANAJEMEN WILAYAH & SEKOLAH (ADMIN FASKES) === -->
-            <button type="button" id="btnAdminSub_wilayah" class="admin-sub-btn" onclick="toggleAdminSubPanel('wilayah')">
-              <i class="fas fa-map-marked-alt" style="color:#0D9488; font-size:0.95rem;"></i>
-              <span>Desa, Pos Imunisasi &amp; Sekolah BIAS</span>
-            </button>
-
-            <!-- === TAMBAHAN TOMBOL BARU 2: SUPERADMIN (HANYA MUNCUL JIKA LOGIN SUPERADMIN) === -->
-            <button type="button" id="btnAdminSub_superadmin" class="admin-sub-btn" onclick="toggleAdminSubPanel('superadmin')" style="display:none; border-color:#7C3AED; background:#F5F3FF; color:#5B21B6;">
-              <i class="fas fa-crown" style="color:#7C3AED; font-size:0.95rem;"></i>
-              <span>Superadmin: Faskes &amp; Admin</span>
-            </button>
           </div>
         </div>
       </div>
@@ -3400,246 +3387,6 @@
             <i class="fas fa-times"></i> Tutup
           </button>
         </div>
-        <!-- 5. KARTU MANAJEMEN DESA, POS IMUNISASI & SEKOLAH BIAS (PER FASKES) -->
-      <div class="card" id="cardAdminWilayah" style="display:none; background:linear-gradient(135deg, #F0FDFA 0%, #CCFBF1 100%); border:1.5px solid #5EEAD4;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h2 style="margin:0; color:#115E59;"><i class="fas fa-map-marked-alt" style="color:#0D9488;"></i> Manajemen Desa, Pos Imunisasi &amp; Sekolah BIAS</h2>
-            <p class="lead" style="font-size:0.82rem; margin:4px 0 0 0;">
-              Institusi Aktif: <strong id="lblFaskesAktifWilayah" style="color:#0F766E;">Puskesmas Melata</strong> — Pengaturan ini otomatis memperbarui dropdown Desa, Posyandu, dan BIAS.
-            </p>
-          </div>
-          <button type="button" class="btn btn-ghost" onclick="toggleAdminSubPanel('wilayah', false)" style="background:#FFF; padding:5px 10px; font-size:0.75rem;">
-            <i class="fas fa-times"></i> Tutup
-          </button>
-        </div>
-
-        <div class="grid" style="margin-top:14px;">
-          <!-- SUB-PANEL A: DESA & POS IMUNISASI -->
-          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #99F6E4;">
-            <h4 style="margin:0 0 10px 0; color:#0F766E;"><i class="fas fa-house-medical"></i> 1. Daftar Desa &amp; Pos Imunisasi</h4>
-            <form id="formMasterDesaPos" style="margin-bottom:12px;">
-              <input type="hidden" id="edit_desa_idx" value="-1">
-              <div class="form-group">
-                <label>Nama Desa / Kelurahan / Perusahaan <span class="req">*</span></label>
-                <input type="text" id="mst_nama_desa" placeholder="Contoh: Melata" required>
-              </div>
-              <div class="form-group">
-                <label>Kategori Wilayah <span class="req">*</span></label>
-                <select id="mst_kategori_desa">
-                  <option value="DALAM">Dalam Wilayah (Masuk Pembagi Target Puskesmas)</option>
-                  <option value="LUAR">Luar Wilayah / Perusahaan (Non-Pembagi Target)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Daftar Pos Imunisasi / Posyandu / Pustu (Pisahkan Koma)</label>
-                <input type="text" id="mst_daftar_pos" placeholder="Contoh: Posyandu Melati, Posyandu Anggrek, Pustu Melata">
-              </div>
-              <div class="actions" style="justify-content:flex-start; margin-top:8px;">
-                <button type="submit" class="btn btn-primary" style="padding:7px 13px; font-size:0.78rem;"><i class="fas fa-save"></i> Simpan Desa &amp; Pos</button>
-                <button type="button" class="btn btn-ghost" onclick="resetFormMasterDesa()" style="padding:7px 11px; font-size:0.78rem;">Batal</button>
-              </div>
-            </form>
-
-            <div class="table-container" style="max-height:260px; overflow-y:auto; margin-top:0;">
-              <table class="kohort-table" id="tblMasterDesaPos" style="font-size:0.76rem;">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Desa</th>
-                    <th>Wilayah</th>
-                    <th>Pos Imunisasi / Posyandu</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- SUB-PANEL B: SEKOLAH BIAS -->
-          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #99F6E4;">
-            <h4 style="margin:0 0 10px 0; color:#0F766E;"><i class="fas fa-school"></i> 2. Daftar Sekolah BIAS</h4>
-            <form id="formMasterSekolahBias" style="margin-bottom:12px;">
-              <input type="hidden" id="edit_sekolah_idx" value="-1">
-              <div class="form-group">
-                <label>Nama Sekolah <span class="req">*</span></label>
-                <input type="text" id="mst_nama_sekolah" placeholder="Contoh: SD NEGERI MELATA" required>
-              </div>
-              <div class="form-row" style="margin-bottom:10px;">
-                <div class="form-group">
-                  <label>Jenjang <span class="req">*</span></label>
-                  <select id="mst_jenjang_sekolah">
-                    <option value="SD">SD / Sederajat</option>
-                    <option value="MI">MI (Madrasah Ibtidaiyah)</option>
-                    <option value="SMP">SMP / MTs</option>
-                    <option value="SMA">SMA / SMK / MA</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label>Desa Lokasi <span class="req">*</span></label>
-                  <select id="mst_desa_sekolah" required></select>
-                </div>
-              </div>
-              <div class="actions" style="justify-content:flex-start; margin-top:8px;">
-                <button type="submit" class="btn btn-primary" style="padding:7px 13px; font-size:0.78rem;"><i class="fas fa-save"></i> Simpan Sekolah</button>
-                <button type="button" class="btn btn-ghost" onclick="resetFormMasterSekolah()" style="padding:7px 11px; font-size:0.78rem;">Batal</button>
-              </div>
-            </form>
-
-            <div class="table-container" style="max-height:260px; overflow-y:auto; margin-top:0;">
-              <table class="kohort-table" id="tblMasterSekolahBias" style="font-size:0.76rem;">
-                <thead>
-                  <tr>
-                    <th>No</th>
-                    <th>Nama Sekolah</th>
-                    <th>Jenjang</th>
-                    <th>Desa</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. KARTU SUPERADMIN: MANAJEMEN FASKES / INSTITUSI & ADMIN PER FASKES -->
-      <div class="card" id="cardSuperadminPanel" style="display:none; background:linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%); border:1.5px solid #C4B5FD;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <h2 style="margin:0; color:#4C1D95;"><i class="fas fa-crown" style="color:#7C3AED;"></i> Panel Superadmin — Manajemen Institusi / Faskes &amp; Admin</h2>
-            <p class="lead" style="font-size:0.82rem; margin:4px 0 0 0;">
-              Kelola daftar Puskesmas/Faskes, tentukan Admin masing-masing Faskes, serta pantau statistik lintas institusi.
-            </p>
-          </div>
-          <button type="button" class="btn btn-ghost" onclick="toggleAdminSubPanel('superadmin', false)" style="background:#FFF; padding:5px 10px; font-size:0.75rem;">
-            <i class="fas fa-times"></i> Tutup
-          </button>
-        </div>
-
-        <!-- RINGKASAN LINTAS FASKES -->
-        <div id="superadminStatsGrid" class="grid" style="grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); margin-top:12px;">
-          <div style="background:#FFF; padding:12px; border-radius:10px; border-left:4px solid #7C3AED;">
-            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">TOTAL FASKES TERDAFTAR</div>
-            <div id="saStatTotalFaskes" style="font-size:1.35rem; font-weight:800; color:#4C1D95;">1</div>
-          </div>
-          <div style="background:#FFF; padding:12px; border-radius:10px; border-left:4px solid #2563EB;">
-            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">TOTAL AKUN ADMIN FASKES</div>
-            <div id="saStatTotalAdmins" style="font-size:1.35rem; font-weight:800; color:#1E40AF;">1</div>
-          </div>
-          <div style="background:#FFF; padding:12px; border-radius:10px; border-left:4px solid #059669;">
-            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">FASKES SEDANG DIPANTAU</div>
-            <div id="saStatActiveScope" style="font-size:0.95rem; font-weight:800; color:#065F46; margin-top:4px;">Puskesmas Melata</div>
-          </div>
-        </div>
-
-        <div class="grid" style="margin-top:14px;">
-          <!-- KOLOM 1: FORM TAMBAH / EDIT FASKES -->
-          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #DDD6FE;">
-            <h4 style="margin:0 0 10px 0; color:#5B21B6;"><i class="fas fa-hospital"></i> 1. Tambah / Edit Institusi (Faskes)</h4>
-            <form id="formSuperadminFaskes">
-              <input type="hidden" id="sa_edit_faskes_id" value="">
-              <div class="form-group">
-                <label>Kode Faskes (Unik, tanpa spasi) <span class="req">*</span></label>
-                <input type="text" id="sa_faskes_kode" placeholder="Contoh: pkm_melata atau pkm_bulik" required>
-              </div>
-              <div class="form-group">
-                <label>Nama Resmi Institusi / Faskes <span class="req">*</span></label>
-                <input type="text" id="sa_faskes_nama" placeholder="Contoh: Puskesmas Melata" required>
-              </div>
-              <div class="form-row" style="margin-bottom:10px;">
-                <div class="form-group">
-                  <label>Kabupaten / Kota</label>
-                  <input type="text" id="sa_faskes_kab" value="Kabupaten Lamandau">
-                </div>
-                <div class="form-group">
-                  <label>Status Faskes</label>
-                  <select id="sa_faskes_status">
-                    <option value="AKTIF">AKTIF</option>
-                    <option value="NONAKTIF">NONAKTIF</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Alamat / Keterangan Kop Sertifikat</label>
-                <input type="text" id="sa_faskes_alamat" placeholder="Jln. Tri Setya No. 01 Ds. Melata...">
-              </div>
-              <div class="actions" style="justify-content:flex-start; margin-top:8px;">
-                <button type="submit" class="btn btn-primary" style="background:#7C3AED;"><i class="fas fa-save"></i> Simpan Faskes</button>
-                <button type="button" class="btn btn-ghost" onclick="resetFormSuperadminFaskes()">Batal</button>
-              </div>
-            </form>
-          </div>
-
-          <!-- KOLOM 2: FORM BUAT / RESET ADMIN PER FASKES -->
-          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #DDD6FE;">
-            <h4 style="margin:0 0 10px 0; color:#5B21B6;"><i class="fas fa-user-tie"></i> 2. Tambah / Edit Admin Faskes</h4>
-            <form id="formSuperadminAdminUser">
-              <input type="hidden" id="sa_edit_admin_idx" value="-1">
-              <div class="form-group">
-                <label>Pilih Faskes Tujuan <span class="req">*</span></label>
-                <select id="sa_admin_faskes_id" required></select>
-              </div>
-              <div class="form-row" style="margin-bottom:10px;">
-                <div class="form-group">
-                  <label>Username Admin <span class="req">*</span></label>
-                  <input type="text" id="sa_admin_username" placeholder="Contoh: admin_bulik" required>
-                </div>
-                <div class="form-group">
-                  <label>Password Admin <span class="req">*</span></label>
-                  <input type="text" id="sa_admin_password" placeholder="Password login" required>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>Nama Lengkap Koordinator / Admin <span class="req">*</span></label>
-                <input type="text" id="sa_admin_nama" placeholder="Nama lengkap penanggung jawab" required>
-              </div>
-              <div class="actions" style="justify-content:flex-start; margin-top:8px;">
-                <button type="submit" class="btn btn-info"><i class="fas fa-user-check"></i> Simpan Admin Faskes</button>
-                <button type="button" class="btn btn-ghost" onclick="resetFormSuperadminAdmin()">Batal</button>
-              </div>
-            </form>
-          </div>
-        </div>
-
-        <!-- TABEL DAFTAR FASKES & SWITCH CONTEXT -->
-        <h4 style="margin:16px 0 8px 0; color:#4C1D95;"><i class="fas fa-list"></i> Daftar Institusi / Faskes Terdaftar</h4>
-        <div class="table-container" style="margin-top:0;">
-          <table class="kohort-table" id="tblSuperadminFaskes" style="font-size:0.78rem;">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Kode Faskes</th>
-                <th>Nama Faskes</th>
-                <th>Kabupaten</th>
-                <th>Status</th>
-                <th>Aksi &amp; Beralih Konteks</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-
-        <!-- TABEL DAFTAR ADMIN PER FASKES -->
-        <h4 style="margin:16px 0 8px 0; color:#4C1D95;"><i class="fas fa-users-cog"></i> Daftar Akun Admin Per Faskes</h4>
-        <div class="table-container" style="margin-top:0;">
-          <table class="kohort-table" id="tblSuperadminAdmins" style="font-size:0.78rem;">
-            <thead>
-              <tr>
-                <th>No</th>
-                <th>Faskes</th>
-                <th>Username</th>
-                <th>Nama Lengkap</th>
-                <th>Password</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
 
         <div id="panelAdminPengaturan" style="display:block; margin-top:14px; border-top:1px dashed #FCD34D; padding-top:14px;">
           <!-- BAGIAN 1: TARGET SASARAN -->
@@ -3836,50 +3583,12 @@
     let isPublicQrMode = Boolean(window.__IS_PUBLIC_QR_MODE__);
     let pendingQuickImunisasiChild = null;
 
-    // === KONFIGURASI SUPERADMIN & MULTI-FASKES ===
-    const AUTH_SUPERADMIN_USER = "superadmin";
-    const AUTH_SUPERADMIN_PASS = "super2026"; // Ganti sesuai kebutuhan
     const AUTH_PASSWORD_PETUGAS = "sri26";
     const AUTH_ADMIN_USER = "admin";
     const AUTH_ADMIN_PASS = "adminsri26";
-    const SESSION_TIMEOUT_MS = 30 * 60 * 1000;
-
+    const SESSION_TIMEOUT_MS = 30 * 60 * 1000; // Timeout sesi 30 menit tanpa aktivitas
     let REGISTERED_USERS_LIST = [];
     let STRICT_USER_LOGIN_ONLY = false;
-
-    let activeUserRole = localStorage.getItem('pkm_active_role') || 'petugas';
-    let activeFaskesId = localStorage.getItem('pkm_active_faskes_id') || 'pkm_melata';
-    let activeFaskesName = localStorage.getItem('pkm_active_faskes_name') || 'Puskesmas Melata';
-
-    let MASTER_FASKES_LIST = [
-      {
-        id: 'pkm_melata',
-        nama: 'Puskesmas Melata',
-        kabupaten: 'Kabupaten Lamandau',
-        alamat: 'Jln. Tri Setya No. 01 Ds. Melata Kec. Menthobi Raya Kab. Lamandau',
-        status: 'AKTIF'
-      }
-    ];
-
-    // Master Desa & Pos Imunisasi per Faskes (Default otomatis migrasi dari array lama)
-    let FASKES_DESA_POS_LIST = [];
-    // Master Sekolah BIAS per Faskes
-    let FASKES_SEKOLAH_LIST = [];
-
-    function isCurrentUserSuperadmin() {
-      return (
-        (activePetugasName && activePetugasName.toLowerCase() === AUTH_SUPERADMIN_USER) ||
-        activeUserRole === 'superadmin'
-      );
-    }
-
-    function isCurrentUserAdmin() {
-      return (
-        isCurrentUserSuperadmin() ||
-        (activePetugasName && activePetugasName.toLowerCase() === AUTH_ADMIN_USER) ||
-        activeUserRole === 'admin'
-      );
-    }
 
     let currentOcrTargetId = "";
     let currentOcrMode = "single"; 
@@ -5854,8 +5563,8 @@ window.goToEdit = function(encodedJson) {
         }
       }, 30000);
 
-     if (formLogin) {
-        formLogin.addEventListener('submit', async (e) => {
+      if (formLogin) {
+        formLogin.addEventListener('submit', (e) => {
           e.preventDefault();
           const usernameInput = (document.getElementById('login_username').value || '').trim();
           const passwordInput = (document.getElementById('login_password').value || '').trim();
@@ -5867,9 +5576,6 @@ window.goToEdit = function(encodedJson) {
             return;
           }
 
-          const isSuperadminMatch = usernameInput.toLowerCase() === AUTH_SUPERADMIN_USER &&
-            passwordInput === AUTH_SUPERADMIN_PASS;
-
           const matchedRegistered = REGISTERED_USERS_LIST.find(u =>
             (u.username && u.username.toLowerCase() === usernameInput.toLowerCase()) ||
             (u.nama && u.nama.toLowerCase() === usernameInput.toLowerCase())
@@ -5880,37 +5586,28 @@ window.goToEdit = function(encodedJson) {
           const isRegisteredMatch = matchedRegistered && passwordInput === matchedRegistered.password;
           const isFallbackPetugasMatch = !STRICT_USER_LOGIN_ONLY && !matchedRegistered &&
             usernameInput.toLowerCase() !== AUTH_ADMIN_USER &&
-            usernameInput.toLowerCase() !== AUTH_SUPERADMIN_USER &&
             passwordInput === AUTH_PASSWORD_PETUGAS;
-          
-         if (isSuperadminMatch || isAdminMatch || isRegisteredMatch || isFallbackPetugasMatch) {
-            const finalUser = isSuperadminMatch
-              ? 'Superadmin Pusat'
-              : (isAdminMatch ? AUTH_ADMIN_USER : (isRegisteredMatch ? (matchedRegistered.nama || matchedRegistered.username) : usernameInput));
-            savePetugasSession(finalUser);
-           
-         if (isSuperadminMatch) {
-              activeUserRole = 'superadmin';
-              activeUserWilayah = 'SEMUA';
-            } else if (isAdminMatch) {
-              activeUserRole = 'admin';
-              activeUserWilayah = 'SEMUA';
-              activeFaskesId = 'pkm_melata';
-            } else if (isRegisteredMatch) {
-              activeUserRole = matchedRegistered.role || 'petugas';
-              activeUserWilayah = matchedRegistered.wilayah || 'SEMUA';
-              activeFaskesId = matchedRegistered.faskes_id || 'pkm_melata';
-            } else {
-              activeUserRole = 'petugas';
-              activeUserWilayah = 'SEMUA';
-            }
 
-            localStorage.setItem('pkm_active_role', activeUserRole);
-            localStorage.setItem('pkm_active_wilayah', activeUserWilayah);
-            localStorage.setItem('pkm_active_faskes_id', activeFaskesId);
-            await loadMasterFaskesAndWilayah();
-            renderSuperadminPanel();
-            terapkanBatasanAksesUser();
+         if (isAdminMatch || isRegisteredMatch || isFallbackPetugasMatch) {
+         const finalUser = isAdminMatch
+           ? AUTH_ADMIN_USER
+           : (isRegisteredMatch ? (matchedRegistered.nama || matchedRegistered.username) : usernameInput);
+         savePetugasSession(finalUser);
+
+         // ✅ PATCH 3: Simpan Peran & Wilayah Kerja lalu terapkan pembatasan akses
+         if (isAdminMatch) {
+           activeUserRole = 'admin';
+           activeUserWilayah = 'SEMUA';
+         } else if (isRegisteredMatch) {
+           activeUserRole = matchedRegistered.role || 'petugas';
+           activeUserWilayah = matchedRegistered.wilayah || 'SEMUA';
+         } else {
+           activeUserRole = 'petugas';
+           activeUserWilayah = 'SEMUA';
+         }
+         localStorage.setItem('pkm_active_role', activeUserRole);
+         localStorage.setItem('pkm_active_wilayah', activeUserWilayah);
+         terapkanBatasanAksesUser();
          catatLogAktivitas('LOGIN', `Masuk ke sistem sebagai ${activeUserRole.toUpperCase()} (Wilayah: ${activeUserWilayah})`);
 
          document.getElementById('loginModal').style.display = 'none';
@@ -5987,416 +5684,6 @@ window.goToEdit = function(encodedJson) {
      document.getElementById('loginModal').style.display = 'flex';
    }
  };
-  // =========================================================================
-    // MANAJEMEN MULTI-FASKES, DESA/POS IMUNISASI & SEKOLAH BIAS
-    // =========================================================================
-    function buildDefaultDesaPosMelata() {
-      const dalam = DESA_DALAM_WILAYAH.map(d => ({
-        desa: d,
-        kategori: 'DALAM',
-        pos_list: [`Posyandu ${d}`, `Pustu ${d}`]
-      }));
-      const luar = DESA_LUAR_WILAYAH.map(d => ({
-        desa: d,
-        kategori: 'LUAR',
-        pos_list: [`Klinik ${d}`]
-      }));
-      return [...dalam, ...luar];
-    }
-
-    function buildDefaultSekolahMelata() {
-      return Object.entries(SCHOOL_DATA).map(([nama, jenjang]) => ({
-        nama,
-        jenjang,
-        desa: SCHOOL_DESA_MAP[nama] || 'Melata'
-      }));
-    }
-
-    async function loadMasterFaskesAndWilayah() {
-      // 1. Load Daftar Faskes Global (untuk Superadmin & Login)
-      try {
-        const cachedFaskes = localStorage.getItem('pkm_master_faskes');
-        if (cachedFaskes) MASTER_FASKES_LIST = JSON.parse(cachedFaskes);
-
-        if (navigator.onLine) {
-          const snapF = await getDoc(doc(db, COL_TARGET, 'CONFIG_MASTER_FASKES'));
-          if (snapF.exists() && Array.isArray(snapF.data().faskes) && snapF.data().faskes.length > 0) {
-            MASTER_FASKES_LIST = snapF.data().faskes;
-            localStorage.setItem('pkm_master_faskes', JSON.stringify(MASTER_FASKES_LIST));
-          }
-        }
-      } catch (e) { console.warn('Load master faskes:', e.message); }
-
-      const faskesObj = MASTER_FASKES_LIST.find(f => f.id === activeFaskesId) || MASTER_FASKES_LIST[0];
-      if (faskesObj) {
-        activeFaskesId = faskesObj.id;
-        activeFaskesName = faskesObj.nama;
-        localStorage.setItem('pkm_active_faskes_id', activeFaskesId);
-        localStorage.setItem('pkm_active_faskes_name', activeFaskesName);
-      }
-
-      // Update Header Brand sesuai Faskes Aktif
-      const brandSmall = document.querySelector('.brand-title-small');
-      if (brandSmall) {
-        brandSmall.textContent = `${activeFaskesName} — Kohort & Monitoring QR`;
-      }
-      const lblWilayah = document.getElementById('lblFaskesAktifWilayah');
-      if (lblWilayah) lblWilayah.textContent = activeFaskesName;
-
-      // 2. Load Master Desa/Pos & Sekolah BIAS khusus Faskes Aktif
-      const cfgDocId = `CONFIG_WILAYAH_${activeFaskesId}`;
-      try {
-        const cachedWil = localStorage.getItem(cfgDocId);
-        if (cachedWil) {
-          const parsed = JSON.parse(cachedWil);
-          FASKES_DESA_POS_LIST = parsed.desa_pos || [];
-          FASKES_SEKOLAH_LIST = parsed.sekolah_bias || [];
-        }
-        if (navigator.onLine) {
-          const snapW = await getDoc(doc(db, COL_TARGET, cfgDocId));
-          if (snapW.exists()) {
-            const wData = snapW.data();
-            if (Array.isArray(wData.desa_pos)) FASKES_DESA_POS_LIST = wData.desa_pos;
-            if (Array.isArray(wData.sekolah_bias)) FASKES_SEKOLAH_LIST = wData.sekolah_bias;
-            localStorage.setItem(cfgDocId, JSON.stringify({
-              desa_pos: FASKES_DESA_POS_LIST,
-              sekolah_bias: FASKES_SEKOLAH_LIST
-            }));
-          }
-        }
-      } catch (e) { console.warn('Load wilayah faskes:', e.message); }
-
-      // Fallback default jika faskes baru belum memiliki data
-      if (FASKES_DESA_POS_LIST.length === 0) {
-        FASKES_DESA_POS_LIST = activeFaskesId === 'pkm_melata'
-          ? buildDefaultDesaPosMelata()
-          : [{ desa: 'Desa Utama', kategori: 'DALAM', pos_list: ['Posyandu Utama'] }];
-      }
-      if (FASKES_SEKOLAH_LIST.length === 0 && activeFaskesId === 'pkm_melata') {
-        FASKES_SEKOLAH_LIST = buildDefaultSekolahMelata();
-      }
-
-      syncDynamicWilayahAndSekolahToApp();
-    }
-
-    function syncDynamicWilayahAndSekolahToApp() {
-      // Perbarui array global DESA_DALAM_WILAYAH, DESA_LUAR_WILAYAH, ALL_DESA_LIST
-      DESA_DALAM_WILAYAH.length = 0;
-      DESA_LUAR_WILAYAH.length = 0;
-      ALL_DESA_LIST.length = 0;
-
-      FASKES_DESA_POS_LIST.forEach(item => {
-        if (item.kategori === 'LUAR') DESA_LUAR_WILAYAH.push(item.desa);
-        else DESA_DALAM_WILAYAH.push(item.desa);
-        ALL_DESA_LIST.push(item.desa);
-      });
-
-      // Sinkronkan semua dropdown Desa di seluruh tab aplikasi
-      const desaSelectIds = [
-        'search_desa_anak', 'reg_desa', 'catchup_filter_desa',
-        'filter_desa', 'batch_qr_filter_desa', 'exp_filter_desa',
-        'sas_desa', 'mst_desa_sekolah'
-      ];
-      desaSelectIds.forEach(selId => {
-        const el = document.getElementById(selId);
-        if (!el) return;
-        const prevVal = el.value;
-        const firstOpt = el.options[0];
-        const hasAllOrEmpty = firstOpt && (firstOpt.value === '' || firstOpt.value === 'ALL');
-        el.innerHTML = hasAllOrEmpty ? firstOpt.outerHTML : '';
-        ALL_DESA_LIST.forEach(d => {
-          const opt = document.createElement('option');
-          opt.value = d;
-          opt.textContent = d;
-          el.appendChild(opt);
-        });
-        if (prevVal && Array.from(el.options).some(o => o.value === prevVal)) {
-          el.value = prevVal;
-        }
-      });
-
-      // Perbarui Datalist Pos Imunisasi saat Desa di Form Input berubah
-      const updatePosDatalist = () => {
-        const desaVal = document.getElementById('reg_desa')?.value || '';
-        const dl = document.getElementById('datalist_pos_imunisasi');
-        if (!dl) return;
-        const found = FASKES_DESA_POS_LIST.find(x => x.desa.toLowerCase() === desaVal.toLowerCase());
-        const posArr = found ? (found.pos_list || []) : [];
-        dl.innerHTML = posArr.map(p => `<option value="${p}">`).join('');
-      };
-      const regDesaEl = document.getElementById('reg_desa');
-      if (regDesaEl && !regDesaEl.dataset.posBound) {
-        regDesaEl.dataset.posBound = '1';
-        regDesaEl.addEventListener('change', updatePosDatalist);
-      }
-      updatePosDatalist();
-
-      // Sinkronkan Sekolah BIAS ke modul BIAS_V2 jika tersedia
-      if (window.BIAS_V2 && typeof window.BIAS_V2.reloadMasterData === 'function') {
-        window.BIAS_V2.reloadMasterData(FASKES_DESA_POS_LIST, FASKES_SEKOLAH_LIST);
-      }
-
-      renderMasterDesaPosTable();
-      renderMasterSekolahBiasTable();
-    }
-
-    async function saveFaskesWilayahConfig() {
-      const cfgDocId = `CONFIG_WILAYAH_${activeFaskesId}`;
-      localStorage.setItem(cfgDocId, JSON.stringify({
-        desa_pos: FASKES_DESA_POS_LIST,
-        sekolah_bias: FASKES_SEKOLAH_LIST
-      }));
-      if (navigator.onLine) {
-        await setDoc(doc(db, COL_TARGET, cfgDocId), {
-          faskes_id: activeFaskesId,
-          faskes_nama: activeFaskesName,
-          desa_pos: FASKES_DESA_POS_LIST,
-          sekolah_bias: FASKES_SEKOLAH_LIST,
-          updated_by: activePetugasName,
-          updated_at: new Date().toISOString()
-        }, { merge: true });
-      }
-      syncDynamicWilayahAndSekolahToApp();
-    }
-
-    // --- CRUD DESA & POS IMUNISASI ---
-    function renderMasterDesaPosTable() {
-      const tbody = document.querySelector('#tblMasterDesaPos tbody');
-      if (!tbody) return;
-      if (FASKES_DESA_POS_LIST.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada data desa/pos.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = FASKES_DESA_POS_LIST.map((item, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td style="text-align:left; font-weight:800; color:var(--accent);">${item.desa}</td>
-          <td><span style="padding:2px 6px; border-radius:4px; font-size:0.68rem; font-weight:700; background:${item.kategori === 'LUAR' ? '#FEF3C7' : '#DCFCE7'}; color:${item.kategori === 'LUAR' ? '#92400E' : '#166534'};">${item.kategori === 'LUAR' ? 'Luar Wilayah' : 'Dalam Wilayah'}</span></td>
-          <td style="text-align:left;">${(item.pos_list || []).join(', ') || '-'}</td>
-          <td style="display:flex; gap:4px; justify-content:center;">
-            <button type="button" class="btn btn-warning" onclick="editMasterDesa(${idx})" style="padding:3px 7px; font-size:0.7rem;"><i class="fas fa-edit"></i></button>
-            <button type="button" class="btn btn-danger" onclick="deleteMasterDesa(${idx})" style="padding:3px 7px; font-size:0.7rem;"><i class="fas fa-trash"></i></button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    window.editMasterDesa = function(idx) {
-      const item = FASKES_DESA_POS_LIST[idx];
-      if (!item) return;
-      document.getElementById('edit_desa_idx').value = String(idx);
-      document.getElementById('mst_nama_desa').value = item.desa;
-      document.getElementById('mst_kategori_desa').value = item.kategori || 'DALAM';
-      document.getElementById('mst_daftar_pos').value = (item.pos_list || []).join(', ');
-    };
-
-    window.resetFormMasterDesa = function() {
-      document.getElementById('edit_desa_idx').value = '-1';
-      document.getElementById('formMasterDesaPos')?.reset();
-    };
-
-    window.deleteMasterDesa = async function(idx) {
-      const item = FASKES_DESA_POS_LIST[idx];
-      if (!item || !confirm(`Hapus Desa "${item.desa}" dari daftar Faskes ${activeFaskesName}?`)) return;
-      FASKES_DESA_POS_LIST.splice(idx, 1);
-      await saveFaskesWilayahConfig();
-      catatLogAktivitas('HAPUS_DESA', `Menghapus Desa ${item.desa} di ${activeFaskesName}`);
-    };
-
-    // --- CRUD SEKOLAH BIAS ---
-    function renderMasterSekolahBiasTable() {
-      const tbody = document.querySelector('#tblMasterSekolahBias tbody');
-      if (!tbody) return;
-      if (FASKES_SEKOLAH_LIST.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Belum ada sekolah BIAS terdaftar.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = FASKES_SEKOLAH_LIST.map((s, idx) => `
-        <tr>
-          <td>${idx + 1}</td>
-          <td style="text-align:left; font-weight:800; color:var(--accent);">${s.nama}</td>
-          <td><span style="background:#DBEAFE; color:#1E40AF; padding:2px 6px; border-radius:4px; font-size:0.68rem; font-weight:700;">${s.jenjang}</span></td>
-          <td style="text-align:left;">${s.desa}</td>
-          <td style="display:flex; gap:4px; justify-content:center;">
-            <button type="button" class="btn btn-warning" onclick="editMasterSekolah(${idx})" style="padding:3px 7px; font-size:0.7rem;"><i class="fas fa-edit"></i></button>
-            <button type="button" class="btn btn-danger" onclick="deleteMasterSekolah(${idx})" style="padding:3px 7px; font-size:0.7rem;"><i class="fas fa-trash"></i></button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    window.editMasterSekolah = function(idx) {
-      const s = FASKES_SEKOLAH_LIST[idx];
-      if (!s) return;
-      document.getElementById('edit_sekolah_idx').value = String(idx);
-      document.getElementById('mst_nama_sekolah').value = s.nama;
-      document.getElementById('mst_jenjang_sekolah').value = s.jenjang || 'SD';
-      document.getElementById('mst_desa_sekolah').value = s.desa || '';
-    };
-
-    window.resetFormMasterSekolah = function() {
-      document.getElementById('edit_sekolah_idx').value = '-1';
-      document.getElementById('formMasterSekolahBias')?.reset();
-    };
-
-    window.deleteMasterSekolah = async function(idx) {
-      const s = FASKES_SEKOLAH_LIST[idx];
-      if (!s || !confirm(`Hapus Sekolah "${s.nama}" dari daftar BIAS?`)) return;
-      FASKES_SEKOLAH_LIST.splice(idx, 1);
-      await saveFaskesWilayahConfig();
-      catatLogAktivitas('HAPUS_SEKOLAH_BIAS', `Menghapus ${s.nama} di ${activeFaskesName}`);
-    };
-
-    // =========================================================================
-    // LOGIKA PANEL SUPERADMIN (FASKES & ADMIN PER FASKES)
-    // =========================================================================
-    async function saveMasterFaskesListToCloud() {
-      localStorage.setItem('pkm_master_faskes', JSON.stringify(MASTER_FASKES_LIST));
-      if (navigator.onLine) {
-        await setDoc(doc(db, COL_TARGET, 'CONFIG_MASTER_FASKES'), {
-          faskes: MASTER_FASKES_LIST,
-          updated_by: activePetugasName,
-          updated_at: new Date().toISOString()
-        }, { merge: true });
-      }
-      renderSuperadminPanel();
-    }
-
-    function renderSuperadminPanel() {
-      const btnSa = document.getElementById('btnAdminSub_superadmin');
-      if (btnSa) btnSa.style.display = isCurrentUserSuperadmin() ? 'inline-flex' : 'none';
-      if (!isCurrentUserSuperadmin()) return;
-
-      // Update Statistik Superadmin
-      const adminList = REGISTERED_USERS_LIST.filter(u => u.role === 'admin');
-      const elTotF = document.getElementById('saStatTotalFaskes');
-      const elTotA = document.getElementById('saStatTotalAdmins');
-      const elScope = document.getElementById('saStatActiveScope');
-      if (elTotF) elTotF.textContent = String(MASTER_FASKES_LIST.length);
-      if (elTotA) elTotA.textContent = String(adminList.length + 1); // +1 default admin
-      if (elScope) elScope.textContent = `${activeFaskesName} (${activeFaskesId})`;
-
-      // Isi Dropdown Faskes pada form Admin Faskes
-      const selFaskes = document.getElementById('sa_admin_faskes_id');
-      if (selFaskes) {
-        selFaskes.innerHTML = MASTER_FASKES_LIST.map(f =>
-          `<option value="${f.id}">${f.nama} (${f.id})</option>`
-        ).join('');
-      }
-
-      // Render Tabel Faskes
-      const tbodyF = document.querySelector('#tblSuperadminFaskes tbody');
-      if (tbodyF) {
-        tbodyF.innerHTML = MASTER_FASKES_LIST.map((f, idx) => {
-          const isCurrent = f.id === activeFaskesId;
-          return `
-            <tr style="${isCurrent ? 'background:#F5F3FF;' : ''}">
-              <td>${idx + 1}</td>
-              <td><code>${f.id}</code></td>
-              <td style="text-align:left; font-weight:800; color:#4C1D95;">${f.nama}</td>
-              <td style="text-align:left;">${f.kabupaten || '-'}</td>
-              <td><span style="padding:2px 7px; border-radius:4px; font-size:0.7rem; font-weight:700; background:${f.status === 'AKTIF' ? '#DCFCE7' : '#FEE2E2'}; color:${f.status === 'AKTIF' ? '#166534' : '#991B1B'};">${f.status || 'AKTIF'}</span></td>
-              <td style="display:flex; gap:5px; justify-content:center; flex-wrap:wrap;">
-                <button type="button" class="btn ${isCurrent ? 'btn-success' : 'btn-info'}" onclick="switchSuperadminActiveFaskes('${f.id}')" style="padding:4px 8px; font-size:0.72rem;">
-                  <i class="fas fa-exchange-alt"></i> ${isCurrent ? 'Sedang Aktif' : 'Kelola Faskes Ini'}
-                </button>
-                <button type="button" class="btn btn-warning" onclick="editSuperadminFaskes('${f.id}')" style="padding:4px 8px; font-size:0.72rem;"><i class="fas fa-edit"></i></button>
-                ${f.id !== 'pkm_melata' ? `<button type="button" class="btn btn-danger" onclick="deleteSuperadminFaskes('${f.id}')" style="padding:4px 8px; font-size:0.72rem;"><i class="fas fa-trash"></i></button>` : ''}
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-
-      // Render Tabel Admin Per Faskes
-      const tbodyA = document.querySelector('#tblSuperadminAdmins tbody');
-      if (tbodyA) {
-        const rows = REGISTERED_USERS_LIST
-          .map((u, realIdx) => ({ ...u, realIdx }))
-          .filter(u => u.role === 'admin');
-
-        if (rows.length === 0) {
-          tbodyA.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada admin faskes tambahan (gunakan form di atas untuk menambahkan).</td></tr>';
-        } else {
-          tbodyA.innerHTML = rows.map((u, i) => {
-            const fObj = MASTER_FASKES_LIST.find(f => f.id === u.faskes_id);
-            return `
-              <tr>
-                <td>${i + 1}</td>
-                <td style="text-align:left; font-weight:700; color:#5B21B6;">${fObj ? fObj.nama : (u.faskes_id || 'Puskesmas Melata')}</td>
-                <td style="font-weight:800;">${u.username}</td>
-                <td style="text-align:left;">${u.nama || u.username}</td>
-                <td><code>${u.password}</code></td>
-                <td style="display:flex; gap:4px; justify-content:center;">
-                  <button type="button" class="btn btn-warning" onclick="editSuperadminAdmin(${u.realIdx})" style="padding:3px 7px; font-size:0.72rem;"><i class="fas fa-edit"></i></button>
-                  <button type="button" class="btn btn-danger" onclick="deleteRegisteredUser(${u.realIdx})" style="padding:3px 7px; font-size:0.72rem;"><i class="fas fa-trash"></i></button>
-                </td>
-              </tr>
-            `;
-          }).join('');
-        }
-      }
-    }
-
-    window.switchSuperadminActiveFaskes = async function(faskesId) {
-      const fObj = MASTER_FASKES_LIST.find(f => f.id === faskesId);
-      if (!fObj) return;
-      activeFaskesId = fObj.id;
-      activeFaskesName = fObj.nama;
-      localStorage.setItem('pkm_active_faskes_id', activeFaskesId);
-      localStorage.setItem('pkm_active_faskes_name', activeFaskesName);
-
-      await loadMasterFaskesAndWilayah();
-      await refreshCacheGlobalData();
-      renderUserManagementTable();
-      renderSuperadminPanel();
-      alert(`✅ Konteks Superadmin beralih ke: ${activeFaskesName}`);
-    };
-
-    window.editSuperadminFaskes = function(faskesId) {
-      const f = MASTER_FASKES_LIST.find(x => x.id === faskesId);
-      if (!f) return;
-      document.getElementById('sa_edit_faskes_id').value = f.id;
-      document.getElementById('sa_faskes_kode').value = f.id;
-      document.getElementById('sa_faskes_kode').readOnly = true;
-      document.getElementById('sa_faskes_nama').value = f.nama;
-      document.getElementById('sa_faskes_kab').value = f.kabupaten || '';
-      document.getElementById('sa_faskes_status').value = f.status || 'AKTIF';
-      document.getElementById('sa_faskes_alamat').value = f.alamat || '';
-    };
-
-    window.resetFormSuperadminFaskes = function() {
-      document.getElementById('sa_edit_faskes_id').value = '';
-      const kodeEl = document.getElementById('sa_faskes_kode');
-      if (kodeEl) kodeEl.readOnly = false;
-      document.getElementById('formSuperadminFaskes')?.reset();
-    };
-
-    window.deleteSuperadminFaskes = async function(faskesId) {
-      if (faskesId === 'pkm_melata') return alert('Faskes default tidak dapat dihapus.');
-      if (!confirm(`Hapus institusi ${faskesId}?`)) return;
-      MASTER_FASKES_LIST = MASTER_FASKES_LIST.filter(f => f.id !== faskesId);
-      if (activeFaskesId === faskesId) {
-        activeFaskesId = 'pkm_melata';
-        activeFaskesName = 'Puskesmas Melata';
-      }
-      await saveMasterFaskesListToCloud();
-    };
-
-    window.editSuperadminAdmin = function(realIdx) {
-      const u = REGISTERED_USERS_LIST[realIdx];
-      if (!u) return;
-      document.getElementById('sa_edit_admin_idx').value = String(realIdx);
-      document.getElementById('sa_admin_faskes_id').value = u.faskes_id || 'pkm_melata';
-      document.getElementById('sa_admin_username').value = u.username || '';
-      document.getElementById('sa_admin_password').value = u.password || '';
-      document.getElementById('sa_admin_nama').value = u.nama || '';
-    };
-
-    window.resetFormSuperadminAdmin = function() {
-      document.getElementById('sa_edit_admin_idx').value = '-1';
-      document.getElementById('formSuperadminAdminUser')?.reset();
-    };
 // =========================================================================
     // KONTROL SUB-TOMBOL PANEL ADMIN (AGAR TIDAK MENUMPUK KE BAWAH)
     // =========================================================================
@@ -6404,9 +5691,7 @@ window.goToEdit = function(encodedJson) {
       users: { elId: 'cardAdminUsers', displayType: 'block' },
       qr: { elId: 'cardBatchQrPrinter', displayType: 'block' },
       export: { elId: 'cardAdminExportImport', displayType: 'grid' },
-      settings: { elId: 'cardAdminSettings', displayType: 'block' },
-      wilayah: { elId: 'cardAdminWilayah', displayType: 'block' },
-      superadmin: { elId: 'cardSuperadminPanel', displayType: 'block' }
+      settings: { elId: 'cardAdminSettings', displayType: 'block' }
     };
 
     window.closeAllAdminSubPanels = function() {
@@ -6445,9 +5730,6 @@ window.goToEdit = function(encodedJson) {
           if (innerUser) innerUser.style.display = 'block';
           renderUserManagementTable();
           loadLogAktivitasFromCloud();
-          const visibleUsers = REGISTERED_USERS_LIST
-  .map((u, realIdx) => ({ ...u, realIdx }))
-  .filter(u => u.role !== 'admin' && (isCurrentUserSuperadmin() || (u.faskes_id || 'pkm_melata') === activeFaskesId));
         } else if (panelKey === 'qr') {
           renderBatchQrCandidateList();
         } else if (panelKey === 'settings') {
@@ -6500,8 +5782,6 @@ window.goToEdit = function(encodedJson) {
         document.getElementById('loginModal').style.display = 'flex';
       }
       await loadRegisteredUsersFromCloud();
-      await loadMasterFaskesAndWilayah();
-      renderSuperadminPanel();
       loadLogikaVaksinSettings();
       if (!isQrMode && !window.__IS_PUBLIC_QR_MODE__) loadQrPrioritySettings();
 
@@ -6608,99 +5888,6 @@ window.goToEdit = function(encodedJson) {
       bindEvent('formPrioritasQrAdmin', 'submit', handleSavePrioritasQrAdmin);
       bindEvent('formLogikaVaksinAdmin', 'submit', handleSaveLogikaVaksinAdmin);
       bindEvent('formManajemenUser', 'submit', handleSaveNewOrEditUser);
-      // Form Simpan Desa & Pos Imunisasi
-      bindEvent('formMasterDesaPos', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserAdmin()) return alert('🔒 Hanya Admin Faskes yang berhak mengubah data Desa/Pos.');
-        const idx = parseInt(document.getElementById('edit_desa_idx').value, 10);
-        const desa = document.getElementById('mst_nama_desa').value.trim();
-        const kategori = document.getElementById('mst_kategori_desa').value;
-        const posList = document.getElementById('mst_daftar_pos').value
-          .split(',').map(s => s.trim()).filter(Boolean);
-
-        const obj = { desa, kategori, pos_list: posList };
-        if (idx >= 0 && FASKES_DESA_POS_LIST[idx]) FASKES_DESA_POS_LIST[idx] = obj;
-        else FASKES_DESA_POS_LIST.push(obj);
-
-        await saveFaskesWilayahConfig();
-        resetFormMasterDesa();
-        catatLogAktivitas('SIMPAN_DESA_POS', `${desa} (${posList.join(', ')}) di ${activeFaskesName}`);
-        alert(`✅ Data Desa "${desa}" dan Pos Imunisasi berhasil disimpan!`);
-      });
-
-      // Form Simpan Sekolah BIAS
-      bindEvent('formMasterSekolahBias', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserAdmin()) return alert('🔒 Hanya Admin Faskes yang berhak mengubah Sekolah BIAS.');
-        const idx = parseInt(document.getElementById('edit_sekolah_idx').value, 10);
-        const nama = document.getElementById('mst_nama_sekolah').value.trim().toUpperCase();
-        const jenjang = document.getElementById('mst_jenjang_sekolah').value;
-        const desa = document.getElementById('mst_desa_sekolah').value;
-
-        const obj = { nama, jenjang, desa };
-        if (idx >= 0 && FASKES_SEKOLAH_LIST[idx]) FASKES_SEKOLAH_LIST[idx] = obj;
-        else FASKES_SEKOLAH_LIST.push(obj);
-
-        await saveFaskesWilayahConfig();
-        resetFormMasterSekolah();
-        catatLogAktivitas('SIMPAN_SEKOLAH_BIAS', `${nama} (${jenjang} - ${desa}) di ${activeFaskesName}`);
-        alert(`✅ Sekolah BIAS "${nama}" berhasil disimpan!`);
-      });
-
-      // Form Superadmin: Tambah/Edit Faskes
-      bindEvent('formSuperadminFaskes', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserSuperadmin()) return alert('🔒 Hanya Superadmin yang berhak mengelola Faskes.');
-        const editId = document.getElementById('sa_edit_faskes_id').value.trim();
-        const kode = document.getElementById('sa_faskes_kode').value.trim().toLowerCase().replace(/\s+/g, '_');
-        const nama = document.getElementById('sa_faskes_nama').value.trim();
-        const kabupaten = document.getElementById('sa_faskes_kab').value.trim();
-        const status = document.getElementById('sa_faskes_status').value;
-        const alamat = document.getElementById('sa_faskes_alamat').value.trim();
-
-        const obj = { id: kode, nama, kabupaten, status, alamat };
-        const existIdx = MASTER_FASKES_LIST.findIndex(f => f.id === (editId || kode));
-        if (existIdx >= 0) MASTER_FASKES_LIST[existIdx] = obj;
-        else MASTER_FASKES_LIST.push(obj);
-
-        await saveMasterFaskesListToCloud();
-        resetFormSuperadminFaskes();
-        catatLogAktivitas('SUPERADMIN_FASKES', `Simpan Faskes ${nama} (${kode})`);
-        alert(`✅ Institusi/Faskes "${nama}" berhasil disimpan!`);
-      });
-
-      // Form Superadmin: Tambah/Edit Admin Faskes
-      bindEvent('formSuperadminAdminUser', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserSuperadmin()) return alert('🔒 Hanya Superadmin yang berhak menetapkan Admin Faskes.');
-        const editIdx = parseInt(document.getElementById('sa_edit_admin_idx').value, 10);
-        const faskes_id = document.getElementById('sa_admin_faskes_id').value;
-        const username = document.getElementById('sa_admin_username').value.trim();
-        const password = document.getElementById('sa_admin_password').value.trim();
-        const nama = document.getElementById('sa_admin_nama').value.trim();
-
-        const adminObj = {
-          username,
-          password,
-          nama,
-          jabatan: 'Admin Faskes',
-          role: 'admin',
-          wilayah: 'SEMUA',
-          faskes_id
-        };
-
-        if (editIdx >= 0 && REGISTERED_USERS_LIST[editIdx]) {
-          REGISTERED_USERS_LIST[editIdx] = adminObj;
-        } else {
-          REGISTERED_USERS_LIST.push(adminObj);
-        }
-
-        await saveUserListToCloud();
-        renderSuperadminPanel();
-        resetFormSuperadminAdmin();
-        catatLogAktivitas('SUPERADMIN_ADMIN', `Tetapkan Admin ${username} untuk Faskes ${faskes_id}`);
-        alert(`✅ Akun Admin "${nama}" untuk Faskes ${faskes_id} berhasil disimpan!`);
-      });
 
       bindEvent('search_desa_anak', 'change', (e) => {
         currentInputDesa = e.target.value;
@@ -7607,7 +6794,6 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
 });
 
       const payload = {
-        faskes_id: activeFaskesId, faskes_nama: activeFaskesName,
         id: uniqueChildId,
         desa: desa,
         kegiatan: document.getElementById('reg_kegiatan').value,
@@ -7843,8 +7029,7 @@ window.hapusTrans = async function(docId) {
     function isCurrentUserAdmin() {
       return (
         (activePetugasName && activePetugasName.toLowerCase() === AUTH_ADMIN_USER) ||
-        activeUserRole === 'admin' ||
-        activeUserRole === 'superadmin'
+        activeUserRole === 'admin'
       );
     }
 
@@ -8186,7 +7371,7 @@ window.hapusTrans = async function(docId) {
         return alert(`⚠️ Username "${username}" sudah digunakan oleh akun lain!`);
       }
 
-      const userObj = { username, password, nama, jabatan, role, wilayah, faskes_id: activeFaskesId };
+      const userObj = { username, password, nama, jabatan, role, wilayah };
       if (editIdx >= 0 && REGISTERED_USERS_LIST[editIdx]) {
         REGISTERED_USERS_LIST[editIdx] = userObj;
       } else {
@@ -12944,21 +12129,6 @@ window.BIAS_V2 = (function () {
 </script>
 <!-- === AKHIR PATCH JS TAB 2 / BIAS V2 === -->
                         <script>
-                          // TEMPELKAN DI DALAM OBJEK window.BIAS_V2 = { ... }
-reloadMasterData: function(desaPosList, sekolahList) {
-  if (Array.isArray(desaPosList) && desaPosList.length > 0) {
-    this.desaList = desaPosList.map(d => d.desa);
-  }
-  if (Array.isArray(sekolahList)) {
-    this.sekolahList = sekolahList.map(s => ({
-      nama: s.nama,
-      jenjang: s.jenjang === 'SMA' ? 'SMA/SMK' : s.jenjang,
-      desa: s.desa
-    }));
-  }
-  if (typeof this.initDropdowns === 'function') this.initDropdowns();
-  if (typeof this.renderAll === 'function') this.renderAll();
-},
   // =========================================================================
   // LOGIKA CLICK-TO-TOGGLE TABEL BIAS (KLIK MUNCUL, KLIK LAGI HILANG)
   // =========================================================================

@@ -5854,8 +5854,8 @@ window.goToEdit = function(encodedJson) {
         }
       }, 30000);
 
-      if (formLogin) {
-        formLogin.addEventListener('submit', (e) => {
+     if (formLogin) {
+        formLogin.addEventListener('submit', async (e) => {
           e.preventDefault();
           const usernameInput = (document.getElementById('login_username').value || '').trim();
           const passwordInput = (document.getElementById('login_password').value || '').trim();
@@ -5910,100 +5910,6 @@ window.goToEdit = function(encodedJson) {
             localStorage.setItem('pkm_active_faskes_id', activeFaskesId);
             await loadMasterFaskesAndWilayah();
             renderSuperadminPanel();
-
-      // Form Simpan Desa & Pos Imunisasi
-      bindEvent('formMasterDesaPos', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserAdmin()) return alert('🔒 Hanya Admin Faskes yang berhak mengubah data Desa/Pos.');
-        const idx = parseInt(document.getElementById('edit_desa_idx').value, 10);
-        const desa = document.getElementById('mst_nama_desa').value.trim();
-        const kategori = document.getElementById('mst_kategori_desa').value;
-        const posList = document.getElementById('mst_daftar_pos').value
-          .split(',').map(s => s.trim()).filter(Boolean);
-
-        const obj = { desa, kategori, pos_list: posList };
-        if (idx >= 0 && FASKES_DESA_POS_LIST[idx]) FASKES_DESA_POS_LIST[idx] = obj;
-        else FASKES_DESA_POS_LIST.push(obj);
-
-        await saveFaskesWilayahConfig();
-        resetFormMasterDesa();
-        catatLogAktivitas('SIMPAN_DESA_POS', `${desa} (${posList.join(', ')}) di ${activeFaskesName}`);
-        alert(`✅ Data Desa "${desa}" dan Pos Imunisasi berhasil disimpan!`);
-      });
-
-      // Form Simpan Sekolah BIAS
-      bindEvent('formMasterSekolahBias', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserAdmin()) return alert('🔒 Hanya Admin Faskes yang berhak mengubah Sekolah BIAS.');
-        const idx = parseInt(document.getElementById('edit_sekolah_idx').value, 10);
-        const nama = document.getElementById('mst_nama_sekolah').value.trim().toUpperCase();
-        const jenjang = document.getElementById('mst_jenjang_sekolah').value;
-        const desa = document.getElementById('mst_desa_sekolah').value;
-
-        const obj = { nama, jenjang, desa };
-        if (idx >= 0 && FASKES_SEKOLAH_LIST[idx]) FASKES_SEKOLAH_LIST[idx] = obj;
-        else FASKES_SEKOLAH_LIST.push(obj);
-
-        await saveFaskesWilayahConfig();
-        resetFormMasterSekolah();
-        catatLogAktivitas('SIMPAN_SEKOLAH_BIAS', `${nama} (${jenjang} - ${desa}) di ${activeFaskesName}`);
-        alert(`✅ Sekolah BIAS "${nama}" berhasil disimpan!`);
-      });
-
-      // Form Superadmin: Tambah/Edit Faskes
-      bindEvent('formSuperadminFaskes', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserSuperadmin()) return alert('🔒 Hanya Superadmin yang berhak mengelola Faskes.');
-        const editId = document.getElementById('sa_edit_faskes_id').value.trim();
-        const kode = document.getElementById('sa_faskes_kode').value.trim().toLowerCase().replace(/\s+/g, '_');
-        const nama = document.getElementById('sa_faskes_nama').value.trim();
-        const kabupaten = document.getElementById('sa_faskes_kab').value.trim();
-        const status = document.getElementById('sa_faskes_status').value;
-        const alamat = document.getElementById('sa_faskes_alamat').value.trim();
-
-        const obj = { id: kode, nama, kabupaten, status, alamat };
-        const existIdx = MASTER_FASKES_LIST.findIndex(f => f.id === (editId || kode));
-        if (existIdx >= 0) MASTER_FASKES_LIST[existIdx] = obj;
-        else MASTER_FASKES_LIST.push(obj);
-
-        await saveMasterFaskesListToCloud();
-        resetFormSuperadminFaskes();
-        catatLogAktivitas('SUPERADMIN_FASKES', `Simpan Faskes ${nama} (${kode})`);
-        alert(`✅ Institusi/Faskes "${nama}" berhasil disimpan!`);
-      });
-
-      // Form Superadmin: Tambah/Edit Admin Faskes
-      bindEvent('formSuperadminAdminUser', 'submit', async (e) => {
-        e.preventDefault();
-        if (!isCurrentUserSuperadmin()) return alert('🔒 Hanya Superadmin yang berhak menetapkan Admin Faskes.');
-        const editIdx = parseInt(document.getElementById('sa_edit_admin_idx').value, 10);
-        const faskes_id = document.getElementById('sa_admin_faskes_id').value;
-        const username = document.getElementById('sa_admin_username').value.trim();
-        const password = document.getElementById('sa_admin_password').value.trim();
-        const nama = document.getElementById('sa_admin_nama').value.trim();
-
-        const adminObj = {
-          username,
-          password,
-          nama,
-          jabatan: 'Admin Faskes',
-          role: 'admin',
-          wilayah: 'SEMUA',
-          faskes_id
-        };
-
-        if (editIdx >= 0 && REGISTERED_USERS_LIST[editIdx]) {
-          REGISTERED_USERS_LIST[editIdx] = adminObj;
-        } else {
-          REGISTERED_USERS_LIST.push(adminObj);
-        }
-
-        await saveUserListToCloud();
-        renderSuperadminPanel();
-        resetFormSuperadminAdmin();
-        catatLogAktivitas('SUPERADMIN_ADMIN', `Tetapkan Admin ${username} untuk Faskes ${faskes_id}`);
-        alert(`✅ Akun Admin "${nama}" untuk Faskes ${faskes_id} berhasil disimpan!`);
-      });
             terapkanBatasanAksesUser();
          catatLogAktivitas('LOGIN', `Masuk ke sistem sebagai ${activeUserRole.toUpperCase()} (Wilayah: ${activeUserWilayah})`);
 
@@ -6498,7 +6404,7 @@ window.goToEdit = function(encodedJson) {
       users: { elId: 'cardAdminUsers', displayType: 'block' },
       qr: { elId: 'cardBatchQrPrinter', displayType: 'block' },
       export: { elId: 'cardAdminExportImport', displayType: 'grid' },
-      settings: { elId: 'cardAdminSettings', displayType: 'block' }
+      settings: { elId: 'cardAdminSettings', displayType: 'block' },
       wilayah: { elId: 'cardAdminWilayah', displayType: 'block' },
       superadmin: { elId: 'cardSuperadminPanel', displayType: 'block' }
     };
@@ -6594,6 +6500,8 @@ window.goToEdit = function(encodedJson) {
         document.getElementById('loginModal').style.display = 'flex';
       }
       await loadRegisteredUsersFromCloud();
+      await loadMasterFaskesAndWilayah();
+      renderSuperadminPanel();
       loadLogikaVaksinSettings();
       if (!isQrMode && !window.__IS_PUBLIC_QR_MODE__) loadQrPrioritySettings();
 
@@ -6700,6 +6608,99 @@ window.goToEdit = function(encodedJson) {
       bindEvent('formPrioritasQrAdmin', 'submit', handleSavePrioritasQrAdmin);
       bindEvent('formLogikaVaksinAdmin', 'submit', handleSaveLogikaVaksinAdmin);
       bindEvent('formManajemenUser', 'submit', handleSaveNewOrEditUser);
+      // Form Simpan Desa & Pos Imunisasi
+      bindEvent('formMasterDesaPos', 'submit', async (e) => {
+        e.preventDefault();
+        if (!isCurrentUserAdmin()) return alert('🔒 Hanya Admin Faskes yang berhak mengubah data Desa/Pos.');
+        const idx = parseInt(document.getElementById('edit_desa_idx').value, 10);
+        const desa = document.getElementById('mst_nama_desa').value.trim();
+        const kategori = document.getElementById('mst_kategori_desa').value;
+        const posList = document.getElementById('mst_daftar_pos').value
+          .split(',').map(s => s.trim()).filter(Boolean);
+
+        const obj = { desa, kategori, pos_list: posList };
+        if (idx >= 0 && FASKES_DESA_POS_LIST[idx]) FASKES_DESA_POS_LIST[idx] = obj;
+        else FASKES_DESA_POS_LIST.push(obj);
+
+        await saveFaskesWilayahConfig();
+        resetFormMasterDesa();
+        catatLogAktivitas('SIMPAN_DESA_POS', `${desa} (${posList.join(', ')}) di ${activeFaskesName}`);
+        alert(`✅ Data Desa "${desa}" dan Pos Imunisasi berhasil disimpan!`);
+      });
+
+      // Form Simpan Sekolah BIAS
+      bindEvent('formMasterSekolahBias', 'submit', async (e) => {
+        e.preventDefault();
+        if (!isCurrentUserAdmin()) return alert('🔒 Hanya Admin Faskes yang berhak mengubah Sekolah BIAS.');
+        const idx = parseInt(document.getElementById('edit_sekolah_idx').value, 10);
+        const nama = document.getElementById('mst_nama_sekolah').value.trim().toUpperCase();
+        const jenjang = document.getElementById('mst_jenjang_sekolah').value;
+        const desa = document.getElementById('mst_desa_sekolah').value;
+
+        const obj = { nama, jenjang, desa };
+        if (idx >= 0 && FASKES_SEKOLAH_LIST[idx]) FASKES_SEKOLAH_LIST[idx] = obj;
+        else FASKES_SEKOLAH_LIST.push(obj);
+
+        await saveFaskesWilayahConfig();
+        resetFormMasterSekolah();
+        catatLogAktivitas('SIMPAN_SEKOLAH_BIAS', `${nama} (${jenjang} - ${desa}) di ${activeFaskesName}`);
+        alert(`✅ Sekolah BIAS "${nama}" berhasil disimpan!`);
+      });
+
+      // Form Superadmin: Tambah/Edit Faskes
+      bindEvent('formSuperadminFaskes', 'submit', async (e) => {
+        e.preventDefault();
+        if (!isCurrentUserSuperadmin()) return alert('🔒 Hanya Superadmin yang berhak mengelola Faskes.');
+        const editId = document.getElementById('sa_edit_faskes_id').value.trim();
+        const kode = document.getElementById('sa_faskes_kode').value.trim().toLowerCase().replace(/\s+/g, '_');
+        const nama = document.getElementById('sa_faskes_nama').value.trim();
+        const kabupaten = document.getElementById('sa_faskes_kab').value.trim();
+        const status = document.getElementById('sa_faskes_status').value;
+        const alamat = document.getElementById('sa_faskes_alamat').value.trim();
+
+        const obj = { id: kode, nama, kabupaten, status, alamat };
+        const existIdx = MASTER_FASKES_LIST.findIndex(f => f.id === (editId || kode));
+        if (existIdx >= 0) MASTER_FASKES_LIST[existIdx] = obj;
+        else MASTER_FASKES_LIST.push(obj);
+
+        await saveMasterFaskesListToCloud();
+        resetFormSuperadminFaskes();
+        catatLogAktivitas('SUPERADMIN_FASKES', `Simpan Faskes ${nama} (${kode})`);
+        alert(`✅ Institusi/Faskes "${nama}" berhasil disimpan!`);
+      });
+
+      // Form Superadmin: Tambah/Edit Admin Faskes
+      bindEvent('formSuperadminAdminUser', 'submit', async (e) => {
+        e.preventDefault();
+        if (!isCurrentUserSuperadmin()) return alert('🔒 Hanya Superadmin yang berhak menetapkan Admin Faskes.');
+        const editIdx = parseInt(document.getElementById('sa_edit_admin_idx').value, 10);
+        const faskes_id = document.getElementById('sa_admin_faskes_id').value;
+        const username = document.getElementById('sa_admin_username').value.trim();
+        const password = document.getElementById('sa_admin_password').value.trim();
+        const nama = document.getElementById('sa_admin_nama').value.trim();
+
+        const adminObj = {
+          username,
+          password,
+          nama,
+          jabatan: 'Admin Faskes',
+          role: 'admin',
+          wilayah: 'SEMUA',
+          faskes_id
+        };
+
+        if (editIdx >= 0 && REGISTERED_USERS_LIST[editIdx]) {
+          REGISTERED_USERS_LIST[editIdx] = adminObj;
+        } else {
+          REGISTERED_USERS_LIST.push(adminObj);
+        }
+
+        await saveUserListToCloud();
+        renderSuperadminPanel();
+        resetFormSuperadminAdmin();
+        catatLogAktivitas('SUPERADMIN_ADMIN', `Tetapkan Admin ${username} untuk Faskes ${faskes_id}`);
+        alert(`✅ Akun Admin "${nama}" untuk Faskes ${faskes_id} berhasil disimpan!`);
+      });
 
       bindEvent('search_desa_anak', 'change', (e) => {
         currentInputDesa = e.target.value;
@@ -7842,7 +7843,8 @@ window.hapusTrans = async function(docId) {
     function isCurrentUserAdmin() {
       return (
         (activePetugasName && activePetugasName.toLowerCase() === AUTH_ADMIN_USER) ||
-        activeUserRole === 'admin'
+        activeUserRole === 'admin' ||
+        activeUserRole === 'superadmin'
       );
     }
 

@@ -1402,6 +1402,254 @@
 }
 .bv2-hidden { display: none !important; }
 /* === AKHIR PATCH CSS TAB 2 / BIAS V2 === */
+    /* =========================================================
+   TOMBOL CLICKABLE TABEL BIAS (CATCHY & DINAMIS)
+   ========================================================= */
+.bv2-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .bv2-toggle-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bv2-catchy-toggle-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+/* Efek kilau cahaya bergerak saat hover */
+.bv2-catchy-toggle-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+}
+.bv2-catchy-toggle-btn:hover::after {
+  left: 140%;
+}
+.bv2-catchy-toggle-btn:hover {
+  transform: translateY(-3px);
+}
+.bv2-catchy-toggle-btn:active {
+  transform: scale(0.98);
+}
+
+/* Tema Tombol 1: Riwayat Input BIAS Terbaru */
+.bv2-btn-theme-riwayat {
+  background: linear-gradient(135deg, #F0FDFA 0%, #CCFBF1 100%);
+  border-color: #5EEAD4;
+  color: #115E59;
+}
+.bv2-btn-theme-riwayat:hover,
+.bv2-btn-theme-riwayat.is-open {
+  background: linear-gradient(135deg, #0F766E 0%, #0D9488 55%, #06B6D4 100%);
+  border-color: #0F766E;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.34);
+}
+
+/* Tema Tombol 2: Status Kelengkapan 21 Sekolah */
+.bv2-btn-theme-kelengkapan {
+  background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+  border-color: #93C5FD;
+  color: #002B5B;
+}
+.bv2-btn-theme-kelengkapan:hover,
+.bv2-btn-theme-kelengkapan.is-open {
+  background: linear-gradient(135deg, #002B5B 0%, #1D4ED8 55%, #2563EB 100%);
+  border-color: #1E40AF;
+  color: #FFFFFF;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.34);
+}
+
+.bv2-toggle-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.bv2-toggle-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.85);
+  color: inherit;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+.bv2-catchy-toggle-btn.is-open .bv2-toggle-icon,
+.bv2-catchy-toggle-btn:hover .bv2-toggle-icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  transform: scale(1.06);
+}
+.bv2-toggle-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.bv2-toggle-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  opacity: 0.82;
+  margin-top: 2px;
+}
+.bv2-toggle-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.bv2-toggle-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #0F172A;
+}
+.bv2-catchy-toggle-btn.is-open .bv2-toggle-pill,
+.bv2-catchy-toggle-btn:hover .bv2-toggle-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+}
+.bv2-toggle-chevron {
+  font-size: 0.85rem;
+  transition: transform 0.3s ease;
+}
+.bv2-catchy-toggle-btn.is-open .bv2-toggle-chevron {
+  transform: rotate(180deg);
+}
+
+/* =========================================================
+   TOMBOL FLOATING SCROLL UP / DOWN DINAMIS DI SEMUA TAB
+   ========================================================= */
+.floating-scroll-nav {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: 22px !important;
+  z-index: 1250 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-end !important;
+  gap: 10px !important;
+}
+
+.btn-float-scroll {
+  position: relative;
+  width: auto !important;
+  min-width: 48px;
+  height: 48px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  border: 2px solid rgba(255, 255, 255, 0.35) !important;
+  color: #FFFFFF !important;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.78rem !important;
+  cursor: pointer;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px;
+  backdrop-filter: blur(8px);
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.btn-float-scroll.scroll-up-btn {
+  background: linear-gradient(135deg, #002B5B 0%, #0284C7 100%) !important;
+  box-shadow: 0 8px 22px rgba(2, 132, 199, 0.42) !important;
+}
+.btn-float-scroll.scroll-down-btn {
+  background: linear-gradient(135deg, #FF5722 0%, #F59E0B 100%) !important;
+  box-shadow: 0 8px 22px rgba(255, 87, 34, 0.45) !important;
+  animation: scrollBtnAttention 2.6s infinite;
+}
+
+.btn-float-scroll:hover {
+  transform: translateY(-3px) scale(1.05) !important;
+  filter: brightness(1.06);
+}
+.btn-float-scroll:active {
+  transform: scale(0.95) !important;
+}
+
+.btn-float-scroll.scroll-up-btn i {
+  animation: bounceArrowUp 1.6s infinite ease-in-out;
+}
+.btn-float-scroll.scroll-down-btn i {
+  animation: bounceArrowDown 1.6s infinite ease-in-out;
+}
+
+.btn-float-scroll .scroll-btn-label {
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.btn-float-scroll.is-hidden-edge {
+  opacity: 0.35;
+  transform: scale(0.9);
+}
+.btn-float-scroll.is-hidden-edge:hover {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+@keyframes scrollBtnAttention {
+  0%, 100% { box-shadow: 0 8px 22px rgba(255, 87, 34, 0.42), 0 0 0 0 rgba(255, 87, 34, 0.45); }
+  60% { box-shadow: 0 8px 22px rgba(255, 87, 34, 0.42), 0 0 0 9px rgba(255, 87, 34, 0); }
+}
+@keyframes bounceArrowUp {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes bounceArrowDown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+@media (max-width: 640px) {
+  .floating-scroll-nav {
+    right: 12px !important;
+    bottom: 16px !important;
+    gap: 8px !important;
+  }
+  .btn-float-scroll {
+    min-width: 44px;
+    height: 44px !important;
+    padding: 0 12px !important;
+    font-size: 0.74rem !important;
+  }
+}
   </style>
 </head>
 <body>
@@ -1448,13 +1696,15 @@
     <i class="fas fa-syringe falling-item" style="right: 2.3%; font-size: 1.5rem; color: #059669; animation-duration: 18.5s; animation-delay: 10.5s;"></i>
     <i class="fas fa-syringe falling-item" style="right: 5.1%; font-size: 2rem; color: var(--accent); animation-duration: 15s; animation-delay: 14s;"></i>
   </div>
-<!-- TOMBOL NAVIGASI SMOOTH SCROLL MELAYANG (UNTUK HALAMAN/TAB DATA PANJANG) -->
+<!-- TOMBOL NAVIGASI SMOOTH SCROLL MELAYANG DINAMIS (SEMUA TAB) -->
   <div class="floating-scroll-nav no-print" id="floatingScrollNav" title="Navigasi Scroll Cepat">
-    <button type="button" class="btn-float-scroll" onclick="smoothScrollPage('up')" title="Scroll Halus Ke Atas">
-      <i class="fas fa-chevron-up"></i>
+    <button type="button" class="btn-float-scroll scroll-up-btn is-hidden-edge" id="btnFloatScrollUp" onclick="smoothScrollPage('up')" title="Gulir Cepat ke Atas">
+      <i class="fas fa-angles-up"></i>
+      <span class="scroll-btn-label" id="scrollUpPctLabel">Atas</span>
     </button>
-    <button type="button" class="btn-float-scroll" onclick="smoothScrollPage('down')" title="Scroll Halus Ke Bawah">
-      <i class="fas fa-chevron-down"></i>
+    <button type="button" class="btn-float-scroll scroll-down-btn" id="btnFloatScrollDown" onclick="smoothScrollPage('down')" title="Gulir Cepat ke Bawah">
+      <i class="fas fa-angles-down"></i>
+      <span class="scroll-btn-label">Bawah</span>
     </button>
   </div>
 
@@ -2367,24 +2617,48 @@
     </div>
   </div>
 
-  <!-- Panel Tabel Monitoring -->
-  <div class="bv2-panel">
-    <div class="bv2-panel-head">
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button type="button" class="bv2-mode-btn active" id="bv2-tab-riwayat-btn" onclick="BIAS_V2.switchTable('riwayat')">
-          Riwayat Input BIAS Terbaru
-        </button>
-        <button type="button" class="bv2-mode-btn" id="bv2-tab-kelengkapan-btn" onclick="BIAS_V2.switchTable('kelengkapan')">
-          Status Kelengkapan 21 Sekolah
-        </button>
-      </div>
-      <span id="bv2-table-info" style="font-size:12px;color:#64748b;"></span>
+  <!-- Panel Tombol Clickable Tabel Monitoring BIAS -->
+  <div class="bv2-panel" id="bv2-monitoring-panel">
+    <div class="bv2-toggle-grid">
+      <button type="button" class="bv2-catchy-toggle-btn bv2-btn-theme-riwayat" id="bv2-tab-riwayat-btn" onclick="toggleBiasMonitoringTable('riwayat')">
+        <div class="bv2-toggle-left">
+          <span class="bv2-toggle-icon"><i class="fas fa-clock-rotate-left"></i></span>
+          <div>
+            <div class="bv2-toggle-title">Riwayat Input BIAS Terbaru</div>
+            <div class="bv2-toggle-sub" id="bv2-sub-riwayat">Klik untuk tampilkan tabel riwayat</div>
+          </div>
+        </div>
+        <div class="bv2-toggle-right">
+          <span class="bv2-toggle-pill" id="bv2-pill-riwayat">Tertutup</span>
+          <i class="fas fa-chevron-down bv2-toggle-chevron"></i>
+        </div>
+      </button>
+
+      <button type="button" class="bv2-catchy-toggle-btn bv2-btn-theme-kelengkapan" id="bv2-tab-kelengkapan-btn" onclick="toggleBiasMonitoringTable('kelengkapan')">
+        <div class="bv2-toggle-left">
+          <span class="bv2-toggle-icon"><i class="fas fa-school-circle-check"></i></span>
+          <div>
+            <div class="bv2-toggle-title">Status Kelengkapan 21 Sekolah</div>
+            <div class="bv2-toggle-sub" id="bv2-sub-kelengkapan">Klik untuk tampilkan status sekolah</div>
+          </div>
+        </div>
+        <div class="bv2-toggle-right">
+          <span class="bv2-toggle-pill" id="bv2-pill-kelengkapan">21 Sekolah</span>
+          <i class="fas fa-chevron-down bv2-toggle-chevron"></i>
+        </div>
+      </button>
     </div>
 
-    <div id="bv2-table-riwayat" class="bv2-table-wrap"></div>
-    <div id="bv2-table-kelengkapan" class="bv2-table-wrap bv2-hidden"></div>
+    <div id="bv2-table-header-bar" class="bv2-hidden" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:10px; border-top:1px dashed #CBD5E1;">
+      <span id="bv2-table-info" style="font-size:12.5px; font-weight:700; color:#0F766E;"></span>
+      <button type="button" class="bv2-btn bv2-btn-outline bv2-btn-sm" onclick="closeAllBiasMonitoringTables()">
+        <i class="fas fa-times"></i> Sembunyikan Tabel
+      </button>
+    </div>
+
+    <div id="bv2-table-riwayat" class="bv2-table-wrap bv2-hidden" style="margin-top:10px;"></div>
+    <div id="bv2-table-kelengkapan" class="bv2-table-wrap bv2-hidden" style="margin-top:10px;"></div>
   </div>
-</div>
 <!-- === AKHIR PATCH HTML TAB 2 / BIAS V2 === -->
     </section>
 <!-- TAB 3: CATCH UP -->
@@ -5821,6 +6095,9 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       let countDpt3 = 0;
       let countMr1 = 0;
 
+        const curYearStr = String(curYear);
+      const todayIsoStr = now.toISOString().split('T')[0];
+
       anakList.forEach(d => {
         // Hitung apakah anak mendapat vaksin pada bulan & tahun berjalan
         let dosisAnakBulanIni = 0;
@@ -5837,31 +6114,32 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
           countDosisBulanIni += dosisAnakBulanIni;
         }
 
-        const ageNow = d.tgl_lahir ? getAgeInMonthsAtDate(d.tgl_lahir, now.toISOString().split('T')[0]) : null;
+        const ageNow = d.tgl_lahir ? getAgeInMonthsAtDate(d.tgl_lahir, todayIsoStr) : null;
         const evalStatus = evaluateKemenkesIdlIbl(d);
+        const lulusIdlTahunIni = evalStatus.isIdlValid &&
+          (!evalStatus.idlCompletionDate || evalStatus.idlCompletionDate.startsWith(curYearStr));
+        const lulusIblTahunIni = evalStatus.isIblValid &&
+          (!evalStatus.iblCompletionDate || evalStatus.iblCompletionDate.startsWith(curYearStr));
 
-        // Kohort IDL: Bayi usia 9 - 11 bulan
-        if (ageNow !== null && ageNow >= 9 && ageNow <= 11) {
+        // Kohort IDL: Bayi usia 9-11 bulan saat ini ATAU yang sudah lulus IDL di tahun berjalan
+        if ((ageNow !== null && ageNow >= 9 && ageNow <= 11) || lulusIdlTahunIni) {
           kohortIdlDenom++;
-          if (evalStatus.isIdlValid) countIdl++;
+          if (lulusIdlTahunIni) countIdl++;
         }
 
-        // Kohort IBL: Baduta usia 18 - 23 bulan
-        if (ageNow !== null && ageNow >= 18 && ageNow <= 23) {
+        // Kohort IBL: Baduta usia 18-23 bulan saat ini ATAU yang sudah lulus IBL di tahun berjalan
+        if ((ageNow !== null && ageNow >= 18 && ageNow <= 23) || lulusIblTahunIni) {
           kohortIblDenom++;
-          if (evalStatus.isIblValid) countIbl++;
+          if (lulusIblTahunIni) countIbl++;
         }
 
-        // Drop Out dihitung pada kohort anak usia 9 - 23 bulan agar bayi baru lahir tidak bias
+        // Drop Out dihitung pada kohort anak usia 9 - 23 bulan
         if (ageNow === null || (ageNow >= 9 && ageNow <= 23)) {
           if (hasVax(d, "DPT-HB-Hib1")) countDpt1++;
           if (hasVax(d, "DPT-HB-Hib3")) countDpt3++;
           if (hasVax(d, "Campak Rubela-1")) countMr1++;
         }
       });
-
-      const pctIdl = kohortIdlDenom > 0 ? ((countIdl / kohortIdlDenom) * 100).toFixed(1) : '0.0';
-      const pctIbl = kohortIblDenom > 0 ? ((countIbl / kohortIblDenom) * 100).toFixed(1) : '0.0';
 
       const gapDpt = Math.max(0, countDpt1 - countDpt3);
       const doDptPct = countDpt1 > 0 ? (((countDpt1 - countDpt3) / countDpt1) * 100).toFixed(1) : '0.0';
@@ -11810,5 +12088,121 @@ window.BIAS_V2 = (function () {
 })();
 </script>
 <!-- === AKHIR PATCH JS TAB 2 / BIAS V2 === -->
+                        <script>
+  // =========================================================================
+  // LOGIKA CLICK-TO-TOGGLE TABEL BIAS (KLIK MUNCUL, KLIK LAGI HILANG)
+  // =========================================================================
+  window.closeAllBiasMonitoringTables = function() {
+    const tblRiwayat = document.getElementById('bv2-table-riwayat');
+    const tblKelengkapan = document.getElementById('bv2-table-kelengkapan');
+    const btnRiwayat = document.getElementById('bv2-tab-riwayat-btn');
+    const btnKelengkapan = document.getElementById('bv2-tab-kelengkapan-btn');
+    const headerBar = document.getElementById('bv2-table-header-bar');
+
+    if (tblRiwayat) tblRiwayat.classList.add('bv2-hidden');
+    if (tblKelengkapan) tblKelengkapan.classList.add('bv2-hidden');
+    if (headerBar) headerBar.classList.add('bv2-hidden');
+
+    if (btnRiwayat) {
+      btnRiwayat.classList.remove('is-open', 'active');
+      const subR = document.getElementById('bv2-sub-riwayat');
+      const pillR = document.getElementById('bv2-pill-riwayat');
+      if (subR) subR.textContent = 'Klik untuk tampilkan tabel riwayat';
+      if (pillR) pillR.textContent = 'Tertutup';
+    }
+    if (btnKelengkapan) {
+      btnKelengkapan.classList.remove('is-open', 'active');
+      const subK = document.getElementById('bv2-sub-kelengkapan');
+      const pillK = document.getElementById('bv2-pill-kelengkapan');
+      if (subK) subK.textContent = 'Klik untuk tampilkan status sekolah';
+      if (pillK) pillK.textContent = '21 Sekolah';
+    }
+  };
+
+  window.toggleBiasMonitoringTable = function(target) {
+    const targetWrap = document.getElementById(
+      target === 'riwayat' ? 'bv2-table-riwayat' : 'bv2-table-kelengkapan'
+    );
+    const targetBtn = document.getElementById(
+      target === 'riwayat' ? 'bv2-tab-riwayat-btn' : 'bv2-tab-kelengkapan-btn'
+    );
+    const headerBar = document.getElementById('bv2-table-header-bar');
+    if (!targetWrap || !targetBtn) return;
+
+    const isAlreadyOpen = !targetWrap.classList.contains('bv2-hidden');
+
+    // Jika sedang terbuka lalu diklik kembali -> tutup semua & hilangkan tabel
+    if (isAlreadyOpen) {
+      closeAllBiasMonitoringTables();
+      return;
+    }
+
+    // Jika tertutup -> pastikan data dirender oleh BIAS_V2 lalu tampilkan tabel yang diklik
+    closeAllBiasMonitoringTables();
+    if (window.BIAS_V2 && typeof window.BIAS_V2.switchTable === 'function') {
+      window.BIAS_V2.switchTable(target);
+    }
+
+    targetWrap.classList.remove('bv2-hidden');
+    if (headerBar) headerBar.classList.remove('bv2-hidden');
+    targetBtn.classList.add('is-open', 'active');
+
+    if (target === 'riwayat') {
+      const subR = document.getElementById('bv2-sub-riwayat');
+      const pillR = document.getElementById('bv2-pill-riwayat');
+      if (subR) subR.textContent = 'Klik kembali untuk menutup tabel';
+      if (pillR) pillR.textContent = 'Terbuka';
+    } else {
+      const subK = document.getElementById('bv2-sub-kelengkapan');
+      const pillK = document.getElementById('bv2-pill-kelengkapan');
+      if (subK) subK.textContent = 'Klik kembali untuk menutup tabel';
+      if (pillK) pillK.textContent = 'Terbuka';
+    }
+
+    setTimeout(() => {
+      targetWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  };
+
+  // Pastikan saat BIAS_V2 selesai inisialisasi, kedua tabel tetap tertutup sampai diklik
+  document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(closeAllBiasMonitoringTables, 150);
+
+    // =========================================================================
+    // TRACKING POSISI SCROLL REAL-TIME UNTUK TOMBOL FLOATING UP / DOWN
+    // =========================================================================
+    const btnUp = document.getElementById('btnFloatScrollUp');
+    const btnDown = document.getElementById('btnFloatScrollDown');
+    const upLabel = document.getElementById('scrollUpPctLabel');
+
+    function updateFloatingScrollState() {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+
+      if (btnUp) {
+        if (scrollTop < 100) {
+          btnUp.classList.add('is-hidden-edge');
+          if (upLabel) upLabel.textContent = 'Atas';
+        } else {
+          btnUp.classList.remove('is-hidden-edge');
+          if (upLabel) upLabel.textContent = `Atas (${pct}%)`;
+        }
+      }
+
+      if (btnDown) {
+        if (docHeight <= 80 || scrollTop >= docHeight - 60) {
+          btnDown.classList.add('is-hidden-edge');
+        } else {
+          btnDown.classList.remove('is-hidden-edge');
+        }
+      }
+    }
+
+    window.addEventListener('scroll', updateFloatingScrollState, { passive: true });
+    window.addEventListener('resize', updateFloatingScrollState, { passive: true });
+    updateFloatingScrollState();
+  });
+</script>
 </body>
 </html>

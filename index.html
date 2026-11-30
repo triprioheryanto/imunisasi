@@ -6027,7 +6027,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       isCatchUpIbl = true;
     }
   }
-
   return {
     isIdlValid,
     isCatchUpIdl,
@@ -6039,27 +6038,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
   };
 }
 
-  const hasAllIblAntigens = Boolean(hasAllIdlAntigens && dDpt4 && dMr2);
-  let isIblValid = false;
-  let iblCompletionDate = null;
-
-  if (hasAllIblAntigens) {
-    iblCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dIpv2, dMr1, dDpt4, dMr2]);
-    const ageAtIbl = getAgeInMonthsAtDate(d.tgl_lahir, iblCompletionDate);
-    if (ageAtIbl === null || ageAtIbl < 24) {
-      isIblValid = true;
-    }
-  }
-
-  return {
-    isIdlValid,
-    isCatchUpIdl,
-    isIblValid,
-    idlCompletionDate,
-    iblCompletionDate,
-    hasAllIdlAntigens
-  };
-}
     // =========================================================================
     // HITUNG & TAMPILKAN KARTU CAPAIAN PWS DI HALAMAN INPUT (SELARAS KEMENKES)
     // =========================================================================

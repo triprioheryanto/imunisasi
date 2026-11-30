@@ -5967,7 +5967,7 @@ window.goToEdit = function(encodedJson) {
       return latest;
     }
 
-// 1. EVALUASI IDL, IDL KEJAR & IBL KEMENKES (CUKUP IPV1, TANPA IPV2)
+// 1. EVALUASI IDL, IDL KEJAR & IBL KEMENKES (PWS TRACER MR1 + AUDIT 6 ANTIGEN)
 function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
   const getVal = (vk) => {
     const fieldKey = `vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`;
@@ -5993,13 +5993,16 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
   const dDpt4 = getVal("DPT-HB-Hib4");
   const dMr2 = getVal("Campak Rubela-2") || getVal("MR2");
 
-  // Prasyarat IDL cukup sampai IPV1 (IPV2 dikeluarkan)
-  const hasAllIdlAntigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dMr1);
+  // Kelengkapan ketat 6 antigen dasar (untuk audit kelengkapan input)
+  const hasStrict6Antigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dMr1);
+  // Penentu kelulusan PWS IDL & IDL Kejar mengacu pada penyelesaian MR1 (tanpa gugur jika HB-0 lahir luar RS kosong)
+  const hasIdlCompletion = Boolean(dMr1);
+
   let isIdlValid = false;
   let isCatchUpIdl = false;
   let idlCompletionDate = null;
 
-  if (hasAllIdlAntigens) {
+  if (hasIdlCompletion) {
     idlCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1]);
     const ageAtIdl = getAgeInMonthsAtDate(d.tgl_lahir, idlCompletionDate);
     if (ageAtIdl === null || ageAtIdl < 12) {
@@ -6009,15 +6012,19 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
     }
   }
 
-  const hasAllIblAntigens = Boolean(hasAllIdlAntigens && dDpt4 && dMr2);
+  // Kelulusan IBL mengacu pada penyelesaian DPT-HB-Hib 4 & Campak Rubela-2 pada usia < 24 bulan
+  const hasAllIblAntigens = Boolean(dDpt4 && dMr2);
   let isIblValid = false;
+  let isCatchUpIbl = false;
   let iblCompletionDate = null;
 
   if (hasAllIblAntigens) {
-    iblCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1, dDpt4, dMr2]);
+    iblCompletionDate = getLatestVaccineDate([dMr1, dDpt4, dMr2]);
     const ageAtIbl = getAgeInMonthsAtDate(d.tgl_lahir, iblCompletionDate);
     if (ageAtIbl === null || ageAtIbl < 24) {
       isIblValid = true;
+    } else {
+      isCatchUpIbl = true;
     }
   }
 
@@ -6025,9 +6032,10 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
     isIdlValid,
     isCatchUpIdl,
     isIblValid,
+    isCatchUpIbl,
     idlCompletionDate,
     iblCompletionDate,
-    hasAllIdlAntigens
+    hasAllIdlAntigens: hasStrict6Antigens
   };
 }
 
@@ -6119,12 +6127,13 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       let kohortIdlDenom = 0; // Bayi usia 9 - 11 bulan (sudah masuk jadwal MR1)
       let kohortIblDenom = 0; // Baduta usia 18 - 23 bulan (sudah masuk jadwal DPT4 & MR2)
       let countIdl = 0;
+      let countIdlStrict6 = 0;
       let countIbl = 0;
       let countDpt1 = 0;
       let countDpt3 = 0;
       let countMr1 = 0;
 
-        const curYearStr = String(curYear);
+      const curYearStr = String(curYear);
       const todayIsoStr = now.toISOString().split('T')[0];
 
       anakList.forEach(d => {
@@ -6153,7 +6162,10 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
         // Kohort IDL: Bayi usia 9-11 bulan saat ini ATAU yang sudah lulus IDL di tahun berjalan
         if ((ageNow !== null && ageNow >= 9 && ageNow <= 11) || lulusIdlTahunIni) {
           kohortIdlDenom++;
-          if (lulusIdlTahunIni) countIdl++;
+          if (lulusIdlTahunIni) {
+            countIdl++;
+            if (evalStatus.hasAllIdlAntigens) countIdlStrict6++;
+          }
         }
 
         // Kohort IBL: Baduta usia 18-23 bulan saat ini ATAU yang sudah lulus IBL di tahun berjalan
@@ -6172,8 +6184,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       const pctIdl = kohortIdlDenom > 0 ? ((countIdl / kohortIdlDenom) * 100).toFixed(1) : '0.0';
       const pctIbl = kohortIblDenom > 0 ? ((countIbl / kohortIblDenom) * 100).toFixed(1) : '0.0';
 
-      const gapDpt = Math.max(0, countDpt1 - countDpt3);
-      const doDptPct = countDpt1 > 0 ? (((countDpt1 - countDpt3) / countDpt1) * 100).toFixed(1) : '0.0';
       const gapDpt = Math.max(0, countDpt1 - countDpt3);
       const doDptPct = countDpt1 > 0 ? (((countDpt1 - countDpt3) / countDpt1) * 100).toFixed(1) : '0.0';
 
@@ -6198,12 +6208,12 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       if (elBulanVal) elBulanVal.textContent = countAnakBulanIni.toLocaleString('id-ID');
       if (elBulanSub) elBulanSub.textContent = `Total ${countDosisBulanIni.toLocaleString('id-ID')} dosis diberikan`;
 
-     // Render Kartu 2: Capaian IDL (Kohort 9-11 Bulan)
+      // Render Kartu 2: Capaian IDL (Kohort 9-11 Bulan)
       const elIdl = document.getElementById('kpiIdlVal');
       const elIdlSub = document.getElementById('kpiIdlSub');
       const elIdlBar = document.getElementById('kpiIdlBar');
       if (elIdl) elIdl.textContent = `${pctIdl}%`;
-      if (elIdlSub) elIdlSub.textContent = `${countIdl} dari ${kohortIdlDenom} bayi (9–11 bln)`;
+      if (elIdlSub) elIdlSub.textContent = `${countIdl} dari ${kohortIdlDenom} bayi (Lengkap 6 antigen: ${countIdlStrict6})`;
       if (elIdlBar) elIdlBar.style.width = `${Math.min(100, Math.max(0, parseFloat(pctIdl)))}%`;
 
       // Render Kartu 3: Capaian IBL (Kohort 18-23 Bulan)

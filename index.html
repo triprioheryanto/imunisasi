@@ -5918,6 +5918,16 @@ window.goToEdit = function(encodedJson) {
 
     async function refreshCacheGlobalData() {
       try {
+        // Muat dari cache lokal terlebih dahulu agar kartu Tab 1 langsung tampil seketika
+        if (cachedGlobalKohortData.length === 0) {
+          const savedAll = JSON.parse(localStorage.getItem('pkm_cached_all_kohort') || '[]');
+          if (Array.isArray(savedAll) && savedAll.length > 0) {
+            cachedGlobalKohortData = savedAll;
+            window._cachedChildrenList = cachedGlobalKohortData;
+            updateInputAchievementCards();
+          }
+        }
+
         if (navigator.onLine) {
           const snap = await getDocs(collection(db, COL_KOHORT));
           cachedGlobalKohortData = [];
@@ -5925,11 +5935,8 @@ window.goToEdit = function(encodedJson) {
           try {
             localStorage.setItem('pkm_cached_all_kohort', JSON.stringify(cachedGlobalKohortData));
           } catch (storageErr) {}
-        } else if (cachedGlobalKohortData.length === 0) {
-          const savedAll = JSON.parse(localStorage.getItem('pkm_cached_all_kohort') || '[]');
-          if (Array.isArray(savedAll)) cachedGlobalKohortData = savedAll;
         }
-     } catch (e) { console.error("Error Caching Data:", e); }
+      } catch (e) { console.error("Error Caching Data:", e); }
       window._cachedChildrenList = cachedGlobalKohortData;
       updateInputAchievementCards();
       if (typeof renderBatchQrCandidateList === 'function') {
@@ -5960,7 +5967,7 @@ window.goToEdit = function(encodedJson) {
       return latest;
     }
 
-// 1. EVALUASI IDL, IDL KEJAR & IBL KEMENKES (MENDUKUNG RIWAYAT LINTAS TAHUN)
+// 1. EVALUASI IDL, IDL KEJAR & IBL KEMENKES (CUKUP IPV1, TANPA IPV2)
 function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
   const getVal = (vk) => {
     const fieldKey = `vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`;
@@ -5982,18 +5989,18 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
   const dDpt3 = getVal("DPT-HB-Hib3");
   const dOpv4 = getVal("OPV4");
   const dIpv1 = getVal("IPV1");
-  const dIpv2 = getVal("IPV2");
   const dMr1 = getVal("Campak Rubela-1") || getVal("MR1");
   const dDpt4 = getVal("DPT-HB-Hib4");
   const dMr2 = getVal("Campak Rubela-2") || getVal("MR2");
 
-  const hasAllIdlAntigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dIpv2 && dMr1);
+  // Prasyarat IDL cukup sampai IPV1 (IPV2 dikeluarkan)
+  const hasAllIdlAntigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dMr1);
   let isIdlValid = false;
   let isCatchUpIdl = false;
   let idlCompletionDate = null;
 
   if (hasAllIdlAntigens) {
-    idlCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dIpv2, dMr1]);
+    idlCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1]);
     const ageAtIdl = getAgeInMonthsAtDate(d.tgl_lahir, idlCompletionDate);
     if (ageAtIdl === null || ageAtIdl < 12) {
       isIdlValid = true;
@@ -6001,6 +6008,28 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       isCatchUpIdl = true;
     }
   }
+
+  const hasAllIblAntigens = Boolean(hasAllIdlAntigens && dDpt4 && dMr2);
+  let isIblValid = false;
+  let iblCompletionDate = null;
+
+  if (hasAllIblAntigens) {
+    iblCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1, dDpt4, dMr2]);
+    const ageAtIbl = getAgeInMonthsAtDate(d.tgl_lahir, iblCompletionDate);
+    if (ageAtIbl === null || ageAtIbl < 24) {
+      isIblValid = true;
+    }
+  }
+
+  return {
+    isIdlValid,
+    isCatchUpIdl,
+    isIblValid,
+    idlCompletionDate,
+    iblCompletionDate,
+    hasAllIdlAntigens
+  };
+}
 
   const hasAllIblAntigens = Boolean(hasAllIdlAntigens && dDpt4 && dMr2);
   let isIblValid = false;
@@ -6140,7 +6169,11 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
           if (hasVax(d, "Campak Rubela-1")) countMr1++;
         }
       });
+      const pctIdl = kohortIdlDenom > 0 ? ((countIdl / kohortIdlDenom) * 100).toFixed(1) : '0.0';
+      const pctIbl = kohortIblDenom > 0 ? ((countIbl / kohortIblDenom) * 100).toFixed(1) : '0.0';
 
+      const gapDpt = Math.max(0, countDpt1 - countDpt3);
+      const doDptPct = countDpt1 > 0 ? (((countDpt1 - countDpt3) / countDpt1) * 100).toFixed(1) : '0.0';
       const gapDpt = Math.max(0, countDpt1 - countDpt3);
       const doDptPct = countDpt1 > 0 ? (((countDpt1 - countDpt3) / countDpt1) * 100).toFixed(1) : '0.0';
 
@@ -6514,7 +6547,7 @@ function setupVaccineAutoFillListeners(existingVaccines = {}) {
             'BCG', 'OPV1',
             'DPT-HB-Hib1', 'OPV2',
             'DPT-HB-Hib2', 'OPV3',
-            'DPT-HB-Hib3', 'OPV4', 'IPV1', 'IPV2',
+            'DPT-HB-Hib3', 'OPV4', 'IPV1',
             'Campak Rubela-1'
           ];
           basicPrereqs.forEach(reqKey => autoCheckPrereq(reqKey));
@@ -7549,25 +7582,35 @@ window.hapusTrans = async function(docId) {
           // Evaluasi riwayat vaksin anak secara utuh sampai dengan tanggal akhir periode laporan (refDateStr)
           const evalRes = evaluateKemenkesIdlIbl(d, refDateStr);
 
-          // A. KOHORT & CAPAIAN IDL (< 12 BULAN)
+          // A. KOHORT & CAPAIAN IDL (< 12 BULAN) & IDL KEJAR (>= 12 BULAN)
+          const isIdlInSelectedYear = String(evalRes.idlCompletionDate || '').startsWith(String(thn));
           const completedIdlInSelectedPeriod = evalRes.isIdlValid &&
+            isIdlInSelectedYear &&
             isVaccineGivenUpToMonth(evalRes.idlCompletionDate, thn, bln);
 
-          let isInIdlCohort = false;
-          if (bln !== 'ALL') {
-            // Mode Bulanan: bayi berusia 9 - 11 bulan pada akhir bulan terpilih
-            isInIdlCohort = (ageAtRef !== null && ageAtRef >= 9 && ageAtRef <= 11);
-          } else {
-            // Mode Tahunan: seluruh bayi yang memasuki usia 9 - 11 bulan di tahun berjalan (tidak hilang walau sudah > 11 bln di akhir tahun)
-            isInIdlCohort = (ageAtRef !== null && ageAtRef >= 9 && (ageAtYearStart === null || ageAtYearStart < 12)) || completedIdlInSelectedPeriod;
-          }
+          const completedCatchUpInSelectedPeriod = evalRes.isCatchUpIdl &&
+            isIdlInSelectedYear &&
+            isVaccineGivenUpToMonth(evalRes.idlCompletionDate, thn, bln);
+
+          // Kohort IDL PWS kumulatif s/d akhir bulan/tahun terpilih:
+          // Bayi yang sudah mencapai usia >= 9 bulan pada akhir periode terpilih (ageAtRef >= 9)
+          // dan pada awal tahun (1 Jan) usianya masih < 12 bulan, atau menyelesaikan IDL di periode terpilih
+          const isInIdlCohort = (
+            ageAtRef !== null &&
+            ageAtRef >= 9 &&
+            (ageAtYearStart === null || ageAtYearStart < 12)
+          ) || completedIdlInSelectedPeriod;
 
           if (isInIdlCohort) {
             idlDesaMap[desaKey].kohortIDL++;
-            if (evalRes.isIdlValid) {
+            if (completedIdlInSelectedPeriod) {
               if (jk === 'L') idlDesaMap[desaKey].countIDL_L++;
               else idlDesaMap[desaKey].countIDL_P++;
             }
+          }
+
+          if (completedCatchUpInSelectedPeriod) {
+            idlDesaMap[desaKey].countCatchUp++;
           }
 
           // B. CAPAIAN IDL KEJAR (TUNTAS 7 ANTIGEN DASAR PADA USIA >= 12 BULAN DI PERIODE TERPILIH)

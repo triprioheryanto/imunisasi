@@ -5100,17 +5100,6 @@ window.goToEdit = function(encodedJson) {
       return vMonth === targetMonth;
     }
 
-    function isVaccineGivenExactMonth(vaccineDateStr, targetYear, targetMonth) {
-      if (!vaccineDateStr || vaccineDateStr === '-' || vaccineDateStr.length < 7) return false;
-      const vDate = String(vaccineDateStr).trim().substring(0, 10);
-      const vYear = vDate.substring(0, 4);
-      const vMonth = vDate.substring(5, 7);
-
-      if (targetYear && targetYear !== 'ALL' && vYear !== targetYear) return false;
-      if (!targetMonth || targetMonth === 'ALL') return true;
-      return vMonth === targetMonth;
-    }
-
     function isVaccineGivenUpToMonth(vaccineDateStr, targetYear, targetMonth) {
       if (!vaccineDateStr || vaccineDateStr === '-' || vaccineDateStr.length < 7) return false;
       const vDate = String(vaccineDateStr).trim().substring(0, 10);
@@ -5122,14 +5111,6 @@ window.goToEdit = function(encodedJson) {
         if (targetMonth && targetMonth !== 'ALL' && vMonth > targetMonth) return false;
       }
       return true;
-    }
-
-    // Helper baru: membaca seluruh riwayat vaksin lintas tahun s/d tanggal batas laporan
-    function isVaccineGivenOnOrBeforeRef(vaccineDateStr, refDateStr) {
-      if (!vaccineDateStr || vaccineDateStr === '-' || vaccineDateStr.length < 7) return false;
-      const vDate = String(vaccineDateStr).trim().substring(0, 10);
-      if (!refDateStr) return true;
-      return vDate <= refDateStr;
     }
 
     function getKelompokUsia(tglLahir, tglPelayanan) {
@@ -5697,69 +5678,54 @@ window.goToEdit = function(encodedJson) {
       return latest;
     }
 
-// EVALUASI IDL (<12 BLN), IDL KEJAR (>=12 BLN) & IBL (<24 BLN) LINTAS TAHUN
-    function evaluateKemenkesIdlIbl(d, maxRefDateStr = null) {
-      const getVal = (vk) => {
-        const fieldKey = `vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`;
-        const vDate = d[fieldKey] || (d.jenis_imunisasi === vk ? d.tanggal_pelayanan : null);
-        if (!vDate || vDate === '-') return null;
-        if (maxRefDateStr) {
-          return isVaccineGivenOnOrBeforeRef(vDate, maxRefDateStr)
-            ? String(vDate).trim().substring(0, 10)
-            : null;
-        }
-        return String(vDate).trim().substring(0, 10);
-      };
-
-      const dHb0 = getVal("HBO (<24 Jam)") || getVal("HBO (1-7 Hari)");
-      const dBcg = getVal("BCG");
-      const dDpt3 = getVal("DPT-HB-Hib3");
-      const dOpv4 = getVal("OPV4");
-      const dIpv1 = getVal("IPV1");
-      const dMr1 = getVal("Campak Rubela-1");
-      const dDpt4 = getVal("DPT-HB-Hib4");
-      const dMr2 = getVal("Campak Rubela-2");
-
-      // Standar inti IDL Kemenkes (HB0, BCG, DPT3, OPV4, IPV1, MR1)
-      const hasCoreIdlAntigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dMr1);
-      // Fallback untuk data pindahan/impor kejar yang HB0/BCG saat lahir tidak tercatat namun melengkapi DPT3 & MR1 di usia >=12 bln
-      const hasCatchUpCore = Boolean(dDpt3 && dMr1);
-
-      let isIdlValid = false;
-      let isCatchUpIdl = false;
-      let idlCompletionDate = null;
-
-      if (hasCoreIdlAntigens) {
-        idlCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1]);
-        const ageAtIdl = getAgeInMonthsAtDate(d.tgl_lahir, idlCompletionDate);
-        if (ageAtIdl === null || ageAtIdl < 12) {
-          isIdlValid = true;
-        } else {
-          isCatchUpIdl = true;
-        }
-      } else if (hasCatchUpCore) {
-        const lateDate = getLatestVaccineDate([dDpt3, dMr1]);
-        const ageAtLate = getAgeInMonthsAtDate(d.tgl_lahir, lateDate);
-        if (ageAtLate !== null && ageAtLate >= 12) {
-          isCatchUpIdl = true;
-          idlCompletionDate = lateDate;
-        }
-      }
-
-      const hasAllIblAntigens = Boolean((hasCoreIdlAntigens || hasCatchUpCore) && dDpt4 && dMr2);
-      let isIblValid = false;
-      let iblCompletionDate = null;
-
-      if (hasAllIblAntigens) {
-        iblCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1, dDpt4, dMr2]);
-        const ageAtIbl = getAgeInMonthsAtDate(d.tgl_lahir, iblCompletionDate);
-        if (ageAtIbl === null || ageAtIbl < 24) {
-          isIblValid = true;
-        }
-      }
-
-      return { isIdlValid, isCatchUpIdl, idlCompletionDate, isIblValid, iblCompletionDate };
+// 1. PERBAIKAN EVALUASI IDL & IBL KEMENKES
+function evaluateKemenkesIdlIbl(d, dateFilterFn = null) {
+  const getVal = (vk) => {
+    const fieldKey = `vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`;
+    const vDate = d[fieldKey] || (d.jenis_imunisasi === vk ? d.tanggal_pelayanan : null);
+    if (!vDate || vDate === '-') return null;
+    if (typeof dateFilterFn === 'function') {
+      return dateFilterFn(vDate) ? String(vDate).trim().substring(0, 10) : null;
     }
+    return String(vDate).trim().substring(0, 10);
+  };
+
+  const dHb0 = getVal("HBO (<24 Jam)") || getVal("HBO (1-7 Hari)");
+  const dBcg = getVal("BCG");
+  const dDpt3 = getVal("DPT-HB-Hib3");
+  const dOpv4 = getVal("OPV4");
+  const dIpv1 = getVal("IPV1");
+  const dIpv2 = getVal("IPV2");
+  const dMr1 = getVal("Campak Rubela-1");
+  const dDpt4 = getVal("DPT-HB-Hib4");
+  const dMr2 = getVal("Campak Rubela-2");
+
+  const hasAllIdlAntigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dIpv2 && dMr1);
+  let isIdlValid = false;
+  let isCatchUpIdl = false;
+
+  if (hasAllIdlAntigens) {
+    const idlCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dIpv2, dMr1]);
+    const ageAtIdl = getAgeInMonthsAtDate(d.tgl_lahir, idlCompletionDate);
+    if (ageAtIdl === null || ageAtIdl < 12) {
+      isIdlValid = true;
+    } else {
+      isCatchUpIdl = true;
+    }
+  }
+
+  const hasAllIblAntigens = Boolean(hasAllIdlAntigens && dDpt4 && dMr2);
+  let isIblValid = false;
+
+  if (hasAllIblAntigens) {
+    const iblCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dIpv2, dMr1, dDpt4, dMr2]);
+    const ageAtIbl = getAgeInMonthsAtDate(d.tgl_lahir, iblCompletionDate);
+    if (ageAtIbl === null || ageAtIbl < 24) {
+      isIblValid = true;
+    }
+  }
+
+  return { isIdlValid, isCatchUpIdl, isIblValid };
 }
     // =========================================================================
     // HITUNG & TAMPILKAN KARTU CAPAIAN PWS DI HALAMAN INPUT (SELARAS KEMENKES)
@@ -5825,16 +5791,16 @@ window.goToEdit = function(encodedJson) {
       const totalAnak = anakList.length;
      let countAnakBulanIni = 0;
       let countDosisBulanIni = 0;
-      let kohortIdlDenom = 0; // Anak kohort usia 9 - 23 bulan (sudah masuk jadwal MR1)
+      let kohortIdlDenom = 0; // Bayi usia 9 - 11 bulan (sudah masuk jadwal MR1)
       let kohortIblDenom = 0; // Baduta usia 18 - 23 bulan (sudah masuk jadwal DPT4 & MR2)
       let countIdl = 0;
-      let countCatchUpIdl = 0;
       let countIbl = 0;
       let countDpt1 = 0;
       let countDpt3 = 0;
       let countMr1 = 0;
 
       anakList.forEach(d => {
+        // Hitung apakah anak mendapat vaksin pada bulan & tahun berjalan
         let dosisAnakBulanIni = 0;
         Object.keys(d).forEach(k => {
           if (k.startsWith('vaksin_') && isBulanIni(d[k])) {
@@ -5852,15 +5818,10 @@ window.goToEdit = function(encodedJson) {
         const ageNow = d.tgl_lahir ? getAgeInMonthsAtDate(d.tgl_lahir, now.toISOString().split('T')[0]) : null;
         const evalStatus = evaluateKemenkesIdlIbl(d);
 
-        // Kohort IDL: Anak yang sudah mencapai usia MR1 (9 - 23 bulan)
-        // Lulus IDL dihitung berdasarkan usia saat selesai (< 12 bln), bukan usia hari ini
-        if (ageNow !== null && ageNow >= 9 && ageNow <= 23) {
+        // Kohort IDL: Bayi usia 9 - 11 bulan
+        if (ageNow !== null && ageNow >= 9 && ageNow <= 11) {
           kohortIdlDenom++;
           if (evalStatus.isIdlValid) countIdl++;
-        }
-
-        if (evalStatus.isCatchUpIdl) {
-          countCatchUpIdl++;
         }
 
         // Kohort IBL: Baduta usia 18 - 23 bulan
@@ -5869,6 +5830,7 @@ window.goToEdit = function(encodedJson) {
           if (evalStatus.isIblValid) countIbl++;
         }
 
+        // Drop Out dihitung pada kohort anak usia 9 - 23 bulan agar bayi baru lahir tidak bias
         if (ageNow === null || (ageNow >= 9 && ageNow <= 23)) {
           if (hasVax(d, "DPT-HB-Hib1")) countDpt1++;
           if (hasVax(d, "DPT-HB-Hib3")) countDpt3++;
@@ -5903,21 +5865,13 @@ window.goToEdit = function(encodedJson) {
       if (elBulanVal) elBulanVal.textContent = countAnakBulanIni.toLocaleString('id-ID');
       if (elBulanSub) elBulanSub.textContent = `Total ${countDosisBulanIni.toLocaleString('id-ID')} dosis diberikan`;
 
-      // Render Kartu 2: Capaian IDL + Info IDL Kejar
+     // Render Kartu 2: Capaian IDL (Kohort 9-11 Bulan)
       const elIdl = document.getElementById('kpiIdlVal');
       const elIdlSub = document.getElementById('kpiIdlSub');
       const elIdlBar = document.getElementById('kpiIdlBar');
       if (elIdl) elIdl.textContent = `${pctIdl}%`;
-      if (elIdlSub) elIdlSub.textContent = `${countIdl} dari ${kohortIdlDenom} sasaran • Kejar: ${countCatchUpIdl}`;
+      if (elIdlSub) elIdlSub.textContent = `${countIdl} dari ${kohortIdlDenom} bayi (9–11 bln)`;
       if (elIdlBar) elIdlBar.style.width = `${Math.min(100, Math.max(0, parseFloat(pctIdl)))}%`;
-
-      // Render Kartu 3: Capaian IBL (Kohort 18-23 Bulan)
-      const elIbl = document.getElementById('kpiIblVal');
-      const elIblSub = document.getElementById('kpiIblSub');
-      const elIblBar = document.getElementById('kpiIblBar');
-      if (elIbl) elIbl.textContent = `${pctIbl}%`;
-      if (elIblSub) elIblSub.textContent = `${countIbl} dari ${kohortIblDenom} baduta (18–23 bln)`;
-      if (elIblBar) elIblBar.style.width = `${Math.min(100, Math.max(0, parseFloat(pctIbl)))}%`;
 
       // Render Kartu 3: Capaian IBL (Kohort 18-23 Bulan)
       const elIbl = document.getElementById('kpiIblVal');
@@ -6251,8 +6205,7 @@ function setupVaccineAutoFillListeners(existingVaccines = {}) {
         }
 
         // 2. Auto-centang imunisasi dasar jika mencentang DPT4 / MR2
-        // 2. Auto-centang imunisasi dasar jika mencentang MR1, DPT4, atau MR2
-        if (this.value === 'Campak Rubela-1' || this.value === 'DPT-HB-Hib4' || this.value === 'Campak Rubela-2') {
+        if (this.value === 'DPT-HB-Hib4' || this.value === 'Campak Rubela-2') {
           const hasAnyHb0 = document.querySelector('input[name="chk_vaksin"][value="HBO (<24 Jam)"]')?.checked ||
                             document.querySelector('input[name="chk_vaksin"][value="HBO (1-7 Hari)"]')?.checked;
           if (!hasAnyHb0) autoCheckPrereq('HBO (<24 Jam)');
@@ -6261,7 +6214,8 @@ function setupVaccineAutoFillListeners(existingVaccines = {}) {
             'BCG', 'OPV1',
             'DPT-HB-Hib1', 'OPV2',
             'DPT-HB-Hib2', 'OPV3',
-            'DPT-HB-Hib3', 'OPV4', 'IPV1'
+            'DPT-HB-Hib3', 'OPV4', 'IPV1', 'IPV2',
+            'Campak Rubela-1'
           ];
           basicPrereqs.forEach(reqKey => autoCheckPrereq(reqKey));
         }
@@ -7275,7 +7229,7 @@ window.hapusTrans = async function(docId) {
         htmlBayi += `</tbody></table>`;
         if (cBayi) cBayi.innerHTML = htmlBayi;
 
-        // 2 & 3. REKAP IDL (SELESAI <12 BLN), IDL KEJAR (>=12 BLN) & IBL (<24 BLN)
+        // 2 & 3. REKAP IDL (KOHORT 9-11 BLN, SELESAI <12 BLN) & IBL (KOHORT 18-23 BLN, SELESAI <24 BLN)
         const idlDesaMap = {};
         const iblDesaMap = {};
         ALL_DESA_LIST.forEach(d => {
@@ -7288,53 +7242,49 @@ window.hapusTrans = async function(docId) {
           if (!idlDesaMap[desaKey]) return;
           const jk = d.jk === 'L' ? 'L' : 'P';
           const ageAtRef = d.tgl_lahir ? getAgeInMonthsAtDate(d.tgl_lahir, refDateStr) : null;
+          const evalRes = evaluateKemenkesIdlIbl(d, (vDate) => isVaccineGivenUpToMonth(vDate, thn, bln));
 
-          // Evaluasi menggunakan seluruh riwayat vaksin s/d tanggal akhir filter (lintas tahun 2025 -> 2026)
-          const evalRes = evaluateKemenkesIdlIbl(d, refDateStr);
-
-          // Kohort sasaran bayi yang sudah mencapai usia jadwal MR1 (9 - 23 bulan pada periode laporan)
-          if (ageAtRef !== null && ageAtRef >= 9 && ageAtRef <= 23) {
+          // Kohort IDL: Bayi usia 9 - 11 bulan (identik dengan logika kartu Tab Input)
+          if (ageAtRef !== null && ageAtRef >= 9 && ageAtRef <= 11) {
             idlDesaMap[desaKey].kohortIDL++;
+            if (evalRes.isIdlValid) {
+              if (jk === 'L') idlDesaMap[desaKey].countIDL_L++;
+              else idlDesaMap[desaKey].countIDL_P++;
+            }
           }
 
-          // Hitung IDL jika tanggal kelulusan IDL jatuh pada tahun/bulan laporan terpilih
-          if (evalRes.isIdlValid && isVaccineGivenUpToMonth(evalRes.idlCompletionDate, thn, bln)) {
-            if (jk === 'L') idlDesaMap[desaKey].countIDL_L++;
-            else idlDesaMap[desaKey].countIDL_P++;
-          }
-
-          // Hitung IDL Kejar (>= 12 bln) jika tanggal penyelesaian dasar jatuh pada tahun/bulan laporan terpilih
-          if (evalRes.isCatchUpIdl && isVaccineGivenUpToMonth(evalRes.idlCompletionDate, thn, bln)) {
+          // Imunisasi Kejar (>= 12 bulan) dicatat terpisah agar tidak mencemari IDL murni
+          if (evalRes.isCatchUpIdl) {
             idlDesaMap[desaKey].countCatchUp++;
           }
 
-          // Kohort IBL (18 - 23 bulan)
+          // Kohort IBL: Baduta usia 18 - 23 bulan (identik dengan logika kartu Tab Input)
           if (ageAtRef !== null && ageAtRef >= 18 && ageAtRef <= 23) {
             iblDesaMap[desaKey].kohortIBL++;
-          }
-          if (evalRes.isIblValid && isVaccineGivenUpToMonth(evalRes.iblCompletionDate, thn, bln)) {
-            if (jk === 'L') iblDesaMap[desaKey].countIBL_L++;
-            else iblDesaMap[desaKey].countIBL_P++;
+            if (evalRes.isIblValid) {
+              if (jk === 'L') iblDesaMap[desaKey].countIBL_L++;
+              else iblDesaMap[desaKey].countIBL_P++;
+            }
           }
         });
 
-        // RENDER TABEL 2: IDL
+        // RENDER TABEL 2: IDL (Keluarkan PT. TSA & PT. SHS dari pembagi capaian Puskesmas)
         let totalDalamIDL_L = 0, totalDalamIDL_P = 0, totalDalamKohortIDL = 0, totalDalamTarget = 0, totalDalamCatchUp = 0;
         let totalLuarIDL_L = 0, totalLuarIDL_P = 0, totalLuarKohortIDL = 0, totalLuarCatchUp = 0;
 
         let htmlIDL = `<div style="padding:8px 12px; background:#F0FDF4; border-bottom:1px solid #BBF7D0; font-size:0.78rem; color:#065F46;">
-          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung bayi yang menyelesaikan seluruh antigen dasar sebelum usia <strong>12 bulan</strong> pada periode ${thn} (termasuk dosis lanjutan dari kelahiran tahun sebelumnya). Perusahaan luar wilayah (<strong>PT. TSA &amp; PT. SHS</strong>) <u>dikeluarkan dari pembagi</u> capaian Puskesmas.
+          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung bayi kohort usia <strong>9&ndash;11 bulan</strong> yang lengkap antigen dasar sebelum usia 12 bulan. Perusahaan luar wilayah (<strong>PT. TSA &amp; PT. SHS</strong>) <u>dikeluarkan dari pembagi</u> capaian Puskesmas karena di luar target yang ditetapkan.
         </div>
         <table class="kohort-table"><thead>
           <tr>
             <th rowspan="2">Kategori</th>
             <th rowspan="2">Desa / Wilayah</th>
             <th rowspan="2">Target Ditetapkan</th>
-            <th rowspan="2">Kohort Sasaran<br>(9&ndash;23 Bln)</th>
+            <th rowspan="2">Kohort Bayi<br>(9&ndash;11 Bln)</th>
             <th colspan="3">Bayi IDL Valid (&lt;12 Bln s/d ${monthLabel})</th>
             <th rowspan="2">Capaian IDL<br>(% Kohort)</th>
             <th rowspan="2">Capaian vs<br>Target (%)</th>
-            <th rowspan="2">IDL Kejar<br>(&ge;12 Bln)</th>
+            <th rowspan="2">Kejar<br>(&ge;12 Bln)</th>
           </tr>
           <tr><th>L</th><th>P</th><th>Total</th></tr>
         </thead><tbody>
@@ -7434,9 +7384,9 @@ window.hapusTrans = async function(docId) {
         const grandTotalIDL = sumDalamIDL + sumLuarIDL;
         const grandTotalCatchUp = totalDalamCatchUp + totalLuarCatchUp;
 
+        // Pembagi Puskesmas HANYA Dalam Wilayah (PT. TSA & PT. SHS dikeluarkan!)
         const grandPersenKohortPuskesmas = totalDalamKohortIDL > 0 ? ((sumDalamIDL / totalDalamKohortIDL) * 100).toFixed(1) : "0.0";
         const grandPersenTargetPuskesmas = totalDalamTarget > 0 ? ((sumDalamIDL / totalDalamTarget) * 100).toFixed(1) : "0.0";
-        const activeIdlPctDisplay = totalDalamTarget > 0 ? grandPersenTargetPuskesmas : grandPersenKohortPuskesmas;
 
         htmlIDL += `<tr style="background:#F1F5F9; font-weight:bold;">
           <td colspan="2" style="text-align:left; color:#92400E;">SUBTOTAL LUAR WILAYAH (NON-PEMBAGI):</td>
@@ -7464,14 +7414,14 @@ window.hapusTrans = async function(docId) {
         </tfoot></table>`;
         if (cIDL) cIDL.innerHTML = htmlIDL;
 
-        // RENDER TABEL 3: IBL
+        // RENDER TABEL 3: IBL (KOHORT 18-23 BLN, SELESAI <24 BLN, PEMBAGI DALAM WILAYAH)
         let totalDalamIBL_L = 0, totalDalamIBL_P = 0, totalDalamKohortIBL = 0, totalDalamTargetBaduta = 0;
         let totalLuarIBL_L = 0, totalLuarIBL_P = 0, totalLuarKohortIBL = 0;
         const iblRowsDalam = [];
         const iblRowsLuar = [];
 
         let htmlIBL = `<div style="padding:8px 12px; background:#F0FDFA; border-bottom:1px solid #99F6E4; font-size:0.78rem; color:#115E59;">
-          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung baduta yang melengkapi IDL + DPT-HB-Hib4 + MR2 sebelum usia <strong>24 bulan</strong> pada periode ${thn}.
+          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung baduta kohort usia <strong>18&ndash;23 bulan</strong> yang lengkap IDL + DPT-HB-Hib4 + MR2 sebelum usia 24 bulan (selaras dengan kartu Tab Input). Pembagi Puskesmas hanya menghitung 11 desa dalam wilayah.
         </div>
         <table class="kohort-table"><thead>
           <tr>
@@ -7522,20 +7472,20 @@ window.hapusTrans = async function(docId) {
         });
 
         const sumDalamIBL = totalDalamIBL_L + totalDalamIBL_P;
-        const persenDalamIblKohort = totalDalamKohortIBL > 0 ? ((sumDalamIBL / totalDalamKohortIBL) * 100).toFixed(1) : "0.0";
-        const persenDalamIblTarget = totalDalamTargetBaduta > 0 ? ((sumDalamIBL / totalDalamTargetBaduta) * 100).toFixed(1) : "0.0";
+        const persenDalamKohortIBL = totalDalamKohortIBL > 0 ? ((sumDalamIBL / totalDalamKohortIBL) * 100).toFixed(1) : "0.0";
+        const persenDalamTargetIBL = totalDalamTargetBaduta > 0 ? ((sumDalamIBL / totalDalamTargetBaduta) * 100).toFixed(1) : "0.0";
 
         htmlIBL += `<tr style="background:#F1F5F9; font-weight:bold;">
-          <td colspan="2" style="text-align:left; color:#0F766E;">SUBTOTAL DALAM WILAYAH:</td>
+          <td colspan="2" style="text-align:left; color:#0F766E;">SUBTOTAL DALAM WILAYAH (PEMBAGI RESMI):</td>
           <td>${totalDalamTargetBaduta}</td>
           <td style="color:#0F766E;">${totalDalamKohortIBL}</td>
           <td>${totalDalamIBL_L}</td>
           <td>${totalDalamIBL_P}</td>
           <td style="color:#0D9488; font-size:0.9rem;">${sumDalamIBL}</td>
-          <td style="color:var(--primary); font-size:0.92rem;">${persenDalamIblKohort}%</td>
-          <td style="color:var(--accent);">${totalDalamTargetBaduta > 0 ? persenDalamIblTarget + '%' : '-'}</td>
+          <td style="color:var(--primary); font-size:0.92rem;">${persenDalamKohortIBL}%</td>
+          <td style="color:var(--accent);">${totalDalamTargetBaduta > 0 ? persenDalamTargetIBL + '%' : '-'}</td>
         </tr>
-        <tr style="background:#FEF3C7; font-weight:700;"><td colspan="9" style="text-align:left; color:#92400E;">B. LUAR WILAYAH (PERUSAHAAN — NON-PEMBAGI)</td></tr>`;
+        <tr style="background:#FEF3C7; font-weight:700;"><td colspan="9" style="text-align:left; color:#92400E;">B. LUAR WILAYAH (PERUSAHAAN — DIKELUARKAN DARI PEMBAGI &amp; TARGET PUSKESMAS)</td></tr>`;
 
         DESA_LUAR_WILAYAH.forEach(dName => {
           const item = iblDesaMap[dName.toLowerCase()];
@@ -7543,10 +7493,14 @@ window.hapusTrans = async function(docId) {
           const countIBL_L = item ? item.countIBL_L : 0;
           const countIBL_P = item ? item.countIBL_P : 0;
           const countIBL_Total = countIBL_L + countIBL_P;
+
           totalLuarIBL_L += countIBL_L;
           totalLuarIBL_P += countIBL_P;
           totalLuarKohortIBL += kohortBaduta;
-          iblRowsLuar.push({ desa: dName, targetBaduta: 0, kohortBaduta, countIBL_L, countIBL_P, countIBL_Total });
+
+          iblRowsLuar.push({
+            desa: dName, targetBaduta: 0, kohortBaduta, countIBL_L, countIBL_P, countIBL_Total
+          });
 
           htmlIBL += `<tr>
             <td>Luar Wilayah</td>
@@ -7556,141 +7510,202 @@ window.hapusTrans = async function(docId) {
             <td>${countIBL_L}</td>
             <td>${countIBL_P}</td>
             <td style="font-weight:800; color:#0D9488;">${countIBL_Total}</td>
-            <td style="color:#94A3B8; font-style:italic;">-</td>
-            <td style="color:#94A3B8; font-style:italic;">-</td>
+            <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
+            <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
           </tr>`;
         });
 
         const sumLuarIBL = totalLuarIBL_L + totalLuarIBL_P;
+        const grandTotalIBL_L = totalDalamIBL_L + totalLuarIBL_L;
+        const grandTotalIBL_P = totalDalamIBL_P + totalLuarIBL_P;
         const grandTotalIBL = sumDalamIBL + sumLuarIBL;
-        const activeIblPctDisplay = totalDalamTargetBaduta > 0 ? persenDalamIblTarget : persenDalamIblKohort;
+        const grandPersenKohortIBL = totalDalamKohortIBL > 0 ? ((sumDalamIBL / totalDalamKohortIBL) * 100).toFixed(1) : "0.0";
+        const grandPersenTargetIBL = totalDalamTargetBaduta > 0 ? ((sumDalamIBL / totalDalamTargetBaduta) * 100).toFixed(1) : "0.0";
 
-        htmlIBL += `</tbody><tfoot>
+        htmlIBL += `<tr style="background:#F1F5F9; font-weight:bold;">
+          <td colspan="2" style="text-align:left; color:#92400E;">SUBTOTAL LUAR WILAYAH (NON-PEMBAGI):</td>
+          <td style="color:#94A3B8;">0</td>
+          <td style="color:#64748B;">${totalLuarKohortIBL}</td>
+          <td>${totalLuarIBL_L}</td>
+          <td>${totalLuarIBL_P}</td>
+          <td style="color:#0D9488; font-size:0.9rem;">${sumLuarIBL}</td>
+          <td style="color:#94A3B8; font-style:italic;">-</td>
+          <td style="color:#94A3B8; font-style:italic;">-</td>
+        </tr></tbody>
+        <tfoot>
           <tr style="background:#E2E8F0; font-weight:bold;">
             <td colspan="2" style="text-align:left; color:var(--accent);">CAPAIAN PUSKESMAS (PEMBAGI: DALAM WILAYAH):</td>
             <td>${totalDalamTargetBaduta}</td>
             <td style="color:#0F766E;">${totalDalamKohortIBL}</td>
-            <td>${totalDalamIBL_L + totalLuarIBL_L}</td>
-            <td>${totalDalamIBL_P + totalLuarIBL_P}</td>
+            <td>${grandTotalIBL_L}</td>
+            <td>${grandTotalIBL_P}</td>
             <td style="font-weight:800; color:#0D9488; font-size:0.95rem;">${grandTotalIBL} <small style="font-weight:600; color:#475569;">(${sumDalamIBL} dlm)</small></td>
-            <td style="font-weight:800; color:var(--primary); font-size:0.95rem;">${persenDalamIblKohort}%</td>
-            <td style="font-weight:800; color:var(--accent); font-size:0.9rem;">${totalDalamTargetBaduta > 0 ? persenDalamIblTarget + '%' : '-'}</td>
+            <td style="font-weight:800; color:var(--primary); font-size:0.95rem;">${grandPersenKohortIBL}%</td>
+            <td style="font-weight:800; color:var(--accent); font-size:0.9rem;">${totalDalamTargetBaduta > 0 ? grandPersenTargetIBL + '%' : '-'}</td>
           </tr>
         </tfoot></table>`;
         if (cIBL) cIBL.innerHTML = htmlIBL;
 
-        // 4. REKAP BIAS SEKOLAH
+        // 4. TABEL BIAS DENGAN PERSENTASE (%)
         const snapBias = await getDocs(collection(db, COL_BIAS));
-        let biasSasaran = 0, biasCapaian = 0;
-        const biasRows = [];
+        const biasSummary = {
+          MR: { sasL: 0, sasP: 0, exL: 0, exP: 0, kumL: 0, kumP: 0, doVal: 0 },
+          DT: { sasL: 0, sasP: 0, exL: 0, exP: 0, kumL: 0, kumP: 0, doVal: 0 },
+          Td: { sasL: 0, sasP: 0, exL: 0, exP: 0, kumL: 0, kumP: 0, doVal: 0 },
+          HPV: { sasL: 0, sasP: 0, exL: 0, exP: 0, kumL: 0, kumP: 0, doVal: 0 }
+        };
+        const biasSchoolRows = [];
+
         snapBias.forEach(docSnap => {
           const b = docSnap.data();
-          const bDate = b.tanggal || b.tanggal_pelayanan || b.tgl || '';
-          const bYear = b.tahun || (bDate ? String(bDate).substring(0, 4) : '');
-          if (thn !== 'ALL' && bYear && String(bYear) !== String(thn)) return;
-          if (bln !== 'ALL' && bDate && String(bDate).substring(5, 7) !== bln) return;
+          const vk = b.jenis_vaksin;
+          if (!biasSummary[vk]) return;
 
-          if (Array.isArray(b.rincian) && b.rincian.length > 0) {
-            b.rincian.forEach(r => {
-              const s = Number(r.sasaran || r.jumlah_sasaran || 0);
-              const c = Number(r.capaian || r.disuntik || r.jumlah_disuntik || 0);
-              biasSasaran += s;
-              biasCapaian += c;
-              biasRows.push({
-                sekolah: b.sekolah || '-',
-                desa: b.desa || '-',
-                kelas: r.kelas || '-',
-                vaksin: r.vaksin || r.antigen || b.periode || '-',
-                sasaran: s,
-                capaian: c
-              });
+          const dt = b.data || {};
+          const sasL = Number(dt.Sasaran_L || 0);
+          const sasP = Number(dt.Sasaran_P || 0);
+          const capL = Number(dt.Capaian_L || 0);
+          const capP = Number(dt.Capaian_P || 0);
+          const doVal = Number(dt.DropOut || 0);
+
+          if (isVaccineGivenExactMonth(b.tanggal, thn, bln)) {
+            biasSummary[vk].exL += capL;
+            biasSummary[vk].exP += capP;
+          }
+          if (isVaccineGivenUpToMonth(b.tanggal, thn, bln)) {
+            biasSummary[vk].sasL += sasL;
+            biasSummary[vk].sasP += sasP;
+            biasSummary[vk].kumL += capL;
+            biasSummary[vk].kumP += capP;
+            biasSummary[vk].doVal += doVal;
+
+            biasSchoolRows.push({
+              sekolah: b.sekolah || '-',
+              jenjang: SCHOOL_DATA[b.sekolah] || 'SD',
+              desa: SCHOOL_DESA_MAP[b.sekolah] || 'Melata',
+              kelas: b.kelas || '-',
+              jenis_vaksin: vk,
+              tanggal: b.tanggal || '-',
+              sasL, sasP,
+              sasTotal: sasL + sasP,
+              capL, capP,
+              capTotal: capL + capP,
+              persen: (sasL + sasP) > 0 ? (((capL + capP) / (sasL + sasP)) * 100).toFixed(1) : '0.0',
+              doVal
             });
-          } else {
-            const s = Number(b.sasaran || b.jumlah_sasaran || 0);
-            const c = Number(b.capaian || b.jumlah_disuntik || 0);
-            if (s > 0 || c > 0) {
-              biasSasaran += s;
-              biasCapaian += c;
-              biasRows.push({
-                sekolah: b.sekolah || '-',
-                desa: b.desa || '-',
-                kelas: b.kelas || '-',
-                vaksin: b.jenis_vaksin || b.antigen || b.periode || '-',
-                sasaran: s,
-                capaian: c
-              });
-            }
           }
         });
 
-        const pctBias = biasSasaran > 0 ? ((biasCapaian / biasSasaran) * 100).toFixed(1) : "0.0";
-        if (cBIAS) {
-          if (biasRows.length === 0) {
-            cBIAS.innerHTML = `<p class="muted" style="text-align:center; padding:15px;">Belum ada data BIAS untuk periode ${thn} (${monthLabel}).</p>`;
-          } else {
-            cBIAS.innerHTML = `<table class="kohort-table"><thead><tr><th>No</th><th>Sekolah</th><th>Desa</th><th>Kelas</th><th>Antigen / Periode</th><th>Sasaran</th><th>Capaian</th><th>%</th></tr></thead><tbody>` +
-              biasRows.map((r, i) => {
-                const p = r.sasaran > 0 ? ((r.capaian / r.sasaran) * 100).toFixed(1) : '0.0';
-                return `<tr><td>${i + 1}</td><td style="text-align:left; font-weight:700;">${r.sekolah}</td><td>${r.desa}</td><td>${r.kelas}</td><td>${r.vaksin}</td><td>${r.sasaran}</td><td style="font-weight:800; color:var(--success);">${r.capaian}</td><td style="font-weight:800;">${p}%</td></tr>`;
-              }).join('') +
-              `</tbody><tfoot><tr style="background:#E2E8F0; font-weight:bold;"><td colspan="5" style="text-align:left;">TOTAL CAPAIAN BIAS:</td><td>${biasSasaran}</td><td style="color:var(--success);">${biasCapaian}</td><td style="color:var(--primary);">${pctBias}%</td></tr></tfoot></table>`;
-          }
-        }
+        let sumBiasSasL = 0, sumBiasSasP = 0, sumBiasExL = 0, sumBiasExP = 0, sumBiasKumL = 0, sumBiasKumP = 0, sumBiasDo = 0;
 
-        // UPDATE 6 KARTU KPI TAB 5 CAPAIAN (TERMASUK KARTU IDL KEJAR)
-        const totalDosisPeriod = Object.values(exactCounts).reduce((acc, x) => acc + x.Total, 0);
-        const totalDosisKum = Object.values(kumulatifCounts).reduce((acc, x) => acc + x.Total, 0);
-        const desaTargetTerisi = DESA_DALAM_WILAYAH.filter(d => (targetMap.get(d.toLowerCase())?.target_bayi || 0) > 0).length;
+        let htmlBIAS = `<table class="kohort-table"><thead>
+          <tr>
+            <th rowspan="2">Jenis Vaksin BIAS</th>
+            <th colspan="3">Sasaran Siswa Terdaftar</th>
+            <th colspan="4">Capaian ${monthLabel}</th>
+            <th colspan="4">Kumulatif s/d ${monthLabel}</th>
+            <th rowspan="2">Drop Out</th>
+          </tr>
+          <tr>
+            <th>L</th><th>P</th><th>Total</th>
+            <th>L</th><th>P</th><th>Total</th><th>Capaian (%)</th>
+            <th>L</th><th>P</th><th>Total</th><th>Capaian (%)</th>
+          </tr>
+        </thead><tbody>`;
 
-        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        const setBar = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = `${Math.min(100, Math.max(0, parseFloat(pct) || 0))}%`; };
+        ['MR', 'DT', 'Td', 'HPV'].forEach(vk => {
+          const item = biasSummary[vk];
+          const sasTot = item.sasL + item.sasP;
+          const exTot = item.exL + item.exP;
+          const kumTot = item.kumL + item.kumP;
+          const pctEx = sasTot > 0 ? ((exTot / sasTot) * 100).toFixed(1) : '0.0';
+          const pctKum = sasTot > 0 ? ((kumTot / sasTot) * 100).toFixed(1) : '0.0';
 
-        setTxt('capKpiScopeBadge', `Periode Tahun ${thn} • ${monthLabel}`);
+          sumBiasSasL += item.sasL;
+          sumBiasSasP += item.sasP;
+          sumBiasExL += item.exL;
+          sumBiasExP += item.exP;
+          sumBiasKumL += item.kumL;
+          sumBiasKumP += item.kumP;
+          sumBiasDo += item.doVal;
 
-        // Kartu 1: Capaian IDL
-        setTxt('capKpiIdlVal', `${activeIdlPctDisplay}%`);
-        setTxt('capKpiIdlSub', totalDalamTarget > 0
-          ? `${sumDalamIDL} dari ${totalDalamTarget} target bayi (${grandPersenKohortPuskesmas}% kohort)`
-          : `${sumDalamIDL} dari ${totalDalamKohortIDL} kohort dalam wilayah`);
-        setBar('capKpiIdlBar', activeIdlPctDisplay);
+          htmlBIAS += `<tr>
+            <td style="font-weight:700; text-align:left;">BIAS ${vk}</td>
+            <td>${item.sasL}</td>
+            <td>${item.sasP}</td>
+            <td style="font-weight:700; color:#1D4ED8;">${sasTot}</td>
+            <td>${item.exL}</td>
+            <td>${item.exP}</td>
+            <td style="font-weight:800; color:var(--primary);">${exTot}</td>
+            <td style="font-weight:700; color:#475569;">${pctEx}%</td>
+            <td>${item.kumL}</td>
+            <td>${item.kumP}</td>
+            <td style="font-weight:800; color:var(--success);">${kumTot}</td>
+            <td style="font-weight:800; color:var(--accent);">${pctKum}%</td>
+            <td style="font-weight:700; color:${item.doVal > 0 ? 'var(--danger)' : '#64748B'};">${item.doVal}</td>
+          </tr>`;
+        });
 
-        // Kartu 2: Capaian IBL
-        setTxt('capKpiIblVal', `${activeIblPctDisplay}%`);
-        setTxt('capKpiIblSub', totalDalamTargetBaduta > 0
-          ? `${sumDalamIBL} dari ${totalDalamTargetBaduta} target baduta (${persenDalamIblKohort}% kohort)`
-          : `${sumDalamIBL} dari ${totalDalamKohortIBL} kohort baduta`);
-        setBar('capKpiIblBar', activeIblPctDisplay);
+        const grandBiasSas = sumBiasSasL + sumBiasSasP;
+        const grandBiasEx = sumBiasExL + sumBiasExP;
+        const grandBiasKum = sumBiasKumL + sumBiasKumP;
+        const grandBiasPctEx = grandBiasSas > 0 ? ((grandBiasEx / grandBiasSas) * 100).toFixed(1) : '0.0';
+        const grandBiasPctKum = grandBiasSas > 0 ? ((grandBiasKum / grandBiasSas) * 100).toFixed(1) : '0.0';
 
-        // Kartu 3: Total Dosis Bayi & Baduta
-        setTxt('capKpiDosisVal', totalDosisKum.toLocaleString('id-ID'));
-        setTxt('capKpiDosisSub', `Bulan terpilih: ${totalDosisPeriod.toLocaleString('id-ID')} dosis`);
+        htmlBIAS += `</tbody><tfoot>
+          <tr style="background:#E2E8F0; font-weight:bold;">
+            <td style="text-align:left; color:var(--accent);">TOTAL CAPAIAN BIAS:</td>
+            <td>${sumBiasSasL}</td>
+            <td>${sumBiasSasP}</td>
+            <td style="color:#1D4ED8;">${grandBiasSas}</td>
+            <td>${sumBiasExL}</td>
+            <td>${sumBiasExP}</td>
+            <td style="color:var(--primary);">${grandBiasEx}</td>
+            <td style="color:#475569;">${grandBiasPctEx}%</td>
+            <td>${sumBiasKumL}</td>
+            <td>${sumBiasKumP}</td>
+            <td style="color:var(--success); font-size:0.95rem;">${grandBiasKum}</td>
+            <td style="color:var(--accent); font-size:0.95rem;">${grandBiasPctKum}%</td>
+            <td style="color:var(--danger);">${sumBiasDo}</td>
+          </tr>
+        </tfoot></table>`;
+        if (cBIAS) cBIAS.innerHTML = htmlBIAS;
 
-        // Kartu 4: IDL Kejar (>= 12 Bulan) — TERISI OTOMATIS!
-        setTxt('capKpiKejarVal', grandTotalCatchUp.toLocaleString('id-ID'));
-        setTxt('capKpiKejarSub', `${totalDalamCatchUp} dalam wilayah • ${totalLuarCatchUp} luar wilayah`);
-
-        // Kartu 5: Capaian BIAS
-        setTxt('capKpiBiasVal', `${pctBias}%`);
-        setTxt('capKpiBiasSub', `${biasCapaian} dari ${biasSasaran} sasaran siswa`);
-        setBar('capKpiBiasBar', pctBias);
-
-        // Kartu 6: Target Sasaran Desa
-        setTxt('capKpiTargetDesaVal', `${desaTargetTerisi} / 11`);
-        setTxt('capKpiTargetDesaSub', `Total target bayi: ${totalDalamTarget.toLocaleString('id-ID')} anak`);
-
-        // Update Badge Tombol Toggle Tabel
-        setTxt('badgeCapaianCount1', `${totalDosisKum} Dosis`);
-        setTxt('badgeCapaianCount2', `${activeIdlPctDisplay}%`);
-        setTxt('badgeCapaianCount2b', `${activeIblPctDisplay}%`);
-        setTxt('badgeCapaianCount3', `${pctBias}%`);
+        // Simpan snapshot hasil hitung agar siap langsung diunduh ke Excel multi-sheet
+        lastCapaianReportSnapshot = {
+          thn,
+          bln,
+          monthLabel,
+          shortMonth,
+          exactCounts,
+          kumulatifCounts,
+          idlRowsDalam,
+          idlRowsLuar,
+          iblRowsDalam,
+          iblRowsLuar,
+          biasSummary,
+          biasSchoolRows
+        };
 
         capaianLoadedForPeriod = `${thn}_${bln}`;
-        lastCapaianReportSnapshot = { thn, bln, idlRowsDalam, idlRowsLuar, iblRowsDalam, iblRowsLuar, exactCounts, kumulatifCounts, biasRows };
-      } catch (err) {
-        console.error("Error loadCapanTabContent:", err);
-        [cBayi, cIDL, cIBL, cBIAS].forEach(c => {
-          if (c) c.innerHTML = `<p style="color:red; text-align:center; padding:12px;">Gagal menghitung capaian: ${err.message}</p>`;
+        const totalDosisBayiBaduta = VAKSIN_ANAK_KEYS.reduce((acc, vk) => acc + (kumulatifCounts[vk]?.Total || 0), 0);
+
+        const badgeMap = [
+          { id: 'badgeCapaianCount1', text: `${totalDosisBayiBaduta} Dosis`, active: totalDosisBayiBaduta > 0 },
+          { id: 'badgeCapaianCount2', text: `${grandPersenKohortPuskesmas}%`, active: parseFloat(grandPersenKohortPuskesmas) > 0 },
+          { id: 'badgeCapaianCount2b', text: `${grandPersenKohortIBL}%`, active: parseFloat(grandPersenKohortIBL) > 0 },
+          { id: 'badgeCapaianCount3', text: `${grandBiasPctKum}% (${grandBiasKum})`, active: grandBiasKum > 0 }
+        ];
+        badgeMap.forEach(item => {
+          const bEl = document.getElementById(item.id);
+          if (bEl) {
+            bEl.textContent = item.text;
+            bEl.style.background = item.active ? '#DCFCE7' : '#E2E8F0';
+            bEl.style.color = item.active ? '#065F46' : '#0F172A';
+          }
         });
+      } catch (err) {
+        alert("Error Capaian: " + err.message);
       }
     }
 

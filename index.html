@@ -6054,11 +6054,20 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       });
 
       const selectedDesa = (document.getElementById('search_desa_anak')?.value || '').trim();
+      const isSemuaWilayah = typeof activeUserWilayah === 'undefined' || !activeUserWilayah || activeUserWilayah.toUpperCase() === 'SEMUA';
+      const setDesaDalamWilayah = (typeof DESA_DALAM_WILAYAH !== 'undefined' && Array.isArray(DESA_DALAM_WILAYAH))
+        ? new Set(DESA_DALAM_WILAYAH.map(v => String(v || '').trim().toLowerCase()))
+        : null;
 
       const anakList = Array.from(combinedMap.values()).filter(d => {
         if (d.peran === 'Catin' || d.peran === 'Bumil') return false;
         if (typeof isWilayahDiizinkan === 'function' && !isWilayahDiizinkan(d.desa)) return false;
-        if (selectedDesa && (!d.desa || d.desa.toLowerCase() !== selectedDesa.toLowerCase())) return false;
+        if (selectedDesa) {
+          if (!d.desa || d.desa.toLowerCase() !== selectedDesa.toLowerCase()) return false;
+        } else if (isSemuaWilayah && setDesaDalamWilayah) {
+          const namaDesa = String(d.desa || '').trim().toLowerCase();
+          if (!namaDesa || !setDesaDalamWilayah.has(namaDesa)) return false;
+        }
         return true;
       });
 
@@ -6066,10 +6075,10 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       if (scopeBadge) {
         if (selectedDesa) {
           scopeBadge.textContent = `Desa ${selectedDesa}`;
-        } else if (typeof activeUserWilayah !== 'undefined' && activeUserWilayah && activeUserWilayah.toUpperCase() !== 'SEMUA') {
+        } else if (!isSemuaWilayah) {
           scopeBadge.textContent = `Wilayah Kerja: ${activeUserWilayah}`;
         } else {
-          scopeBadge.textContent = 'Wilayah Puskesmas Melata (Semua Desa)';
+          scopeBadge.textContent = 'Wilayah Puskesmas Melata (11 Desa Dalam Wilayah)';
         }
       }
 

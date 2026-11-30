@@ -858,24 +858,28 @@
 .kpi-badge-safe { background: #DCFCE7; color: #15803D; }
 .kpi-badge-warn { background: #FEE2E2; color: #B91C1C; }
 .kpi-badge-neutral { background: #F1F5F9; color: #475569; }
-    /* Perbaikan Layout 6 Kartu Ringkasan Capaian (1 Baris Penuh di Desktop) */
-#kpiGrid6 {
+    /* Perbaikan Layout 6 Kartu Ringkasan Capaian (Tab Input & Tab Capaian) */
+#kpiGrid6,
+#capKpiGrid6 {
   display: grid !important;
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   gap: 10px !important;
   margin-bottom: 12px !important;
 }
-#kpiGrid6 > div {
+#kpiGrid6 > div,
+#capKpiGrid6 > div {
   padding: 10px 12px !important;
   min-width: 0 !important;
 }
 @media (max-width: 1150px) {
-  #kpiGrid6 {
+  #kpiGrid6,
+  #capKpiGrid6 {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
 @media (max-width: 640px) {
-  #kpiGrid6 {
+  #kpiGrid6,
+  #capKpiGrid6 {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 }
@@ -1398,343 +1402,6 @@
 }
 .bv2-hidden { display: none !important; }
 /* === AKHIR PATCH CSS TAB 2 / BIAS V2 === */
-
-/* === MULAI PATCH CSS TAB 4 / KUMULATIF & CATCH-UP V2 === */
-#kumulatif-v2-root {
-  --kv2-primary: #0f766e;
-  --kv2-primary-dark: #115e59;
-  --kv2-primary-light: #ccfbf1;
-  --kv2-primary-soft: #f0fdfa;
-  --kv2-navy: #002B5B;
-  --kv2-bg-card: #ffffff;
-  --kv2-bg-muted: #f1f5f9;
-  --kv2-border: #e2e8f0;
-  --kv2-border-strong: #cbd5e1;
-  --kv2-text: #0f172a;
-  --kv2-text-sec: #475569;
-  --kv2-text-muted: #64748b;
-  --kv2-green: #059669;
-  --kv2-green-bg: #ecfdf5;
-  --kv2-green-border: #a7f3d0;
-  --kv2-green-text: #065f46;
-  --kv2-amber: #d97706;
-  --kv2-amber-bg: #fffbeb;
-  --kv2-amber-border: #fde68a;
-  --kv2-amber-text: #92400e;
-  --kv2-rose: #e11d48;
-  --kv2-rose-bg: #fff1f2;
-  --kv2-rose-border: #fecdd3;
-  --kv2-rose-text: #9f1239;
-}
-#kumulatif-v2-root * { box-sizing: border-box; }
-
-.kv2-header-card {
-  background: linear-gradient(135deg, #001F3F 0%, var(--kv2-navy) 55%, var(--kv2-primary-dark) 100%);
-  color: #ffffff;
-  border-radius: 16px;
-  padding: 16px 18px 0 18px;
-  margin-bottom: 14px;
-  box-shadow: 0 8px 24px rgba(0, 43, 91, 0.16);
-}
-.kv2-header-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 14px;
-}
-.kv2-subtab-nav {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.kv2-subtab-nav::-webkit-scrollbar { display: none; }
-.kv2-subtab-btn {
-  appearance: none;
-  border: none;
-  background: rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.9);
-  padding: 9px 14px;
-  border-radius: 12px 12px 0 0;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: all 0.2s ease;
-}
-.kv2-subtab-btn:hover { background: rgba(255, 255, 255, 0.22); color: #fff; }
-.kv2-subtab-btn.active {
-  background: #F0F4F8;
-  color: var(--kv2-navy);
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
-}
-.kv2-subtab-tag {
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-}
-.kv2-subtab-btn.active .kv2-subtab-tag {
-  background: var(--kv2-primary-light);
-  color: var(--kv2-primary-dark);
-}
-
-.kv2-toolbar {
-  background: var(--kv2-bg-card);
-  border: 1px solid var(--kv2-border);
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 14px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-}
-.kv2-filter-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-  gap: 10px;
-  margin-bottom: 12px;
-}
-.kv2-control label {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: var(--kv2-text-sec);
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-.kv2-actions-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--kv2-border);
-}
-.kv2-view-toggle {
-  display: inline-flex;
-  background: var(--kv2-bg-muted);
-  padding: 4px;
-  border-radius: 10px;
-  border: 1px solid var(--kv2-border);
-}
-.kv2-toggle-btn {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--kv2-text-sec);
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.kv2-toggle-btn.active {
-  background: #ffffff;
-  color: var(--kv2-navy);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-}
-
-.kv2-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
-}
-@media (min-width: 900px) {
-  .kv2-kpi-grid { grid-template-columns: repeat(4, 1fr); }
-}
-.kv2-kpi-card {
-  background: #ffffff;
-  border: 1px solid var(--kv2-border);
-  border-radius: 12px;
-  padding: 12px 14px;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-}
-.kv2-kpi-title { font-size: 0.74rem; font-weight: 700; color: var(--kv2-text-sec); }
-.kv2-kpi-value { font-size: 1.4rem; font-weight: 800; color: var(--kv2-text); margin: 4px 0 2px 0; }
-.kv2-kpi-sub { font-size: 0.72rem; color: var(--kv2-text-muted); }
-
-.kv2-legend-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.kv2-legend-list { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.73rem; font-weight: 700; }
-.kv2-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid var(--kv2-border);
-}
-.kv2-dot { width: 9px; height: 9px; border-radius: 50%; }
-
-.kv2-village-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 14px;
-}
-@media (min-width: 768px) {
-  .kv2-village-grid { grid-template-columns: repeat(2, 1fr); }
-}
-.kv2-village-card {
-  background: #ffffff;
-  border: 1px solid var(--kv2-border);
-  border-left-width: 5px;
-  border-radius: 14px;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-.kv2-village-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(15, 23, 42, 0.09); }
-.kv2-village-card.status-green { border-left-color: var(--kv2-green); }
-.kv2-village-card.status-amber { border-left-color: var(--kv2-amber); }
-.kv2-village-card.status-rose  { border-left-color: var(--kv2-rose); }
-
-.kv2-card-body { padding: 14px 16px; }
-.kv2-card-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.kv2-village-name { font-size: 1.02rem; font-weight: 800; color: var(--kv2-navy); margin: 0; }
-.kv2-village-meta { font-size: 0.74rem; color: var(--kv2-text-muted); margin-top: 2px; }
-
-.kv2-status-badge {
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 4px 9px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.kv2-status-badge.green { background: var(--kv2-green-bg); color: var(--kv2-green-text); border: 1px solid var(--kv2-green-border); }
-.kv2-status-badge.amber { background: var(--kv2-amber-bg); color: var(--kv2-amber-text); border: 1px solid var(--kv2-amber-border); }
-.kv2-status-badge.rose  { background: var(--kv2-rose-bg);  color: var(--kv2-rose-text);  border: 1px solid var(--kv2-rose-border); }
-
-.kv2-metric-hero {
-  background: #f8fafc;
-  border: 1px solid var(--kv2-border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  margin-bottom: 12px;
-}
-.kv2-metric-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 6px;
-}
-.kv2-metric-pct { font-size: 1.65rem; font-weight: 800; line-height: 1; }
-.kv2-metric-pct.green { color: var(--kv2-green); }
-.kv2-metric-pct.amber { color: var(--kv2-amber); }
-.kv2-metric-pct.rose  { color: var(--kv2-rose); }
-
-.kv2-progress-track {
-  width: 100%;
-  height: 9px;
-  background: #e2e8f0;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.kv2-progress-fill { height: 100%; border-radius: 999px; transition: width 0.45s ease; }
-.kv2-progress-fill.green { background: linear-gradient(90deg, #10b981, #059669); }
-.kv2-progress-fill.amber { background: linear-gradient(90deg, #f59e0b, #d97706); }
-.kv2-progress-fill.rose  { background: linear-gradient(90deg, #f43f5e, #e11d48); }
-
-.kv2-antigen-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-}
-@media (min-width: 440px) {
-  .kv2-antigen-grid { grid-template-columns: repeat(3, 1fr); }
-}
-.kv2-antigen-tile {
-  background: #ffffff;
-  border: 1px solid var(--kv2-border);
-  border-radius: 8px;
-  padding: 6px 8px;
-}
-.kv2-antigen-tile.tile-low { background: #fff8f8; border-color: #fecdd3; }
-.kv2-antigen-name {
-  font-size: 0.71rem;
-  font-weight: 700;
-  color: var(--kv2-text-sec);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.kv2-antigen-stats {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-top: 2px;
-}
-.kv2-antigen-count { font-size: 0.84rem; font-weight: 800; color: var(--kv2-text); }
-.kv2-antigen-pct { font-size: 0.71rem; font-weight: 800; }
-.kv2-antigen-pct.green { color: var(--kv2-green); }
-.kv2-antigen-pct.amber { color: var(--kv2-amber); }
-.kv2-antigen-pct.rose  { color: var(--kv2-rose); }
-
-.kv2-card-footer {
-  background: var(--kv2-bg-muted);
-  border-top: 1px solid var(--kv2-border);
-  padding: 10px 14px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.kv2-do-pill {
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 999px;
-}
-.kv2-do-pill.has-gap { background: var(--kv2-rose-bg); color: var(--kv2-rose-text); border: 1px solid var(--kv2-rose-border); }
-.kv2-do-pill.no-gap  { background: var(--kv2-green-bg); color: var(--kv2-green-text); border: 1px solid var(--kv2-green-border); }
-
-.kv2-sweeping-item {
-  border: 1px solid var(--kv2-border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  background: #ffffff;
-  margin-bottom: 8px;
-}
-.kv2-missing-tag {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--kv2-rose-bg);
-  color: var(--kv2-rose-text);
-  border: 1px solid var(--kv2-rose-border);
-  margin: 3px 4px 0 0;
-}
-/* === AKHIR PATCH CSS TAB 4 / KUMULATIF & CATCH-UP V2 === */
   </style>
 </head>
 <body>
@@ -2182,7 +1849,8 @@
     <div class="app-nav-tabs"> 
       <button class="tab active" data-tab="imunisasi" onclick="switchTab(event)"><i class="fas fa-user-plus"></i> INPUT KOHORT</button>
       <button class="tab" data-tab="bias" onclick="switchTab(event)"><i class="fas fa-school"></i> BIAS</button>
-      <button class="tab" data-tab="kumulatif" onclick="switchTab(event)"><i class="fas fa-chart-line"></i> KUMULATIF &amp; CATCH UP</button>
+      <button class="tab" data-tab="catchup" onclick="switchTab(event)"><i class="fas fa-exclamation-circle" style="color:#ffc107;"></i> CATCH UP</button>
+      <button class="tab" data-tab="kumulatif" onclick="switchTab(event)"><i class="fas fa-chart-line"></i> KUMULATIF</button>
       <button class="tab" data-tab="capaian" onclick="switchTab(event)"><i class="fas fa-award" style="color:#10B981;"></i> CAPAIAN</button>
       <button class="tab tab-admin-highlight" data-tab="admin" onclick="switchTab(event)"><i class="fas fa-user-gear"></i> ADMIN &amp; KONTROL</button>
     </div>
@@ -2719,176 +2387,317 @@
 </div>
 <!-- === AKHIR PATCH HTML TAB 2 / BIAS V2 === -->
     </section>
-<!-- TAB KUMULATIF TERPADU (MENCAKUP IDL, BADUTA, BIAS, TD & RANGKUMAN CATCH-UP/SWEEPING) -->
-    <section id="kumulatif" class="tab-panel" style="display:none">
-      <div id="kumulatif-v2-root">
-        <!-- Header & Sub-Tab Jenis Imunisasi -->
-        <div class="kv2-header-card">
-          <div class="kv2-header-top">
+<!-- TAB 3: CATCH UP -->
+    <section id="catchup" class="tab-panel" style="display:none">
+      <!-- RINGKASAN KARTU INFORMATIF CATCH UP -->
+      <div id="catchupKpiSection" class="input-kpi-wrapper">
+        <div class="input-kpi-header">
+          <div class="input-kpi-title">
+            <i class="fas fa-bell-concierge" style="color: var(--primary);"></i>
+            <span>Ringkasan Sasaran Imunisasi Kejar (Catch Up)</span>
+          </div>
+          <span id="cuKpiScopeBadge" class="input-kpi-scope">Wilayah Puskesmas Melata (Semua Desa)</span>
+        </div>
+
+        <div class="input-kpi-grid">
+          <!-- 1. TOTAL SASARAN CATCH UP -->
+          <div class="kpi-card-item kpi-blue">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Total Perlu Kejar<br><small style="font-weight:500;">(Semua Kategori)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-clipboard-list"></i></span>
+            </div>
             <div>
-              <h2 style="color:#ffffff; margin:0; font-size:1.15rem;">
-                <i class="fas fa-chart-line" style="color:#34d399;"></i> PWS Imunisasi Kumulatif &amp; Catch-Up Wilayah
-              </h2>
-              <p style="margin:3px 0 0 0; font-size:0.78rem; color:#cbd5e1;">
-                Tampilan Kartu Responsif Per Desa • Terintegrasi Analisis Drop-Out &amp; Sweeping (Target UCI &ge; 95%)
-              </p>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span style="background:rgba(255,255,255,0.15); padding:4px 10px; border-radius:999px; font-size:0.74rem; font-weight:700;">
-                13 Wilayah Kerja Puskesmas Melata
-              </span>
+              <div id="cuKpiTotalVal" class="kpi-main-value">0</div>
+              <div id="cuKpiTotalSub" class="kpi-sub-info">Akumulasi 4 kategori sasaran</div>
+              <span id="cuKpiTotalBadge" class="kpi-badge-status kpi-badge-neutral">Menunggu analisis</span>
             </div>
           </div>
 
-          <nav class="kv2-subtab-nav" role="tablist">
-            <button type="button" class="kv2-subtab-btn active" data-kv2-cat="idl" onclick="KUMULATIF_V2.switchCategory('idl')">
-              <span>1. IDL Bayi</span>
-              <span class="kv2-subtab-tag">0–11 Bln</span>
+          <!-- 2. BAYI < 1 TAHUN -->
+          <div class="kpi-card-item kpi-orange">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Bayi Tertinggal<br><small style="font-weight:500;">(Usia &lt; 1 Tahun)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-baby"></i></span>
+            </div>
+            <div>
+              <div id="cuKpiBayiVal" class="kpi-main-value">0</div>
+              <div id="cuKpiBayiSub" class="kpi-sub-info">Belum lengkap jadwal 0&ndash;11 bln</div>
+              <span id="cuKpiBayiBadge" class="kpi-badge-status kpi-badge-neutral">-</span>
+            </div>
+          </div>
+
+          <!-- 3. RISIKO DROP OUT ANTIGEN BERKESINAMBUNGAN -->
+          <div class="kpi-card-item kpi-purple">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Risiko Drop Out<br><small style="font-weight:500;">(Interval &gt; 28 Hari)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-link-slash"></i></span>
+            </div>
+            <div>
+              <div id="cuKpiDoVal" class="kpi-main-value">0</div>
+              <div id="cuKpiDoSub" class="kpi-sub-info">Terputus rantai DPT / Polio / PCV / MR</div>
+              <span id="cuKpiDoBadge" class="kpi-badge-status kpi-badge-neutral">-</span>
+            </div>
+          </div>
+
+          <!-- 4. BOOSTER BADUTA 18 BLN - 3 THN -->
+          <div class="kpi-card-item kpi-teal">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Booster Baduta<br><small style="font-weight:500;">(18 Bln &ndash; 3 Tahun)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-child"></i></span>
+            </div>
+            <div>
+              <div id="cuKpiBadutaVal" class="kpi-main-value">0</div>
+              <div id="cuKpiBadutaSub" class="kpi-sub-info">Tertunda DPT-HB-Hib 4 &amp; MR 2</div>
+              <span id="cuKpiBadutaBadge" class="kpi-badge-status kpi-badge-neutral">-</span>
+            </div>
+          </div>
+
+          <!-- 5. CATIN & IBU HAMIL -->
+          <div class="kpi-card-item kpi-green">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Td Catin &amp; Bumil<br><small style="font-weight:500;">(Lanjutan TT1&ndash;TT5)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-person-pregnant"></i></span>
+            </div>
+            <div>
+              <div id="cuKpiDewasaVal" class="kpi-main-value">0</div>
+              <div id="cuKpiDewasaSub" class="kpi-sub-info">Perlu dosis lanjutan status T</div>
+              <span id="cuKpiDewasaBadge" class="kpi-badge-status kpi-badge-neutral">-</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-filter"></i> Filter Catch Up Wilayah</h3>
+        <div class="grid">
+          <div class="form-group full-width">
+            <label>Pilih Desa / Kelurahan</label>
+            <select id="catchup_filter_desa">
+              <option value="ALL">-- Semua Desa --</option><option value="Melata">Melata</option><option value="Nanuah">Nanuah</option><option value="Topalan">Topalan</option>
+              <option value="Batu Ampar">Batu Ampar</option><option value="Lubuk Hiju">Lubuk Hiju</option><option value="Bukit Makmur">Bukit Makmur</option>
+              <option value="Bukit Raya">Bukit Raya</option><option value="Modang Mas">Modang Mas</option><option value="Mukti Manunggal">Mukti Manunggal</option>
+              <option value="Sumber Jaya">Sumber Jaya</option><option value="Bukit Harum">Bukit Harum</option><option value="PT. TSA">PT. TSA</option><option value="PT. SHS">PT. SHS</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:8px; padding-top:10px; border-top:1px dashed var(--border-color);">
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px; font-weight:600;">
+            <i class="fas fa-hand-pointer"></i> Klik kategori di bawah untuk membuka atau menutup tabelnya:
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnToggleCatchup1" class="btn btn-ghost" onclick="toggleCatchupCard(1)" style="padding:6px 11px; font-size:0.76rem;">
+              <i class="fas fa-eye"></i> 1. Bayi &lt;1 Thn <span id="badgeCatchupCount1" style="background:#E2E8F0; color:#0F172A; padding:1px 6px; border-radius:10px; font-size:0.7rem; font-weight:800;">0</span>
             </button>
-            <button type="button" class="kv2-subtab-btn" data-kv2-cat="baduta" onclick="KUMULATIF_V2.switchCategory('baduta')">
-              <span>2. Lanjutan Baduta</span>
-              <span class="kv2-subtab-tag">12–24 Bln</span>
+            <button type="button" id="btnToggleCatchup2" class="btn btn-ghost" onclick="toggleCatchupCard(2)" style="padding:6px 11px; font-size:0.76rem;">
+              <i class="fas fa-eye"></i> 2. Risiko DO <span id="badgeCatchupCount2" style="background:#E2E8F0; color:#0F172A; padding:1px 6px; border-radius:10px; font-size:0.7rem; font-weight:800;">0</span>
             </button>
-            <button type="button" class="kv2-subtab-btn" data-kv2-cat="bias" onclick="KUMULATIF_V2.switchCategory('bias')">
-              <span>3. BIAS Sekolah</span>
-              <span class="kv2-subtab-tag">MR, DT, Td, HPV</span>
+            <button type="button" id="btnToggleCatchup3" class="btn btn-ghost" onclick="toggleCatchupCard(3)" style="padding:6px 11px; font-size:0.76rem;">
+              <i class="fas fa-eye"></i> 3. Booster Baduta <span id="badgeCatchupCount3" style="background:#E2E8F0; color:#0F172A; padding:1px 6px; border-radius:10px; font-size:0.7rem; font-weight:800;">0</span>
             </button>
-            <button type="button" class="kv2-subtab-btn" data-kv2-cat="td" onclick="KUMULATIF_V2.switchCategory('td')">
-              <span>4. Td Catin &amp; Bumil</span>
-              <span class="kv2-subtab-tag">Status TT/T</span>
+            <button type="button" id="btnToggleCatchup4" class="btn btn-ghost" onclick="toggleCatchupCard(4)" style="padding:6px 11px; font-size:0.76rem;">
+              <i class="fas fa-eye"></i> 4. Catin &amp; Bumil <span id="badgeCatchupCount4" style="background:#E2E8F0; color:#0F172A; padding:1px 6px; border-radius:10px; font-size:0.7rem; font-weight:800;">0</span>
             </button>
-          </nav>
-        </div>
-
-        <!-- Toolbar Filter & Mode Tampilan -->
-        <div class="kv2-toolbar">
-          <div class="kv2-filter-grid">
-            <div class="kv2-control">
-              <label for="kv2_tahun">Tahun Laporan</label>
-              <select id="kv2_tahun" onchange="KUMULATIF_V2.onFilterChange()">
-                <option value="2026" selected>2026</option>
-                <option value="2025">2025</option>
-                <option value="ALL">-- Semua Tahun --</option>
-              </select>
-            </div>
-            <div class="kv2-control">
-              <label for="kv2_bulan">Periode Kumulatif</label>
-              <select id="kv2_bulan" onchange="KUMULATIF_V2.onFilterChange()">
-                <option value="ALL" selected>Kumulatif Semua Bulan</option>
-                <option value="01">s/d Januari (01)</option>
-                <option value="02">s/d Februari (02)</option>
-                <option value="03">s/d Maret (03)</option>
-                <option value="04">s/d April (04)</option>
-                <option value="05">s/d Mei (05)</option>
-                <option value="06">s/d Juni (06)</option>
-                <option value="07">s/d Juli (07)</option>
-                <option value="08">s/d Agustus (08)</option>
-                <option value="09">s/d September (09)</option>
-                <option value="10">s/d Oktober (10)</option>
-                <option value="11">s/d November (11)</option>
-                <option value="12">s/d Desember (12)</option>
-              </select>
-            </div>
-            <div class="kv2-control">
-              <label for="kv2_desa">Desa / Wilayah Kerja</label>
-              <select id="kv2_desa" onchange="KUMULATIF_V2.onFilterChange()">
-                <option value="ALL" selected>Semua Wilayah (13 Desa/PT)</option>
-                <option value="Melata">Melata</option>
-                <option value="Nanuah">Nanuah</option>
-                <option value="Topalan">Topalan</option>
-                <option value="Batu Ampar">Batu Ampar</option>
-                <option value="Lubuk Hiju">Lubuk Hiju</option>
-                <option value="Bukit Makmur">Bukit Makmur</option>
-                <option value="Bukit Raya">Bukit Raya</option>
-                <option value="Modang Mas">Modang Mas</option>
-                <option value="Mukti Manunggal">Mukti Manunggal</option>
-                <option value="Sumber Jaya">Sumber Jaya</option>
-                <option value="Bukit Harum">Bukit Harum</option>
-                <option value="PT. TSA">PT. TSA</option>
-                <option value="PT. SHS">PT. SHS</option>
-              </select>
-            </div>
-            <div class="kv2-control">
-              <label for="kv2_antigen">Filter Antigen Spesifik</label>
-              <select id="kv2_antigen" onchange="KUMULATIF_V2.onFilterChange()">
-                <option value="ALL">-- Semua Antigen Kategori --</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="kv2-actions-bar">
-            <div class="kv2-view-toggle" role="group">
-              <button type="button" id="kv2BtnViewCard" class="kv2-toggle-btn active" onclick="KUMULATIF_V2.switchViewMode('card')">
-                <i class="fas fa-th-large"></i> Tampilan Kartu Desa
-              </button>
-              <button type="button" id="kv2BtnViewTable" class="kv2-toggle-btn" onclick="KUMULATIF_V2.switchViewMode('table')">
-                <i class="fas fa-table"></i> Tampilan Tabel &amp; Detail BIAS
-              </button>
-            </div>
-
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary" onclick="KUMULATIF_V2.refresh(true)" style="padding:8px 14px; font-size:0.8rem;">
-                <i class="fas fa-sync-alt"></i> Hitung Ulang
-              </button>
-              <button type="button" class="btn btn-success" onclick="KUMULATIF_V2.downloadExcel()" style="padding:8px 14px; font-size:0.8rem;">
-                <i class="fas fa-file-excel"></i> Download Excel (.xlsx)
-              </button>
-            </div>
           </div>
         </div>
 
-        <!-- 4 Kartu Ringkasan KPI Puskesmas + Rangkuman Catch-Up -->
-        <div class="kv2-kpi-grid" id="kv2KpiContainer"></div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnApplyCatchUp"><i class="fas fa-calculator"></i> Analisis Catch Up</button>
+          <button class="btn btn-success" id="btnDownloadCatchUpExcel"><i class="fas fa-file-excel"></i> Download Excel (.xlsx)</button>
+        </div>
+      </div>
 
-        <!-- Legenda Target -->
-        <div class="kv2-legend-bar">
-          <div>
-            <strong id="kv2SectionTitle" style="font-size:0.96rem; color:var(--accent);">Capaian Kumulatif Imunisasi Dasar Lengkap (IDL)</strong>
-            <div id="kv2SectionSubtitle" style="font-size:0.76rem; color:var(--muted);">Memuat data kohort wilayah...</div>
+      <div class="card" id="cardCatchup1" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;"><i class="fas fa-baby"></i> 1. Catch Up Usia &lt; 1 Tahun (Bayi)</h3>
+          <button type="button" class="btn btn-ghost" onclick="toggleCatchupCard(1, false)" style="padding:4px 10px; font-size:0.75rem;"><i class="fas fa-times"></i> Tutup</button>
+        </div>
+        <div id="panel_bayi_container" class="table-container"><p class="muted" style="text-align:center; padding:15px;">Memuat data...</p></div>
+      </div>
+
+      <div class="card" id="cardCatchup2" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;"><i class="fas fa-link"></i> 2. Risiko Drop Out Antigen Berkesinambungan</h3>
+          <button type="button" class="btn btn-ghost" onclick="toggleCatchupCard(2, false)" style="padding:4px 10px; font-size:0.75rem;"><i class="fas fa-times"></i> Tutup</button>
+        </div>
+        <div id="panel_berkesinambungan_container" class="table-container"><p class="muted" style="text-align:center; padding:15px;">Memuat data...</p></div>
+      </div>
+
+      <div class="card" id="cardCatchup3" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;"><i class="fas fa-child"></i> 3. Catch Up Usia 18 Bln - 3 Thn (Booster)</h3>
+          <button type="button" class="btn btn-ghost" onclick="toggleCatchupCard(3, false)" style="padding:4px 10px; font-size:0.75rem;"><i class="fas fa-times"></i> Tutup</button>
+        </div>
+        <div id="panel_baduta_container" class="table-container"><p class="muted" style="text-align:center; padding:15px;">Memuat data...</p></div>
+      </div>
+
+      <div class="card" id="cardCatchup4" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;"><i class="fas fa-female"></i> 4. Catch Up Td Catin &amp; Ibu Hamil</h3>
+          <button type="button" class="btn btn-ghost" onclick="toggleCatchupCard(4, false)" style="padding:4px 10px; font-size:0.75rem;"><i class="fas fa-times"></i> Tutup</button>
+        </div>
+        <div id="panel_dewasa_container" class="table-container"><p class="muted" style="text-align:center; padding:15px;">Memuat data...</p></div>
+      </div>
+    </section>
+
+   <!-- TAB 4: KUMULATIF -->
+    <section id="kumulatif" class="tab-panel" style="display:none">
+      <div class="card">
+        <h3><i class="fas fa-filter"></i> Filter Laporan Kumulatif &amp; Ekspor Spesifik</h3>
+        <div class="grid">
+          <div class="form-group"><label>Tahun</label><select id="filter_tahun"><option value="2026">2026</option><option value="2025">2025</option><option value="ALL">-- Semua Tahun --</option></select></div>
+          <div class="form-group">
+            <label>Bulan Spesifik</label>
+            <select id="filter_bulan">
+              <option value="ALL">-- Semua Bulan --</option>
+              <option value="01">Januari (01)</option><option value="02">Februari (02)</option><option value="03">Maret (03)</option>
+              <option value="04">April (04)</option><option value="05">Mei (05)</option><option value="06">Juni (06)</option>
+              <option value="07">Juli (07)</option><option value="08">Agustus (08)</option><option value="09">September (09)</option>
+              <option value="10">Oktober (10)</option><option value="11">November (11)</option><option value="12">Desember (12)</option>
+            </select>
           </div>
-          <div class="kv2-legend-list">
-            <span class="kv2-legend-item"><span class="kv2-dot" style="background:#059669;"></span> &ge; 95% (UCI Tercapai)</span>
-            <span class="kv2-legend-item"><span class="kv2-dot" style="background:#d97706;"></span> 80%–94.9% (Mendekati)</span>
-            <span class="kv2-legend-item"><span class="kv2-dot" style="background:#e11d48;"></span> &lt; 80% (Perlu Sweeping)</span>
+          <div class="form-group">
+            <label>Opsi Seleksi Kategori</label>
+            <select id="filter_kategori">
+              <option value="BAYI_0_24">Bayi Usia 0 - 24 Bulan (Sampai MR2)</option><option value="IMUNISASI_BAYI">Imunisasi Dasar Bayi (0 - 12 Bulan)</option>
+              <option value="BADUTA">Imunisasi Lanjutan Baduta (MR2 &amp; DPT4)</option><option value="BIAS">BIAS (Anak Sekolah)</option>
+              <option value="CATIN">Td Catin</option><option value="BUMIL">Td Ibu Hamil</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Filter Antigen Spesifik</label><select id="filter_antigen_spesifik"><option value="ALL">-- Semua Antigen --</option></select></div>
+          <div class="form-group full-width">
+            <label>Desa</label>
+            <select id="filter_desa">
+              <option value="ALL">-- Semua Desa --</option><option value="Melata">Melata</option><option value="Nanuah">Nanuah</option><option value="Topalan">Topalan</option>
+              <option value="Batu Ampar">Batu Ampar</option><option value="Lubuk Hiju">Lubuk Hiju</option><option value="Bukit Makmur">Bukit Makmur</option>
+              <option value="Bukit Raya">Bukit Raya</option><option value="Modang Mas">Modang Mas</option><option value="Mukti Manunggal">Mukti Manunggal</option>
+              <option value="Sumber Jaya">Sumber Jaya</option><option value="Bukit Harum">Bukit Harum</option><option value="PT. TSA">PT. TSA</option><option value="PT. SHS">PT. SHS</option>
+            </select>
           </div>
         </div>
 
-        <!-- Area Utama: Grid Kartu Desa atau Tabel Klasik + Rincian BIAS -->
-        <div id="kv2CardsContainer" class="kv2-village-grid"></div>
-        <div id="kv2TableContainer" class="card" style="display:none; padding:14px;"></div>
-
-        <!-- Modal Rincian Drop-Out & Catch-Up Sweeping per Desa -->
-        <div id="kv2SweepingModal" class="modal-overlay" style="display:none; z-index:2400;">
-          <div style="background:#fff; padding:20px; border-radius:16px; max-width:680px; width:96%; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 20px 35px rgba(0,0,0,0.28);">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1.5px solid var(--border-color); padding-bottom:10px; margin-bottom:12px;">
-              <h3 id="kv2SweepingTitle" style="margin:0; font-size:1.02rem; color:var(--accent);">Rincian Catch-Up &amp; Sweeping Desa</h3>
-              <button type="button" class="btn btn-ghost" onclick="document.getElementById('kv2SweepingModal').style.display='none'" style="padding:5px 10px; font-size:0.78rem;">
-                <i class="fas fa-times"></i> Tutup
-              </button>
-            </div>
-            <div id="kv2SweepingBody" style="overflow-y:auto; flex:1; padding-right:4px;"></div>
-            <div class="actions" style="justify-content:flex-end; border-top:1px solid var(--border-color); padding-top:12px; margin-top:12px;">
-              <button type="button" class="btn btn-ghost" onclick="document.getElementById('kv2SweepingModal').style.display='none'">Tutup</button>
-              <button type="button" class="btn btn-success" onclick="KUMULATIF_V2.copySweepingWa()">
-                <i class="fab fa-whatsapp"></i> Salin Daftar Sweeping untuk WA Bidan
-              </button>
-            </div>
+        <div style="margin-top:8px; padding-top:10px; border-top:1px dashed var(--border-color);">
+          <div style="font-size:0.75rem; color:var(--muted); margin-bottom:6px; font-weight:600;">
+            <i class="fas fa-hand-pointer"></i> Klik tombol di bawah untuk membuka atau menutup tabel hasil rekapitulasi:
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnToggleKumulatif" class="btn btn-ghost" onclick="toggleKumulatifCard()" style="padding:6px 12px; font-size:0.76rem;">
+              <i class="fas fa-eye"></i> Hasil Rekapitulasi Matriks <span id="badgeKumulatifCount" style="background:#E2E8F0; color:#0F172A; padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:800;">0 Data</span>
+            </button>
           </div>
         </div>
 
-        <!-- Elemen Hidden Kompatibilitas Fungsi Lama -->
-        <div style="display:none;">
-          <select id="filter_tahun"><option value="2026">2026</option></select>
-          <select id="filter_bulan"><option value="ALL">ALL</option></select>
-          <select id="filter_kategori"><option value="IMUNISASI_BAYI">IMUNISASI_BAYI</option></select>
-          <select id="filter_antigen_spesifik"><option value="ALL">ALL</option></select>
-          <select id="filter_desa"><option value="ALL">ALL</option></select>
+        <div class="actions">
+          <button class="btn btn-primary" id="btnApplyFilter"><i class="fas fa-search"></i> Hitung Laporan</button>
+          <button class="btn btn-success" id="btnDownloadExcelFilter"><i class="fas fa-file-excel"></i> Download Excel (Sesuai Filter)</button>
         </div>
+      </div>
+
+      <div class="card" id="cardReviewKumulatif" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="margin:0;"><i class="fas fa-list-alt"></i> Hasil Rekapitulasi Matriks</h3>
+          <button type="button" class="btn btn-ghost" onclick="toggleKumulatifCard(false)" style="padding:4px 10px; font-size:0.75rem;"><i class="fas fa-times"></i> Tutup</button>
+        </div>
+        <div id="reviewContainer" class="table-container"><p class="muted" style="text-align:center; padding:15px;">Klik Hitung Laporan untuk memuat data.</p></div>
       </div>
     </section>
 
 <!-- TAB 5: CAPAIAN -->
     <section id="capaian" class="tab-panel" style="display:none">
+      <!-- RINGKASAN KARTU INFORMATIF CAPAIAN PWS, IDL, IBL & BIAS -->
+      <div id="capaianKpiSection" class="input-kpi-wrapper">
+        <div class="input-kpi-header">
+          <div class="input-kpi-title">
+            <i class="fas fa-chart-line" style="color: var(--primary);"></i>
+            <span>Ringkasan Capaian PWS Imunisasi, IDL, IBL &amp; BIAS</span>
+          </div>
+          <span id="capKpiScopeBadge" class="input-kpi-scope">Periode Tahun 2026 &bull; Semua Bulan</span>
+        </div>
+
+        <div id="capKpiGrid6" class="input-kpi-grid">
+          <!-- 1. CAPAIAN IDL PUSKESMAS -->
+          <div class="kpi-card-item kpi-green">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Capaian IDL<br><small style="font-weight:500;">(Kohort 9&ndash;11 Bln, &lt;12 Bln)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-certificate"></i></span>
+            </div>
+            <div>
+              <div id="capKpiIdlVal" class="kpi-main-value">0.0%</div>
+              <div id="capKpiIdlSub" class="kpi-sub-info">0 dari 0 kohort dalam wilayah</div>
+              <div class="kpi-progress-track">
+                <div id="capKpiIdlBar" class="kpi-progress-fill" style="width: 0%; background: #10B981;"></div>
+              </div>
+              <span id="capKpiIdlBadge" class="kpi-badge-status kpi-badge-neutral">Target Nasional 95%</span>
+            </div>
+          </div>
+
+          <!-- 2. CAPAIAN IBL PUSKESMAS -->
+          <div class="kpi-card-item kpi-teal">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Capaian IBL<br><small style="font-weight:500;">(Kohort 18&ndash;23 Bln, &lt;24 Bln)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-award"></i></span>
+            </div>
+            <div>
+              <div id="capKpiIblVal" class="kpi-main-value">0.0%</div>
+              <div id="capKpiIblSub" class="kpi-sub-info">0 dari 0 baduta dalam wilayah</div>
+              <div class="kpi-progress-track">
+                <div id="capKpiIblBar" class="kpi-progress-fill" style="width: 0%; background: #0D9488;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. TOTAL DOSIS BAYI & BADUTA -->
+          <div class="kpi-card-item kpi-blue">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Dosis Bayi &amp; Baduta<br><small style="font-weight:500;">(Kumulatif Periode)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-syringe"></i></span>
+            </div>
+            <div>
+              <div id="capKpiDosisVal" class="kpi-main-value">0</div>
+              <div id="capKpiDosisSub" class="kpi-sub-info">Bulan terpilih: 0 dosis</div>
+            </div>
+          </div>
+
+          <!-- 4. IMUNISASI KEJAR (>= 12 BULAN) -->
+          <div class="kpi-card-item kpi-orange">
+            <div class="kpi-top-row">
+              <span class="kpi-label">IDL Kejar<br><small style="font-weight:500;">(Selesai Usia &ge; 12 Bln)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-person-running"></i></span>
+            </div>
+            <div>
+              <div id="capKpiKejarVal" class="kpi-main-value">0</div>
+              <div id="capKpiKejarSub" class="kpi-sub-info">Anak melengkapi dasar &ge;12 bln</div>
+            </div>
+          </div>
+
+          <!-- 5. CAPAIAN BIAS SEKOLAH (%) -->
+          <div class="kpi-card-item kpi-purple">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Capaian BIAS<br><small style="font-weight:500;">(MR, DT, Td &amp; HPV)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-school"></i></span>
+            </div>
+            <div>
+              <div id="capKpiBiasVal" class="kpi-main-value">0.0%</div>
+              <div id="capKpiBiasSub" class="kpi-sub-info">0 dari 0 sasaran siswa</div>
+              <div class="kpi-progress-track">
+                <div id="capKpiBiasBar" class="kpi-progress-fill" style="width: 0%; background: #7C3AED;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. KELENGKAPAN INPUT TARGET DESA -->
+          <div class="kpi-card-item kpi-blue">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Target Sasaran Desa<br><small style="font-weight:500;">(11 Desa Dalam Wilayah)</small></span>
+              <span class="kpi-icon-box"><i class="fas fa-bullseye"></i></span>
+            </div>
+            <div>
+              <div id="capKpiTargetDesaVal" class="kpi-main-value">0 / 11</div>
+              <div id="capKpiTargetDesaSub" class="kpi-sub-info">Total target bayi: 0 anak</div>
+              <span id="capKpiTargetBadge" class="kpi-badge-status kpi-badge-neutral">Cek data target</span>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="card">
         <h3><i class="fas fa-filter"></i> Filter Capaian &amp; Laporan PWS</h3>
         <div class="grid">
@@ -5661,10 +5470,13 @@ window.goToEdit = function(encodedJson) {
       const targetPanel = document.getElementById(target);
       if (targetPanel) targetPanel.style.display = 'block';
       if (target === 'imunisasi') loadRecentTransactions();
+      if (target === 'catchup') {
+        closeAllCatchupCards();
+        loadCatchUpAnalysis();
+      }
       if (target === 'kumulatif') {
-        if (window.KUMULATIF_V2) {
-          window.KUMULATIF_V2.refresh();
-        }
+        toggleKumulatifCard(false);
+        loadReviewDetail();
       }
       if (target === 'capaian') {
         closeAllCapaianCards();
@@ -11641,688 +11453,309 @@ window.BIAS_V2 = (function () {
     resetForm, toggleAccordion, syncFromCloud, getRecords: () => records
   };
 })();
-  // =========================================================================
-    // MODUL TERPADU TAB KUMULATIF + RANGKUMAN CATCH-UP + DETAIL BIAS & EXCEL
-    // =========================================================================
 </script>
-<!-- === PATCH TAB KUMULATIF & CATCH-UP (KUMULATIF_V2) === -->
-<script type="module">
-  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  <script>
+(function () {
+  function parseIntSafe(str) {
+    const num = parseInt(String(str || '').replace(/[^\d-]/g, ''), 10);
+    return isNaN(num) ? 0 : num;
+  }
 
-  const fbConfigKumulatif = {
-    apiKey: "AIzaSyAAyGTFyAkfua9wazWH6FFkYYmnGFTEh4",
-    authDomain: "imunisasi-puskesmas.firebaseapp.com",
-    projectId: "imunisasi-puskesmas",
-    storageBucket: "imunisasi-puskesmas.firebasestorage.app",
-    messagingSenderId: "26448709630",
-    appId: "1:26448709630:web:b29b4ed7357b44c876a2af"
-  };
+  function countValidTableRows(containerId) {
+    const rows = document.querySelectorAll(`#${containerId} tbody tr`);
+    let count = 0;
+    rows.forEach(tr => {
+      if (tr.querySelector('td[colspan]')) return;
+      const txt = (tr.textContent || '').trim().toLowerCase();
+      if (!txt || txt.includes('memuat') || txt.includes('tidak ada') || txt.includes('belum ada')) return;
+      count++;
+    });
+    return count;
+  }
 
-  const fbApp = getApps().length ? getApp() : initializeApp(fbConfigKumulatif);
-  const dbKumulatif = getFirestore(fbApp);
-
-  const DESA_WILAYAH_LIST = [
-    "Melata", "Nanuah", "Topalan", "Batu Ampar", "Lubuk Hiju",
-    "Bukit Makmur", "Bukit Raya", "Modang Mas", "Mukti Manunggal",
-    "Sumber Jaya", "Bukit Harum", "PT. TSA", "PT. SHS"
-  ];
-
-  const SCHOOL_TO_DESA = {
-    'SD NEGERI MELATA': 'Melata', 'SD NEGERI NANUAH': 'Nanuah', 'SD NEGERI TOPALAN': 'Topalan',
-    'SD NEGERI BATU AMPAR': 'Batu Ampar', 'SD NEGERI LUBUK HIJU': 'Lubuk Hiju', 'SD NEGERI BUKIT MAKMUR': 'Bukit Makmur',
-    'SD NEGERI BUKIT RAYA': 'Bukit Raya', 'SD NEGERI MODANG MAS': 'Modang Mas', 'SD NEGERI MUKTI MANUNGGAL': 'Mukti Manunggal',
-    'SD NEGERI SUMBER JAYA': 'Sumber Jaya', 'SD NEGERI BUKIT HARUM': 'Bukit Harum', 'SD SWASTA TANJUNG SAWIT ABADI': 'PT. TSA',
-    'MIS RAUDHATUL ULUM': 'Melata', 'SMP NEGERI 1 MENTHOBI RAYA': 'Melata', 'SMP NEGERI 2 MENTHOBI RAYA': 'Batu Ampar',
-    'SMP NEGERI 3 MENTHOBI RAYA': 'Bukit Raya', 'SMP NEGERI 4 MENTHOBI RAYA': 'Mukti Manunggal',
-    'SMP NEGERI 5 MENTHOBI RAYA': 'Sumber Jaya', 'SMP NEGERI SATU ATAP 6 MENTHOBI RAYA': 'Lubuk Hiju',
-    'SMP ISLAM AT-TANWIR': 'Melata', 'MTS RAUDHATUL ULUM': 'Melata', 'SMA NEGERI 1 MENTHOBI RAYA': 'Melata',
-    'SMK NEGERI 1 MENTHOBI RAYA': 'Bukit Raya'
-  };
-
-  const CATEGORY_CONFIG = {
-    idl: {
-      title: "Capaian Kumulatif Imunisasi Dasar Lengkap (IDL — Bayi 0–11 Bulan)",
-      antigens: [
-        "HBO (<24 Jam)", "HBO (1-7 Hari)", "BCG", "OPV1", "DPT-HB-Hib1",
-        "OPV2", "PCV1", "Rotavirus1", "DPT-HB-Hib2", "OPV3", "PCV2",
-        "Rotavirus2", "DPT-HB-Hib3", "OPV4", "IPV1", "Rotavirus3",
-        "Campak Rubela-1", "IPV2", "JE"
-      ],
-      coreRequired: ["BCG", "DPT-HB-Hib1", "DPT-HB-Hib2", "DPT-HB-Hib3", "OPV1", "OPV2", "OPV3", "OPV4", "IPV1", "IPV2", "Campak Rubela-1"]
-    },
-    baduta: {
-      title: "Capaian Kumulatif Imunisasi Lanjutan Baduta (12–24 Bulan)",
-      antigens: ["PCV3", "DPT-HB-Hib4", "Campak Rubela-2"],
-      coreRequired: ["PCV3", "DPT-HB-Hib4", "Campak Rubela-2"]
-    },
-    bias: {
-      title: "Capaian Kumulatif BIAS Anak Sekolah (MR, DT, Td, HPV)",
-      antigens: ["MR", "DT", "Td", "HPV"],
-      coreRequired: ["MR", "DT", "Td", "HPV"]
-    },
-    td: {
-      title: "Capaian Kumulatif Status Td / TT Catin & Ibu Hamil",
-      antigens: ["TT1 Catin", "TT2 Catin", "TT1 Bumil", "TT2 Bumil", "TT3 Bumil", "TT4 Bumil", "TT5 Bumil"],
-      coreRequired: ["TT1 Catin", "TT2 Catin", "TT1 Bumil", "TT2 Bumil"]
+  // 1. UPDATE KARTU TAB CATCH UP
+  function syncCatchupKpiCards() {
+    const desaVal = document.getElementById('catchup_filter_desa')?.value || 'ALL';
+    const scopeEl = document.getElementById('cuKpiScopeBadge');
+    if (scopeEl) {
+      scopeEl.textContent = desaVal === 'ALL'
+        ? 'Wilayah Puskesmas Melata (Semua Desa)'
+        : `Desa ${desaVal}`;
     }
-  };
 
-  function esc(str) {
-    return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+    const c1 = parseIntSafe(document.getElementById('badgeCatchupCount1')?.textContent) || countValidTableRows('panel_bayi_container');
+    const c2 = parseIntSafe(document.getElementById('badgeCatchupCount2')?.textContent) || countValidTableRows('panel_berkesinambungan_container');
+    const c3 = parseIntSafe(document.getElementById('badgeCatchupCount3')?.textContent) || countValidTableRows('panel_baduta_container');
+    const c4 = parseIntSafe(document.getElementById('badgeCatchupCount4')?.textContent) || countValidTableRows('panel_dewasa_container');
+    const total = c1 + c2 + c3 + c4;
 
-  function normalizeDateStr(val) {
-    if (!val || val === '-') return '';
-    if (typeof val === 'object' && typeof val.toDate === 'function') {
-      return val.toDate().toISOString().slice(0, 10);
-    }
-    const s = String(val).trim();
-    let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-    if (m) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-    m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-    if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-    return s.slice(0, 10);
-  }
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('cuKpiTotalVal', total.toLocaleString('id-ID'));
+    setTxt('cuKpiBayiVal', c1.toLocaleString('id-ID'));
+    setTxt('cuKpiDoVal', c2.toLocaleString('id-ID'));
+    setTxt('cuKpiBadutaVal', c3.toLocaleString('id-ID'));
+    setTxt('cuKpiDewasaVal', c4.toLocaleString('id-ID'));
 
-  function isGivenUpToPeriod(rawDate, tahun, bulan) {
-    const dt = normalizeDateStr(rawDate);
-    if (!dt || dt.length < 7) return false;
-    const y = dt.slice(0, 4);
-    const m = dt.slice(5, 7);
-    if (tahun && tahun !== 'ALL' && y !== tahun) return false;
-    if (bulan && bulan !== 'ALL' && m > bulan) return false;
-    return true;
-  }
-
-  function getAgeMonths(tglLahir) {
-    const dt = normalizeDateStr(tglLahir);
-    if (!dt || dt.length < 10) return 0;
-    const b = new Date(dt);
-    const now = new Date();
-    if (isNaN(b.getTime())) return 0;
-    return Math.max(0, (now.getFullYear() - b.getFullYear()) * 12 + (now.getMonth() - b.getMonth()));
-  }
-
-  function getVaccineDateFromRecord(rec, vKey) {
-    const fieldKey = `vaksin_${vKey.replace(/[\s\(\)<>-]/g, '_')}`;
-    return rec[fieldKey] || (rec.vaksin && rec.vaksin[vKey]) || (rec.jenis_imunisasi === vKey ? rec.tanggal_pelayanan : null) || null;
-  }
-
-  const KUMULATIF_V2 = {
-    category: 'idl',
-    viewMode: 'card',
-    kohortData: [],
-    biasData: [],
-    targetMap: new Map(),
-    lastVillageStats: [],
-    isLoadedOnce: false,
-
-    init() {
-      document.querySelectorAll('#kv2SweepingModal [onclick*="copySweepingWa"]').forEach(el => {
-        el.style.display = 'none';
-      });
-      this.populateAntigenSelect();
-      const panel = document.getElementById('kumulatif');
-      if (panel && panel.style.display !== 'none') {
-        this.refresh();
-      }
-    },
-
-    populateAntigenSelect() {
-      const sel = document.getElementById('kv2_antigen');
-      if (!sel) return;
-      const cfg = CATEGORY_CONFIG[this.category] || CATEGORY_CONFIG.idl;
-      const prevVal = sel.value;
-      sel.innerHTML = `<option value="ALL">-- Semua Antigen Kategori --</option>` +
-        cfg.antigens.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
-      if (cfg.antigens.includes(prevVal)) sel.value = prevVal;
-    },
-
-    switchCategory(cat) {
-      if (!CATEGORY_CONFIG[cat]) return;
-      this.category = cat;
-      document.querySelectorAll('.kv2-subtab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-kv2-cat') === cat);
-      });
-      this.populateAntigenSelect();
-      const titleEl = document.getElementById('kv2SectionTitle');
-      if (titleEl) titleEl.textContent = CATEGORY_CONFIG[cat].title;
-      if (!this.isLoadedOnce) {
-        this.refresh();
+    const setBadge = (id, count, warnText, safeText) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) {
+        el.className = 'kpi-badge-status kpi-badge-warn';
+        el.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${warnText}`;
       } else {
-        this.renderAll();
+        el.className = 'kpi-badge-status kpi-badge-safe';
+        el.innerHTML = `<i class="fas fa-circle-check"></i> ${safeText}`;
       }
-    },
+    };
 
-    switchViewMode(mode) {
-      this.viewMode = mode === 'table' ? 'table' : 'card';
-      const btnCard = document.getElementById('kv2BtnViewCard');
-      const btnTable = document.getElementById('kv2BtnViewTable');
-      const boxCard = document.getElementById('kv2CardsContainer');
-      const boxTable = document.getElementById('kv2TableContainer');
-      if (btnCard) btnCard.classList.toggle('active', this.viewMode === 'card');
-      if (btnTable) btnTable.classList.toggle('active', this.viewMode === 'table');
-      if (boxCard) boxCard.style.display = this.viewMode === 'card' ? 'grid' : 'none';
-      if (boxTable) boxTable.style.display = this.viewMode === 'table' ? 'block' : 'none';
-    },
+    setBadge('cuKpiTotalBadge', total, `${total} Sasaran Perlu Tindak Lanjut`, 'Semua Sasaran Terkendali');
+    setBadge('cuKpiBayiBadge', c1, 'Perlu Sweeping Bayi', 'Lengkap Sesuai Usia');
+    setBadge('cuKpiDoBadge', c2, 'Waspada Putus Rantai', 'Tidak Ada Risiko DO');
+    setBadge('cuKpiBadutaBadge', c3, 'Kejar Booster Baduta', 'Booster Lengkap');
+    setBadge('cuKpiDewasaBadge', c4, 'Jadwalkan Td Lanjutan', 'Status T Aman');
+  }
 
-    onFilterChange() {
-      const tahun = document.getElementById('kv2_tahun')?.value || '2026';
-      const bulan = document.getElementById('kv2_bulan')?.value || 'ALL';
-      const desa = document.getElementById('kv2_desa')?.value || 'ALL';
-      const antigen = document.getElementById('kv2_antigen')?.value || 'ALL';
+  // 2. UPDATE KARTU TAB KUMULATIF
+  function syncKumulatifKpiCards() {
+    const thnSel = document.getElementById('filter_tahun');
+    const blnSel = document.getElementById('filter_bulan');
+    const katSel = document.getElementById('filter_kategori');
+    const antSel = document.getElementById('filter_antigen_spesifik');
+    const desaSel = document.getElementById('filter_desa');
 
-      const sync = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-      sync('filter_tahun', tahun);
-      sync('filter_bulan', bulan);
-      sync('filter_desa', desa);
-      sync('filter_antigen_spesifik', antigen);
+    const thnTxt = thnSel?.options[thnSel.selectedIndex]?.text || '2026';
+    const blnTxt = blnSel?.value === 'ALL' ? 'Semua Bulan' : (blnSel?.options[blnSel.selectedIndex]?.text || 'Semua Bulan');
+    const katTxt = katSel?.options[katSel.selectedIndex]?.text || 'Bayi 0 - 24 Bulan';
+    const antTxt = antSel?.value === 'ALL' ? 'Semua Antigen' : (antSel?.options[antSel.selectedIndex]?.text || 'Semua Antigen');
+    const desaTxt = desaSel?.value === 'ALL' ? 'Semua Desa' : `Desa ${desaSel?.value}`;
 
-      if (!this.isLoadedOnce) {
-        this.refresh();
+    const scopeEl = document.getElementById('kumKpiScopeBadge');
+    if (scopeEl) scopeEl.textContent = `${thnTxt} • ${blnTxt} • ${desaTxt}`;
+
+    const katValEl = document.getElementById('kumKpiKatVal');
+    const katSubEl = document.getElementById('kumKpiKatSub');
+    if (katValEl) katValEl.textContent = katTxt.replace(/\(.*?\)/g, '').trim();
+    if (katSubEl) katSubEl.textContent = `Antigen: ${antTxt}`;
+
+    const rows = document.querySelectorAll('#reviewContainer tbody tr');
+    let totalSasaran = 0;
+    let totalDosis = 0;
+    let countL = 0;
+    let countP = 0;
+    const desaSet = new Set();
+    const isBiasMode = katSel?.value === 'BIAS';
+
+    rows.forEach(tr => {
+      if (tr.querySelector('td[colspan]')) return;
+      const cells = Array.from(tr.querySelectorAll('td'));
+      if (cells.length < 4) return;
+      const rowText = (tr.textContent || '').trim().toLowerCase();
+      if (rowText.includes('memuat') || rowText.includes('tidak ada') || rowText.includes('klik hitung')) return;
+
+      totalSasaran++;
+
+      if (isBiasMode) {
+        // Pada mode BIAS, hitung jumlah sasaran/capaian numerik & nama sekolah/desa
+        const schoolOrDesa = (cells[1]?.textContent || '').trim();
+        if (schoolOrDesa) desaSet.add(schoolOrDesa);
+        const nums = cells.slice(3).map(td => parseIntSafe(td.textContent));
+        if (nums.length >= 4) {
+          countL += nums[0] || 0;
+          countP += nums[1] || 0;
+          totalDosis += (nums[2] || 0) + (nums[3] || 0);
+        }
       } else {
-        this.renderAll();
-      }
-    },
+        const givenBadges = tr.querySelectorAll('.v-given');
+        totalDosis += givenBadges.length;
 
-    loadLocalFallbackData() {
-      const map = new Map();
-      const addList = (arr) => {
-        if (!Array.isArray(arr)) return;
-        arr.forEach(item => {
-          if (!item) return;
-          const key = item.id || `${item.desa || ''}_${item.nama_anak || ''}_${item.tgl_lahir || ''}`.toLowerCase();
-          map.set(key, { ...(map.get(key) || {}), ...item });
-        });
-      };
-
-      addList(window._cachedChildrenList);
-      try { addList(JSON.parse(localStorage.getItem('pkm_cached_all_kohort') || '[]')); } catch (e) {}
-      try { addList(JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]')); } catch (e) {}
-
-      this.kohortData = Array.from(map.values());
-
-      const biasLocal = [];
-      ['bias_v2_records', 'bias_v2_data', 'pkm_bias_data', 'pkm_cached_bias'].forEach(k => {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(k) || '[]');
-          if (Array.isArray(parsed) && parsed.length > 0 && biasLocal.length === 0) {
-            biasLocal.push(...parsed);
+        cells.forEach((td, idx) => {
+          const val = (td.textContent || '').trim();
+          if (val === 'L') countL++;
+          else if (val === 'P') countP++;
+          if (idx >= 4 && idx <= 7 && val && val !== '-' && !val.includes('202') && val.length <= 20) {
+            if (/^(Melata|Nanuah|Topalan|Batu Ampar|Lubuk Hiju|Bukit Makmur|Bukit Raya|Modang Mas|Mukti Manunggal|Sumber Jaya|Bukit Harum|PT\. TSA|PT\. SHS)$/i.test(val)) {
+              desaSet.add(val);
+            }
           }
-        } catch (e) {}
-      });
-      if (biasLocal.length > 0 && this.biasData.length === 0) {
-        this.biasData = biasLocal;
-      }
-    },
-
-    async refresh(forceCloud = false) {
-      const subEl = document.getElementById('kv2SectionSubtitle');
-      if (subEl) subEl.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Menghitung capaian kumulatif &amp; daftar catch-up wilayah...`;
-
-      try {
-        this.loadLocalFallbackData();
-        if (this.kohortData.length > 0) {
-          this.renderAll();
-        }
-
-        if (navigator.onLine) {
-          const [snapKohort, snapBias, snapTarget] = await Promise.all([
-            getDocs(collection(dbKumulatif, "register_imunisasi")),
-            getDocs(collection(dbKumulatif, "laporan_bias")),
-            getDocs(collection(dbKumulatif, "target_sasaran"))
-          ]);
-
-          const cloudMap = new Map();
-          snapKohort.forEach(docSnap => {
-            const dt = docSnap.data();
-            const key = docSnap.id || `${dt.desa}_${dt.nama_anak}_${dt.tgl_lahir}`.toLowerCase();
-            cloudMap.set(key, { id: docSnap.id, ...dt });
-          });
-
-          try {
-            const offlineQ = JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]');
-            offlineQ.forEach(item => {
-              const key = item.id || `${item.desa}_${item.nama_anak}_${item.tgl_lahir}`.toLowerCase();
-              cloudMap.set(key, { ...(cloudMap.get(key) || {}), ...item });
-            });
-          } catch (e) {}
-
-          this.kohortData = Array.from(cloudMap.values());
-          window._cachedChildrenList = this.kohortData;
-          try {
-            localStorage.setItem('pkm_cached_all_kohort', JSON.stringify(this.kohortData));
-          } catch (e) {}
-
-          const biasArr = [];
-          snapBias.forEach(docSnap => biasArr.push({ id: docSnap.id, ...docSnap.data() }));
-          if (biasArr.length > 0) this.biasData = biasArr;
-
-          const tMap = new Map();
-          snapTarget.forEach(docSnap => {
-            const t = docSnap.data();
-            if (t && t.desa) {
-              tMap.set(`${t.tahun || 'ALL'}_${String(t.desa).toLowerCase()}`, t);
-            }
-          });
-          this.targetMap = tMap;
-        }
-
-        this.isLoadedOnce = true;
-        this.renderAll();
-      } catch (err) {
-        console.error("Error KUMULATIF_V2:", err);
-        if (this.kohortData.length > 0) {
-          this.renderAll();
-        } else if (subEl) {
-          subEl.innerHTML = `<span style="color:#e11d48; font-weight:700;"><i class="fas fa-exclamation-triangle"></i> Gagal memuat data: ${esc(err.message)}</span>`;
-        }
-      }
-    },
-
-    computeVillageStats() {
-      const tahun = document.getElementById('kv2_tahun')?.value || '2026';
-      const bulan = document.getElementById('kv2_bulan')?.value || 'ALL';
-      const desaFilter = document.getElementById('kv2_desa')?.value || 'ALL';
-      const antigenFilter = document.getElementById('kv2_antigen')?.value || 'ALL';
-      const cfg = CATEGORY_CONFIG[this.category];
-
-      const visibleVillages = DESA_WILAYAH_LIST.filter(d => {
-        if (typeof window.isWilayahDiizinkan === 'function' && !window.isWilayahDiizinkan(d)) return false;
-        if (desaFilter !== 'ALL' && d.toLowerCase() !== desaFilter.toLowerCase()) return false;
-        return true;
-      });
-
-      const stats = visibleVillages.map(desaName => {
-        const desaLower = desaName.toLowerCase();
-        const targetObj = this.targetMap.get(`${tahun}_${desaLower}`) || this.targetMap.get(`2026_${desaLower}`) || {};
-        const antigenCounts = {};
-        cfg.antigens.forEach(a => { antigenCounts[a] = 0; });
-
-        let denominator = 0;
-        let numerator = 0;
-        const sweepingList = [];
-
-        if (this.category === 'bias') {
-          let totalSasaranBias = 0;
-          let totalCapaianBias = 0;
-
-          this.biasData.forEach(b => {
-            const resolvedDesa = (b.desa || SCHOOL_TO_DESA[String(b.sekolah || '').toUpperCase()] || '').trim();
-            if (resolvedDesa.toLowerCase() !== desaLower) return;
-
-            const tglBias = b.tanggal_pelayanan || b.tanggal || b.tgl || (b.tahun ? `${b.tahun}-08-01` : '');
-            if (tglBias && !isGivenUpToPeriod(tglBias, tahun, bulan)) return;
-
-            const rows = Array.isArray(b.kelas_list) ? b.kelas_list
-              : Array.isArray(b.rincian) ? b.rincian
-              : [b];
-
-            rows.forEach(r => {
-              const sas = Number(r.sasaran || r.target || b.sasaran || 0);
-              const mr = Number(r.mr || r.MR || (r.jenis_vaksin === 'MR' ? (r.capaian || r.jumlah || 0) : 0));
-              const dt = Number(r.dt || r.DT || (r.jenis_vaksin === 'DT' ? (r.capaian || r.jumlah || 0) : 0));
-              const td = Number(r.td || r.Td || (r.jenis_vaksin === 'Td' ? (r.capaian || r.jumlah || 0) : 0));
-              const hpv = Number(r.hpv || r.HPV || (r.jenis_vaksin === 'HPV' ? (r.capaian || r.jumlah || 0) : 0));
-
-              antigenCounts["MR"] += mr;
-              antigenCounts["DT"] += dt;
-              antigenCounts["Td"] += td;
-              antigenCounts["HPV"] += hpv;
-
-              const capRow = antigenFilter !== 'ALL'
-                ? (Number(r[antigenFilter] || r[antigenFilter.toLowerCase()] || 0))
-                : Math.max(mr + dt + td + hpv, Number(r.capaian || r.jumlah || 0));
-
-              totalSasaranBias += sas;
-              totalCapaianBias += capRow;
-
-              const gap = Math.max(0, sas - capRow);
-              if (gap > 0) {
-                sweepingList.push({
-                  nama: `${b.sekolah || 'Sekolah'} (${r.kelas ? 'Kelas ' + r.kelas : (b.periode || 'BIAS')})`,
-                  ttl: tglBias || '-',
-                  usiaLabel: `Sasaran: ${sas} siswa`,
-                  ibu: `Tercapai: ${capRow} siswa`,
-                  alamat: desaName,
-                  missing: [`Belum tercapai: ${gap} siswa`]
-                });
-              }
-            });
-          });
-
-          denominator = totalSasaranBias > 0 ? totalSasaranBias : (Number(targetObj.target_bias) || 0);
-          numerator = antigenFilter !== 'ALL' ? antigenCounts[antigenFilter] : totalCapaianBias;
-        } else {
-          const isDewasaCat = this.category === 'td';
-          const recordsInDesa = this.kohortData.filter(rec => {
-            if (!rec.desa || rec.desa.toLowerCase() !== desaLower) return false;
-            const isDewasaRec = rec.peran === 'Catin' || rec.peran === 'Bumil';
-            return isDewasaCat ? isDewasaRec : !isDewasaRec;
-          });
-
-          recordsInDesa.forEach(rec => {
-            const ageMo = getAgeMonths(rec.tgl_lahir);
-            if (this.category === 'baduta' && ageMo < 12) return;
-
-            denominator++;
-            const missingAntigens = [];
-
-            cfg.antigens.forEach(aKey => {
-              const vDate = getVaccineDateFromRecord(rec, aKey);
-              if (isGivenUpToPeriod(vDate, tahun, bulan)) {
-                antigenCounts[aKey]++;
-              } else if (cfg.coreRequired.includes(aKey)) {
-                if (this.category === 'baduta' && (aKey === 'DPT-HB-Hib4' || aKey === 'Campak Rubela-2') && ageMo < 18) {
-                  return;
-                }
-                if (this.category === 'td') {
-                  if (rec.peran === 'Catin' && aKey.includes('Catin')) missingAntigens.push(aKey);
-                  if (rec.peran === 'Bumil' && aKey.includes('Bumil')) missingAntigens.push(aKey);
-                } else {
-                  missingAntigens.push(aKey);
-                }
-              }
-            });
-
-            if (antigenFilter !== 'ALL') {
-              const vDateSpec = getVaccineDateFromRecord(rec, antigenFilter);
-              if (isGivenUpToPeriod(vDateSpec, tahun, bulan)) numerator++;
-            } else if (this.category === 'idl') {
-              const hasHb0 = isGivenUpToPeriod(getVaccineDateFromRecord(rec, "HBO (<24 Jam)"), tahun, bulan) ||
-                             isGivenUpToPeriod(getVaccineDateFromRecord(rec, "HBO (1-7 Hari)"), tahun, bulan);
-              const hasAllCore = hasHb0 && cfg.coreRequired.every(k => isGivenUpToPeriod(getVaccineDateFromRecord(rec, k), tahun, bulan));
-              if (hasAllCore) numerator++;
-            } else if (this.category === 'baduta') {
-              const hasAllBaduta = cfg.coreRequired.every(k => isGivenUpToPeriod(getVaccineDateFromRecord(rec, k), tahun, bulan));
-              if (hasAllBaduta) numerator++;
-            } else {
-              const hasAnyTt = cfg.antigens.some(k => isGivenUpToPeriod(getVaccineDateFromRecord(rec, k), tahun, bulan));
-              if (hasAnyTt) numerator++;
-            }
-
-            if (missingAntigens.length > 0) {
-              sweepingList.push({
-                nama: rec.nama_anak || '-',
-                ttl: rec.tgl_lahir || '-',
-                usiaLabel: isDewasaCat ? (rec.peran || 'Catin/Bumil') : `${ageMo} Bulan`,
-                ibu: rec.nama_ibu || '-',
-                alamat: rec.alamat_rt || '-',
-                missing: missingAntigens
-              });
-            }
-          });
-
-          if (this.category === 'idl' && Number(targetObj.target_bayi) > 0) {
-            denominator = Math.max(denominator, Number(targetObj.target_bayi));
-          } else if (this.category === 'baduta' && Number(targetObj.target_baduta) > 0) {
-            denominator = Math.max(denominator, Number(targetObj.target_baduta));
-          }
-        }
-
-        const pct = denominator > 0 ? Math.min(100, (numerator / denominator) * 100) : 0;
-        const status = pct >= 95 ? 'green' : (pct >= 80 ? 'amber' : 'rose');
-
-        return {
-          desa: desaName,
-          denominator,
-          numerator,
-          pct,
-          status,
-          antigenCounts,
-          sweepingList
-        };
-      });
-
-      this.lastVillageStats = stats;
-      return stats;
-    },
-
-    renderAll() {
-      const stats = this.computeVillageStats();
-      const tahun = document.getElementById('kv2_tahun')?.value || '2026';
-      const bulanEl = document.getElementById('kv2_bulan');
-      const bulanLabel = bulanEl ? bulanEl.options[bulanEl.selectedIndex].text : 'Semua Bulan';
-      const antigenFilter = document.getElementById('kv2_antigen')?.value || 'ALL';
-
-      const totalDenom = stats.reduce((s, x) => s + x.denominator, 0);
-      const totalNumer = stats.reduce((s, x) => s + x.numerator, 0);
-      const avgPct = totalDenom > 0 ? ((totalNumer / totalDenom) * 100) : 0;
-      const uciCount = stats.filter(x => x.pct >= 95).length;
-      const totalSweeping = stats.reduce((s, x) => s + x.sweepingList.length, 0);
-
-      const subEl = document.getElementById('kv2SectionSubtitle');
-      if (subEl) {
-        subEl.innerHTML = `Periode: <strong>Tahun ${esc(tahun)}</strong> &bull; <strong>${esc(bulanLabel)}</strong> &bull; Filter: <strong>${esc(antigenFilter === 'ALL' ? 'Semua Antigen' : antigenFilter)}</strong> (${stats.length} wilayah)`;
-      }
-
-      const kpiContainer = document.getElementById('kv2KpiContainer');
-      if (kpiContainer) {
-        kpiContainer.innerHTML = `
-          <div class="kv2-kpi-card">
-            <div class="kv2-kpi-title">TOTAL SASARAN / KOHORT</div>
-            <div class="kv2-kpi-value" style="color:var(--accent);">${totalDenom.toLocaleString('id-ID')}</div>
-            <div class="kv2-kpi-sub">Pada ${stats.length} wilayah terpilih</div>
-          </div>
-          <div class="kv2-kpi-card">
-            <div class="kv2-kpi-title">CAPAIAN KUMULATIF</div>
-            <div class="kv2-kpi-value" style="color:${avgPct >= 95 ? '#059669' : (avgPct >= 80 ? '#d97706' : '#e11d48')};">${avgPct.toFixed(1)}%</div>
-            <div class="kv2-kpi-sub">${totalNumer.toLocaleString('id-ID')} dari ${totalDenom.toLocaleString('id-ID')} sasaran</div>
-          </div>
-          <div class="kv2-kpi-card">
-            <div class="kv2-kpi-title">WILAYAH CAPAI UCI (&ge;95%)</div>
-            <div class="kv2-kpi-value" style="color:#059669;">${uciCount} / ${stats.length}</div>
-            <div class="kv2-kpi-sub">Target Nasional UCI &ge; 95%</div>
-          </div>
-          <div class="kv2-kpi-card">
-            <div class="kv2-kpi-title">PERLU SWEEPING / CATCH-UP</div>
-            <div class="kv2-kpi-value" style="color:#e11d48;">${totalSweeping.toLocaleString('id-ID')}</div>
-            <div class="kv2-kpi-sub">Sasaran belum lengkap antigen</div>
-          </div>
-        `;
-      }
-
-      this.renderCards(stats);
-      this.renderTable(stats);
-    },
-
-    renderCards(stats) {
-      const container = document.getElementById('kv2CardsContainer');
-      if (!container) return;
-
-      if (stats.length === 0) {
-        container.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Tidak ada data wilayah yang sesuai filter.</div>`;
-        return;
-      }
-
-      const cfg = CATEGORY_CONFIG[this.category];
-
-      container.innerHTML = stats.map(st => {
-        const badgeText = st.status === 'green' ? 'UCI Tercapai' : (st.status === 'amber' ? 'Mendekati' : 'Perlu Sweeping');
-        const gapCount = st.sweepingList.length;
-
-        const tilesHtml = cfg.antigens.map(aKey => {
-          const val = st.antigenCounts[aKey] || 0;
-          const aPct = st.denominator > 0 ? Math.min(100, (val / st.denominator) * 100) : 0;
-          const tCls = aPct >= 95 ? 'green' : (aPct >= 80 ? 'amber' : 'rose');
-          return `
-            <div class="kv2-antigen-tile ${aPct < 80 ? 'tile-low' : ''}">
-              <div class="kv2-antigen-name" title="${esc(aKey)}">${esc(aKey)}</div>
-              <div class="kv2-antigen-stats">
-                <span class="kv2-antigen-count">${val}</span>
-                <span class="kv2-antigen-pct ${tCls}">${aPct.toFixed(0)}%</span>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="kv2-village-card status-${st.status}">
-            <div class="kv2-card-body">
-              <div class="kv2-card-top">
-                <div>
-                  <h4 class="kv2-village-name">${esc(st.desa)}</h4>
-                  <div class="kv2-village-meta">Capaian: <strong>${st.numerator}</strong> / ${st.denominator} sasaran</div>
-                </div>
-                <span class="kv2-status-badge ${st.status}">${badgeText}</span>
-              </div>
-
-              <div class="kv2-metric-hero">
-                <div class="kv2-metric-row">
-                  <span style="font-size:0.75rem; font-weight:700; color:var(--text-sec);">Persentase Kumulatif</span>
-                  <span class="kv2-metric-pct ${st.status}">${st.pct.toFixed(1)}%</span>
-                </div>
-                <div class="kv2-progress-track">
-                  <div class="kv2-progress-fill ${st.status}" style="width:${st.pct.toFixed(1)}%;"></div>
-                </div>
-              </div>
-
-              <div class="kv2-antigen-grid">
-                ${tilesHtml}
-              </div>
-            </div>
-
-            <div class="kv2-card-footer">
-              <span class="kv2-do-pill ${gapCount > 0 ? 'has-gap' : 'no-gap'}">
-                ${gapCount > 0 ? `${gapCount} Sasaran Belum Lengkap` : 'Lengkap / Tidak Ada Gap'}
-              </span>
-              <button type="button" class="btn btn-primary" data-desa="${esc(st.desa)}" onclick="KUMULATIF_V2.openSweepingModal(this.getAttribute('data-desa'))" style="padding:5px 11px; font-size:0.75rem;">
-                <i class="fas fa-list-ul"></i> Detail Catch-Up
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    },
-
-    renderTable(stats) {
-      const container = document.getElementById('kv2TableContainer');
-      if (!container) return;
-      const cfg = CATEGORY_CONFIG[this.category];
-
-      const headCols = cfg.antigens.map(a => `<th>${esc(a)}</th>`).join('');
-      const bodyRows = stats.map((st, i) => {
-        const valCols = cfg.antigens.map(a => `<td><strong>${st.antigenCounts[a] || 0}</strong></td>`).join('');
-        return `
-          <tr>
-            <td class="sticky-col-0">${i + 1}</td>
-            <td class="sticky-col-1">${esc(st.desa)}</td>
-            <td><strong>${st.denominator}</strong></td>
-            <td><strong style="color:var(--success);">${st.numerator}</strong></td>
-            <td><strong style="color:var(--primary);">${st.pct.toFixed(1)}%</strong></td>
-            ${valCols}
-            <td><span class="badge-urgent">${st.sweepingList.length}</span></td>
-          </tr>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        <div class="table-container" style="margin-top:0;">
-          <table class="kohort-table">
-            <thead>
-              <tr>
-                <th class="sticky-col-0">No</th>
-                <th class="sticky-col-1">Desa / Wilayah</th>
-                <th>Sasaran</th>
-                <th>Lengkap</th>
-                <th>Capaian (%)</th>
-                ${headCols}
-                <th>Catch-Up</th>
-              </tr>
-            </thead>
-            <tbody>${bodyRows}</tbody>
-          </table>
-        </div>
-      `;
-    },
-
-    openSweepingModal(desaName) {
-      const st = this.lastVillageStats.find(x => x.desa.toLowerCase() === String(desaName || '').toLowerCase());
-      const modal = document.getElementById('kv2SweepingModal');
-      const title = document.getElementById('kv2SweepingTitle');
-      const body = document.getElementById('kv2SweepingBody');
-      if (!modal || !body) return;
-
-      if (title) title.textContent = `Daftar Catch-Up & Sweeping — ${desaName}`;
-
-      if (!st || st.sweepingList.length === 0) {
-        body.innerHTML = `<div style="text-align:center; padding:24px; color:#059669; font-weight:700;"><i class="fas fa-check-circle fa-2x"></i><p>Seluruh sasaran pada kategori ini di ${esc(desaName)} sudah lengkap!</p></div>`;
-      } else {
-        body.innerHTML = st.sweepingList.map((item, idx) => `
-          <div class="kv2-sweeping-item">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-              <div>
-                <strong style="color:var(--accent); font-size:0.9rem;">${idx + 1}. ${esc(item.nama)}</strong>
-                <div style="font-size:0.75rem; color:var(--muted);">Lahir: ${esc(item.ttl)} (${esc(item.usiaLabel)}) &bull; Ortu/Ket: ${esc(item.ibu)} &bull; ${esc(item.alamat)}</div>
-              </div>
-            </div>
-            <div style="margin-top:6px;">
-              ${item.missing.map(m => `<span class="kv2-missing-tag">${esc(m)}</span>`).join('')}
-            </div>
-          </div>
-        `).join('');
-      }
-
-      modal.style.display = 'flex';
-    },
-
-    downloadExcel() {
-      if (typeof XLSX === 'undefined') {
-        return alert("Library Excel belum siap. Pastikan koneksi internet aktif saat memuat halaman.");
-      }
-      const stats = this.lastVillageStats.length ? this.lastVillageStats : this.computeVillageStats();
-      const cfg = CATEGORY_CONFIG[this.category];
-      const tahun = document.getElementById('kv2_tahun')?.value || '2026';
-
-      const rekapRows = stats.map((st, idx) => {
-        const row = {
-          No: idx + 1,
-          Wilayah_Desa: st.desa,
-          Sasaran: st.denominator,
-          Tercapai_Lengkap: st.numerator,
-          Persentase_Capaian: Number(st.pct.toFixed(1)),
-          Belum_Lengkap_CatchUp: st.sweepingList.length
-        };
-        cfg.antigens.forEach(a => { row[a] = st.antigenCounts[a] || 0; });
-        return row;
-      });
-
-      const sweepingRows = [];
-      stats.forEach(st => {
-        st.sweepingList.forEach(item => {
-          sweepingRows.push({
-            Desa: st.desa,
-            Nama_Sasaran: item.nama,
-            Tanggal_Lahir: item.ttl,
-            Usia_Kategori: item.usiaLabel,
-            Orang_Tua_Ket: item.ibu,
-            Alamat: item.alamat,
-            Antigen_Belum_Diberikan: item.missing.join(', ')
-          });
         });
-      });
+      }
+    });
 
-      const wb = XLSX.utils.book_new();
-      const ws1 = XLSX.utils.json_to_sheet(rekapRows);
-      const ws2 = XLSX.utils.json_to_sheet(sweepingRows.length ? sweepingRows : [{ Info: "Semua sasaran sudah lengkap" }]);
-      XLSX.utils.book_append_sheet(wb, ws1, "Rekap_Kumulatif");
-      XLSX.utils.book_append_sheet(wb, ws2, "Daftar_Sweeping");
-      XLSX.writeFile(wb, `Kumulatif_CatchUp_${this.category.toUpperCase()}_${tahun}.xlsx`);
-    }
-  };
+    const badgeTotal = parseIntSafe(document.getElementById('badgeKumulatifCount')?.textContent);
+    if (totalSasaran === 0 && badgeTotal > 0) totalSasaran = badgeTotal;
 
-  window.KUMULATIF_V2 = KUMULATIF_V2;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => KUMULATIF_V2.init());
-  } else {
-    KUMULATIF_V2.init();
+    const avgDosis = totalSasaran > 0 ? (totalDosis / totalSasaran).toFixed(1) : '0.0';
+    const totalGender = countL + countP;
+    const pctL = totalGender > 0 ? Math.round((countL / totalGender) * 100) : 0;
+    const pctP = totalGender > 0 ? (100 - pctL) : 0;
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('kumKpiSasaranVal', totalSasaran.toLocaleString('id-ID'));
+    setTxt('kumKpiSasaranSub', totalSasaran > 0 ? `Tercatat pada filter ${desaTxt}` : 'Belum ada data sesuai filter');
+    setTxt('kumKpiDosisVal', totalDosis.toLocaleString('id-ID'));
+    setTxt('kumKpiDosisSub', isBiasMode ? 'Total siswa terimunisasi BIAS' : `Rata-rata ${avgDosis} dosis per sasaran`);
+    setTxt('kumKpiGenderVal', `${countL} : ${countP}`);
+    setTxt('kumKpiGenderSub', `Laki-laki: ${pctL}% | Perempuan: ${pctP}%`);
+    setTxt('kumKpiDesaVal', desaSet.size.toLocaleString('id-ID'));
+    setTxt('kumKpiDesaSub', desaSet.size > 0 ? Array.from(desaSet).slice(0, 3).join(', ') + (desaSet.size > 3 ? '...' : '') : 'Menunggu kalkulasi tabel');
   }
-</script>  
+
+  // 3. UPDATE KARTU TAB CAPAIAN
+  function syncCapaianKpiCards() {
+    const thnSel = document.getElementById('cap_filter_tahun');
+    const blnSel = document.getElementById('cap_filter_bulan');
+    const thnTxt = thnSel?.value || '2026';
+    const blnTxt = blnSel?.value === 'ALL' ? 'Semua Bulan (Tahunan)' : (blnSel?.options[blnSel.selectedIndex]?.text || 'Semua Bulan');
+
+    const scopeEl = document.getElementById('capKpiScopeBadge');
+    if (scopeEl) scopeEl.textContent = `Tahun ${thnTxt} • ${blnTxt}`;
+
+    // A. Dosis Bayi & Baduta dari tabel #containerCapaianBayiBaduta
+    let sumExactDosis = 0;
+    let sumKumDosis = 0;
+    document.querySelectorAll('#containerCapaianBayiBaduta tbody tr').forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length >= 8) {
+        sumExactDosis += parseIntSafe(tds[4].textContent);
+        sumKumDosis += parseIntSafe(tds[7].textContent);
+      }
+    });
+    const dosisEl = document.getElementById('capKpiDosisVal');
+    const dosisSubEl = document.getElementById('capKpiDosisSub');
+    if (dosisEl) dosisEl.textContent = sumKumDosis.toLocaleString('id-ID');
+    if (dosisSubEl) dosisSubEl.textContent = `Bulan terpilih: ${sumExactDosis.toLocaleString('id-ID')} dosis`;
+
+    // B. IDL & Kelengkapan Target Desa dari #containerTabelIDL
+    const idlFootCells = document.querySelectorAll('#containerTabelIDL tfoot tr td');
+    let idlPctText = (document.getElementById('badgeCapaianCount2')?.textContent || '0.0%').trim();
+    let idlSubText = 'Kohort 9–11 bln dalam wilayah';
+    let kejarCount = 0;
+
+    if (idlFootCells.length >= 9) {
+      const kohortIdl = parseIntSafe(idlFootCells[2].textContent);
+      const idlDalamMatch = (idlFootCells[5].textContent || '').match(/\((\d+)\s*dlm\)/i);
+      const idlDalam = idlDalamMatch ? parseIntSafe(idlDalamMatch[1]) : parseIntSafe(idlFootCells[5].textContent);
+      idlPctText = (idlFootCells[6].textContent || idlPctText).trim();
+      kejarCount = parseIntSafe(idlFootCells[8].textContent);
+      idlSubText = `${idlDalam} dari ${kohortIdl} bayi dalam wilayah`;
+    }
+
+    const idlNum = parseFloat(idlPctText.replace('%', '')) || 0;
+    const idlValEl = document.getElementById('capKpiIdlVal');
+    const idlSubEl = document.getElementById('capKpiIdlSub');
+    const idlBarEl = document.getElementById('capKpiIdlBar');
+    const idlBadgeEl = document.getElementById('capKpiIdlBadge');
+    if (idlValEl) idlValEl.textContent = idlPctText;
+    if (idlSubEl) idlSubEl.textContent = idlSubText;
+    if (idlBarEl) idlBarEl.style.width = `${Math.min(100, Math.max(0, idlNum))}%`;
+    if (idlBadgeEl) {
+      if (idlNum >= 95) {
+        idlBadgeEl.className = 'kpi-badge-status kpi-badge-safe';
+        idlBadgeEl.innerHTML = '<i class="fas fa-circle-check"></i> Mencapai Target (&ge;95%)';
+      } else {
+        idlBadgeEl.className = 'kpi-badge-status kpi-badge-warn';
+        idlBadgeEl.innerHTML = `<i class="fas fa-arrow-trend-up"></i> Kurang ${(95 - idlNum).toFixed(1)}% ke Target 95%`;
+      }
+    }
+
+    const kejarEl = document.getElementById('capKpiKejarVal');
+    if (kejarEl) kejarEl.textContent = kejarCount.toLocaleString('id-ID');
+
+    // Hitung kelengkapan target 11 desa dalam wilayah
+    let desaTargetTerisi = 0;
+    let totalTargetBayi = 0;
+    document.querySelectorAll('#containerTabelIDL tbody tr').forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length >= 4 && (tds[0].textContent || '').trim() === 'Dalam Wilayah') {
+        const tgt = parseIntSafe(tds[2].textContent);
+        if (tgt > 0) {
+          desaTargetTerisi++;
+          totalTargetBayi += tgt;
+        }
+      }
+    });
+    const tgtValEl = document.getElementById('capKpiTargetDesaVal');
+    const tgtSubEl = document.getElementById('capKpiTargetDesaSub');
+    const tgtBadgeEl = document.getElementById('capKpiTargetBadge');
+    if (tgtValEl) tgtValEl.textContent = `${desaTargetTerisi} / 11`;
+    if (tgtSubEl) tgtSubEl.textContent = `Total target bayi: ${totalTargetBayi.toLocaleString('id-ID')} anak`;
+    if (tgtBadgeEl) {
+      if (desaTargetTerisi === 11) {
+        tgtBadgeEl.className = 'kpi-badge-status kpi-badge-safe';
+        tgtBadgeEl.innerHTML = '<i class="fas fa-circle-check"></i> Target 11 Desa Lengkap';
+      } else {
+        tgtBadgeEl.className = 'kpi-badge-status kpi-badge-warn';
+        tgtBadgeEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${11 - desaTargetTerisi} Desa Belum Diisi`;
+      }
+    }
+
+    // C. IBL dari #containerTabelIBL
+    const iblFootCells = document.querySelectorAll('#containerTabelIBL tfoot tr td');
+    let iblPctText = (document.getElementById('badgeCapaianCount2b')?.textContent || '0.0%').trim();
+    let iblSubText = 'Kohort 18–23 bln dalam wilayah';
+    if (iblFootCells.length >= 7) {
+      const kohortIbl = parseIntSafe(iblFootCells[2].textContent);
+      const iblDalamMatch = (iblFootCells[5].textContent || '').match(/\((\d+)\s*dlm\)/i);
+      const iblDalam = iblDalamMatch ? parseIntSafe(iblDalamMatch[1]) : parseIntSafe(iblFootCells[5].textContent);
+      iblPctText = (iblFootCells[6].textContent || iblPctText).trim();
+      iblSubText = `${iblDalam} dari ${kohortIbl} baduta dalam wilayah`;
+    }
+    const iblNum = parseFloat(iblPctText.replace('%', '')) || 0;
+    const iblValEl = document.getElementById('capKpiIblVal');
+    const iblSubEl = document.getElementById('capKpiIblSub');
+    const iblBarEl = document.getElementById('capKpiIblBar');
+    if (iblValEl) iblValEl.textContent = iblPctText;
+    if (iblSubEl) iblSubEl.textContent = iblSubText;
+    if (iblBarEl) iblBarEl.style.width = `${Math.min(100, Math.max(0, iblNum))}%`;
+
+    // D. BIAS dari #containerCapaianBIAS
+    let biasSasTotal = 0;
+    let biasKumTotal = 0;
+    document.querySelectorAll('#containerCapaianBIAS tbody tr').forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length >= 12) {
+        biasSasTotal += parseIntSafe(tds[3].textContent);
+        biasKumTotal += parseIntSafe(tds[10].textContent);
+      }
+    });
+    const biasPct = biasSasTotal > 0 ? ((biasKumTotal / biasSasTotal) * 100).toFixed(1) : '0.0';
+    const biasValEl = document.getElementById('capKpiBiasVal');
+    const biasSubEl = document.getElementById('capKpiBiasSub');
+    const biasBarEl = document.getElementById('capKpiBiasBar');
+    if (biasValEl) biasValEl.textContent = `${biasPct}%`;
+    if (biasSubEl) biasSubEl.textContent = `${biasKumTotal.toLocaleString('id-ID')} dari ${biasSasTotal.toLocaleString('id-ID')} sasaran siswa`;
+    if (biasBarEl) biasBarEl.style.width = `${Math.min(100, Math.max(0, parseFloat(biasPct)))}%`;
+  }
+
+  // Pantau perubahan DOM hasil render tabel & badge secara otomatis
+  document.addEventListener('DOMContentLoaded', () => {
+    const observeTargets = [
+      { ids: ['panel_bayi_container', 'panel_berkesinambungan_container', 'panel_baduta_container', 'panel_dewasa_container', 'badgeCatchupCount1', 'badgeCatchupCount4'], fn: syncCatchupKpiCards },
+      { ids: ['reviewContainer', 'badgeKumulatifCount'], fn: syncKumulatifKpiCards },
+      { ids: ['containerCapaianBayiBaduta', 'containerTabelIDL', 'containerTabelIBL', 'containerCapaianBIAS', 'badgeCapaianCount2'], fn: syncCapaianKpiCards }
+    ];
+
+    observeTargets.forEach(group => {
+      const observer = new MutationObserver(() => group.fn());
+      group.ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el, { childList: true, subtree: true, characterData: true });
+      });
+    });
+
+    // Jalankan sinkronisasi awal saat tab diklik
+    document.querySelectorAll('.app-nav-tabs .tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        setTimeout(() => {
+          syncCatchupKpiCards();
+          syncKumulatifKpiCards();
+          syncCapaianKpiCards();
+        }, 350);
+      });
+    });
+  });
+})();
+</script>
+<!-- === AKHIR PATCH JS TAB 2 / BIAS V2 === -->
 </body>
 </html>

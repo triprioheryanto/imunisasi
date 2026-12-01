@@ -2777,6 +2777,56 @@
         </div>
 
         <div class="actions">
+          /**
+ * Menghitung lebar kolom ExcelJS secara presisi sesuai isi sel
+ * Mengabaikan baris kop/judul di atas header tabel & membatasi pengaruh header panjang
+ */
+function fitWorksheetColumns(ws, {
+    headerRow = 6,
+    minWidth = 5,
+    maxWidth = 32,
+    padding = 2,
+    fixedWidths = {}
+} = {}) {
+    ws.columns.forEach((col, idx) => {
+        const colNum = idx + 1;
+        if (fixedWidths[colNum]) {
+            col.width = fixedWidths[colNum];
+            return;
+        }
+
+        let bestWidth = minWidth;
+        col.eachCell({ includeEmpty: false }, (cell, rowNum) => {
+            // Abaikan baris kop/metadata di atas header tabel
+            if (rowNum < headerRow) return;
+            // Abaikan sel gabungan horizontal selain sel induknya
+            if (cell.isMerged && cell.master && cell.master.col !== colNum) return;
+
+            let raw = cell.value;
+            let text = '';
+            if (raw === null || raw === undefined) {
+                text = '';
+            } else if (typeof raw === 'object' && raw.richText) {
+                text = raw.richText.map(part => part.text).join('');
+            } else if (typeof raw === 'object' && raw.result !== undefined) {
+                text = String(raw.result);
+            } else {
+                text = String(raw);
+            }
+
+            const lines = text.split(/\r?\n/);
+            const longest = lines.reduce((max, line) => Math.max(max, line.length), 0);
+
+            // Pada baris header, batasi pengaruh panjang teks agar header bisa wrap ke 2 baris
+            const effectiveLen = (rowNum === headerRow) ? Math.min(longest, 14) : longest;
+            if (effectiveLen > bestWidth) {
+                bestWidth = effectiveLen;
+            }
+        });
+
+        col.width = Math.min(Math.max(bestWidth + padding, minWidth), maxWidth);
+    });
+}
           <button class="btn btn-primary" id="btnApplyCatchUp"><i class="fas fa-calculator"></i> Analisis Catch Up</button>
           <button class="btn btn-success" id="btnDownloadCatchUpExcel"><i class="fas fa-file-excel"></i> Download Excel (.xlsx)</button>
         </div>
@@ -9951,68 +10001,199 @@ let catchUpDataLoadedForDesa = null;
       }
     }
     async function downloadCatchUpExcel() {
-      const desaSel = document.getElementById('catchup_filter_desa').value;
-      const today = new Date();
-      try {
-        const snap = await getDocs(collection(db, COL_KOHORT));
-        const excelData = [["No", "Kategori Panel", "Desa", "Nama Sasaran", "Usia (Bulan)", "Orang Tua / Suami", "WhatsApp", "Alamat / RT", "Status Catch Up", "Keterangan Dosis"]];
-        let idx = 1;
+    // Ambil sumber data catch up yang sedang aktif/terfilter di halaman
+    const rawData = (typeof currentCatchUpList !== 'undefined' && Array.isArray(currentCatchUpList))
+        ? currentCatchUpList
+        : (typeof filteredCatchUpData !== 'undefined' ? filteredCatchUpData : []);
 
-        snap.forEach(docSnap => {
-          const d = docSnap.data();
-          const matchDesa = (desaSel === 'ALL' || (d.desa && d.desa.toLowerCase() === desaSel.toLowerCase()));
-          if (!matchDesa) return;
-          const ageMonths = getAgeInMonths(d.tgl_lahir);
-          const getVal = (vk) => d[`vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`] || (d.jenis_imunisasi === vk ? d.tanggal_pelayanan : null);
-
-          if (ageMonths < 12 && d.peran !== 'Catin' && d.peran !== 'Bumil') {
-            const hasHb0 = getVal("HBO (<24 Jam)") || getVal("HBO (1-7 Hari)");
-            const missingBayi = [];
-            if (!hasHb0 && ageMonths >= 1) missingBayi.push("HBO");
-            if (!getVal("BCG") && ageMonths >= 1) missingBayi.push("BCG");
-            if (!getVal("DPT-HB-Hib1") && ageMonths >= 2) missingBayi.push("DPT1");
-            if (!getVal("Campak Rubela-1") && ageMonths >= 9) missingBayi.push("MR1");
-            if (!getVal("PCV1") && ageMonths >= 2) missingBayi.push("PCV1");
-            if (ageMonths < 7 && !getVal("Rotavirus1") && ageMonths >= 2) missingBayi.push("RV1");
-            if (missingBayi.length > 0) {
-              excelData.push([idx++, "Bayi < 1 Tahun", d.desa, d.nama_anak, ageMonths, d.nama_ibu, d.wa_anak || '-', d.alamat_rt, "Menunggak Imunisasi", missingBayi.join(', ')]);
-            }
-          }
-
-          if (ageMonths >= 18 && ageMonths <= 36 && d.peran !== 'Catin' && d.peran !== 'Bumil') {
-            const dpt3Val = getVal("DPT-HB-Hib3"), dpt4Val = getVal("DPT-HB-Hib4");
-            const mr1Val = getVal("Campak Rubela-1"), mr2Val = getVal("Campak Rubela-2");
-            const needsBooster = [];
-            if (dpt3Val && !dpt4Val) {
-              const m = Math.floor((today - new Date(dpt3Val)) / (1000 * 60 * 60 * 24 * 30.4375));
-              if (m >= 12) needsBooster.push(`DPT4 (${m} bln pasca DPT3)`);
-            }
-            if (mr1Val && !mr2Val) {
-              const m = Math.floor((today - new Date(mr1Val)) / (1000 * 60 * 60 * 24 * 30.4375));
-              if (m >= 12) needsBooster.push(`MR2 (${m} bln pasca MR1)`);
-            }
-            if (needsBooster.length > 0) {
-              excelData.push([idx++, "Anak 18 Bln - 3 Thn", d.desa, d.nama_anak, ageMonths, d.nama_ibu, d.wa_anak || '-', d.alamat_rt, ageMonths > 24 ? "Mendesak (>2 Thn)" : "Booster Pasca 1 Thn", needsBooster.join(' & ')]);
-            }
-          }
-        });
-
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(excelData);
-        ws['!cols'] = excelData[0].map((_, colIdx) => {
-          let maxLen = 10;
-          excelData.forEach(row => {
-            const val = row[colIdx] ? String(row[colIdx]) : '';
-            if (val.length > maxLen) maxLen = val.length;
-          });
-          return { wch: maxLen + 3 };
-        });
-        XLSX.utils.book_append_sheet(wb, ws, "Laporan Catch Up");
-        XLSX.writeFile(wb, `Laporan_CatchUp_Puskesmas_${desaSel}_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      } catch (err) {
-        alert("Gagal Download Catch Up: " + err.message);
-      }
+    if (!rawData || rawData.length === 0) {
+        alert('Tidak ada data sasaran Catch Up / Sweeping untuk diekspor.');
+        return;
     }
+
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'Sistem Register Imunisasi';
+    wb.created = new Date();
+
+    const ws = wb.addWorksheet('Daftar_CatchUp_Sweeping', {
+        pageSetup: {
+            paperSize: 9, // A4
+            orientation: 'landscape',
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0
+        }
+    });
+
+    // Identitas Faskes & Filter Aktif
+    const namaFaskes = (typeof currentFaskesName !== 'undefined' && currentFaskesName)
+        ? currentFaskesName.toUpperCase()
+        : 'PUSKESMAS MELATA';
+    const filterDesa = document.getElementById('catchUpDesaFilter')?.value || 'Semua Desa';
+    const filterKategori = document.getElementById('catchUpCategoryFilter')?.value || 'Semua Kategori';
+    const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+    // --- KOP LAPORAN (Baris 1-4) ---
+    ws.mergeCells('A1:L1');
+    const titleCell = ws.getCell('A1');
+    titleCell.value = `DAFTAR SASARAN CATCH UP / SWEEPING IMUNISASI KEJAR — ${namaFaskes}`;
+    titleCell.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+    titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F766E' } }; // Teal gelap tema Kumulatif
+    titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+    ws.getRow(1).height = 28;
+
+    ws.mergeCells('A2:L2');
+    const subCell = ws.getCell('A2');
+    subCell.value = `Wilayah: ${filterDesa}   |   Kategori: ${filterKategori}   |   Total Sasaran Kejar: ${rawData.length} Anak   |   Dicetak: ${tglCetak}`;
+    subCell.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF134E4A' } };
+    subCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCCFBF1' } };
+    subCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+    ws.getRow(2).height = 20;
+
+    ws.addRow([]); // Baris 3 pemisah
+    ws.getRow(3).height = 8;
+
+    // --- HEADER TABEL UTAMA (Baris 4) ---
+    const headers = [
+        'No',
+        'Nama Anak',
+        'Desa / Kel',
+        'Posyandu',
+        'JK',
+        'Tgl Lahir',
+        'Usia (Bln)',
+        'Nama Ibu / Ortu',
+        'Kategori',
+        'Status Kejar',
+        'Vaksin Belum / Tertunda',
+        'Jml'
+    ];
+
+    const HEADER_ROW_NUM = 4;
+    const headerRow = ws.getRow(HEADER_ROW_NUM);
+    headerRow.values = headers;
+    headerRow.height = 26;
+
+    headerRow.eachCell((cell) => {
+        cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF115E59' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+        cell.border = {
+            top: { style: 'thin', color: { argb: 'FF0F766E' } },
+            bottom: { style: 'medium', color: { argb: 'FF0F766E' } },
+            left: { style: 'thin', color: { argb: 'FF2DD4BF' } },
+            right: { style: 'thin', color: { argb: 'FF2DD4BF' } }
+        };
+    });
+
+    // --- ISI DATA SASARAN (Mulai Baris 5) ---
+    rawData.forEach((item, index) => {
+        const vaksinList = Array.isArray(item.missingVaccines)
+            ? item.missingVaccines
+            : (Array.isArray(item.vaksinTertunda) ? item.vaksinTertunda : (item.kurang ? [item.kurang] : []));
+
+        const vaksinText = vaksinList.length > 0 ? vaksinList.join(', ') : (item.keterangan || '-');
+        const jmlTertunda = vaksinList.length || Number(item.jumlahTertunda || 0);
+        const statusText = item.statusLabel || item.status || (jmlTertunda > 0 ? 'Perlu Sweeping' : 'Lengkap');
+
+        const rowValues = [
+            index + 1,
+            item.nama || item.namaAnak || '-',
+            item.desa || item.kelurahan || '-',
+            item.posyandu || '-',
+            item.jk || item.jenisKelamin || '-',
+            item.tglLahir || item.tanggalLahir || '-',
+            item.usiaBulan ?? item.umurBulan ?? '-',
+            item.namaIbu || item.ortu || '-',
+            item.kategori || item.kelompokUsia || '-',
+            statusText,
+            vaksinText,
+            jmlTertunda
+        ];
+
+        const row = ws.addRow(rowValues);
+        const isEven = index % 2 === 1;
+        const baseFill = isEven ? 'FFF8FAFC' : 'FFFFFFFF';
+
+        // Estimasi tinggi baris otomatis jika daftar vaksin tertunda cukup panjang
+        const estLines = Math.max(1, Math.ceil(vaksinText.length / 30));
+        row.height = Math.max(20, estLines * 15);
+
+        row.eachCell((cell, colNumber) => {
+            cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF1E293B' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: baseFill } };
+            cell.border = {
+                top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+                right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+            };
+
+            // Perataan per kolom
+            if ([1, 5, 6, 7, 9, 10, 12].includes(colNumber)) {
+                cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            } else {
+                cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+            }
+
+            // Penebalan kolom Nama Anak
+            if (colNumber === 2) {
+                cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F172A' } };
+            }
+
+            // Highlight warna status pada kolom 10 (Status Kejar)
+            if (colNumber === 10) {
+                const lowerStatus = String(statusText).toLowerCase();
+                if (lowerStatus.includes('belum') || lowerStatus.includes('sweeping') || lowerStatus.includes('kejar')) {
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEE2E2' } };
+                    cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF991B1B' } };
+                } else {
+                    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDCFCE7' } };
+                    cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF166534' } };
+                }
+            }
+
+            // Highlight angka jumlah vaksin tertunda (kolom 12)
+            if (colNumber === 12 && jmlTertunda > 0) {
+                cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFB91C1C' } };
+            }
+        });
+    });
+
+    // --- FREEZE PANES: Kunci Header (Baris 1-4) & Kolom Identitas (A: No, B: Nama Anak, C: Desa) ---
+    ws.views = [{
+        state: 'frozen',
+        xSplit: 3,
+        ySplit: HEADER_ROW_NUM,
+        topLeftCell: 'D5',
+        activeCell: 'D5'
+    }];
+
+    // --- AUTO-FIT LEBAR KOLOM PROPORSIONAL ---
+    fitWorksheetColumns(ws, {
+        headerRow: HEADER_ROW_NUM,
+        minWidth: 5,
+        maxWidth: 34,
+        padding: 2,
+        fixedWidths: {
+            1: 5,   // No
+            5: 5,   // JK
+            6: 12,  // Tgl Lahir
+            7: 9,   // Usia (Bln)
+            12: 6   // Jml
+        }
+    });
+
+    // Unduh file .xlsx
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CatchUp_Sweeping_${namaFaskes.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
 
 // =========================================================================
     // TAB 4: REKAPITULASI KUMULATIF (FILTER KETAT BULAN/TAHUN/ANTIGEN/DESA)

@@ -7846,7 +7846,7 @@ window.hapusTrans = async function(docId) {
     // STATE PERAN, WILAYAH KERJA & LOG PENGGUNA
     // =========================================================================
     // Ubah baris default activeUserRole menjadi:
-    let activeUserRole = localStorage.getItem('pkm_active_role') || 'petugas';
+    activeUserRole = localStorage.getItem('pkm_active_role') || 'petugas';
 
     window.isCurrentUserSuperadmin = function() {
       return (
@@ -12979,7 +12979,6 @@ window.BIAS_V2 = (function () {
 })();
 </script>
 <!-- === AKHIR PATCH JS TAB 2 / BIAS V2 === -->
-                        <script>
   <script>
   // Sinkronisasi daftar desa & sekolah BIAS per faskes ke modul BIAS_V2
   window.reloadBiasMasterData = function(desaPosList, sekolahList) {

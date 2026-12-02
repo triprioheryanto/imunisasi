@@ -3470,152 +3470,24 @@
         </div>
       </div>
       
-      <!-- CSS KHUSUS MOBILE FRIENDLY MENU ADMIN & SUPERADMIN -->
-      <style>
-        .admin-mobile-quickbar {
-          display: flex;
-          gap: 8px;
-          overflow-x: auto;
-          padding: 8px 4px 10px 4px;
-          margin-bottom: 12px;
-          position: sticky;
-          top: 54px;
-          z-index: 30;
-          background: rgba(248, 250, 252, 0.96);
-          backdrop-filter: blur(6px);
-          border-bottom: 1px solid #E2E8F0;
-          -webkit-overflow-scrolling: touch;
-          scrollbar-width: none;
-        }
-        .admin-mobile-quickbar::-webkit-scrollbar {
-          display: none;
-        }
-        .admin-mobile-quickbar .btn-quick-admin {
-          flex: 0 0 auto;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 8px 12px;
-          border-radius: 999px;
-          font-size: 0.78rem;
-          font-weight: 700;
-          border: 1.5px solid #CBD5E1;
-          background: #FFFFFF;
-          color: #0F172A;
-          cursor: pointer;
-          white-space: nowrap;
-          box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-          transition: all 0.15s ease;
-        }
-        .admin-mobile-quickbar .btn-quick-admin.active {
-          background: #002B5B;
-          color: #FFFFFF;
-          border-color: #002B5B;
-        }
-        .admin-mobile-quickbar .btn-quick-admin.is-wilayah.active {
-          background: #0D9488;
-          border-color: #0D9488;
-          color: #FFFFFF;
-        }
-        .admin-mobile-quickbar .btn-quick-admin.is-super.active {
-          background: #7C3AED;
-          border-color: #7C3AED;
-          color: #FFFFFF;
-        }
-
-        @media (max-width: 768px) {
-          #admin .card {
-            padding: 13px 12px !important;
-            border-radius: 12px !important;
-          }
-          #admin .grid,
-          #admin .form-row,
-          #cardAdminWilayah .grid,
-          #cardSuperadminPanel .grid {
-            grid-template-columns: 1fr !important;
-            gap: 10px !important;
-          }
-          #superadminStatsGrid {
-            grid-template-columns: 1fr !important;
-            gap: 8px !important;
-          }
-          #admin .form-group label {
-            font-size: 0.78rem !important;
-          }
-          #admin input[type="text"],
-          #admin input[type="number"],
-          #admin input[type="password"],
-          #admin select {
-            width: 100% !important;
-            min-height: 40px !important;
-            font-size: 0.86rem !important;
-            box-sizing: border-box;
-          }
-          #admin .actions {
-            flex-direction: column !important;
-            align-items: stretch !important;
-          }
-          #admin .actions .btn {
-            width: 100% !important;
-            justify-content: center !important;
-            min-height: 40px !important;
-          }
-          #admin .table-container {
-            max-height: 310px !important;
-            overflow-x: auto !important;
-            -webkit-overflow-scrolling: touch;
-          }
-          #admin .kohort-table {
-            min-width: 540px;
-            font-size: 0.75rem !important;
-          }
-          #admin .kohort-table th,
-          #admin .kohort-table td {
-            padding: 7px 6px !important;
-          }
-        }
-      </style>
-
-      <!-- BAR NAVIGASI CEPAT MOBILE FRIENDLY UNTUK MENU ADMIN & SUPERADMIN -->
-      <div class="admin-mobile-quickbar" aria-label="Navigasi Cepat Menu Admin">
-        <button type="button" class="btn-quick-admin" onclick="toggleAdminSubPanel('users')">
-          <i class="fas fa-users"></i> Akun Petugas
-        </button>
-        <button type="button" class="btn-quick-admin is-wilayah" onclick="toggleAdminSubPanel('wilayah')">
-          <i class="fas fa-map-marked-alt"></i> Desa &amp; Sekolah BIAS
-        </button>
-        <button type="button" class="btn-quick-admin" onclick="toggleAdminSubPanel('qr')">
-          <i class="fas fa-qrcode"></i> Cetak QR &amp; Sertifikat
-        </button>
-        <button type="button" class="btn-quick-admin" onclick="toggleAdminSubPanel('export')">
-          <i class="fas fa-file-excel"></i> Ekspor / Import
-        </button>
-        <button type="button" class="btn-quick-admin" onclick="toggleAdminSubPanel('settings')">
-          <i class="fas fa-sliders"></i> Target &amp; Prioritas QR
-        </button>
-        <button type="button" class="btn-quick-admin is-super" onclick="toggleAdminSubPanel('superadmin')">
-          <i class="fas fa-crown"></i> Superadmin Faskes
-        </button>
-      </div>
-
       <!-- 5. KARTU MANAJEMEN DESA, POS IMUNISASI & SEKOLAH BIAS (PER FASKES) -->
       <div class="card" id="cardAdminWilayah" style="display:none; background:linear-gradient(135deg, #F0FDFA 0%, #CCFBF1 100%); border:1.5px solid #5EEAD4;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
-          <div style="flex:1; min-width:220px;">
-            <h2 style="margin:0; color:#115E59; font-size:1.05rem;"><i class="fas fa-map-marked-alt" style="color:#0D9488;"></i> Manajemen Desa, Pos Imunisasi &amp; Sekolah BIAS</h2>
-            <p class="lead" style="font-size:0.8rem; margin:4px 0 0 0;">
-              Institusi Aktif: <strong id="lblFaskesAktifWilayah" style="color:#0F766E;">Puskesmas Melata</strong> — Otomatis memperbarui dropdown Desa, Posyandu, dan BIAS.
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 style="margin:0; color:#115E59;"><i class="fas fa-map-marked-alt" style="color:#0D9488;"></i> Manajemen Desa, Pos Imunisasi &amp; Sekolah BIAS</h2>
+            <p class="lead" style="font-size:0.82rem; margin:4px 0 0 0;">
+              Institusi Aktif: <strong id="lblFaskesAktifWilayah" style="color:#0F766E;">Puskesmas Melata</strong> — Pengaturan ini otomatis memperbarui dropdown Desa, Posyandu, dan BIAS.
             </p>
           </div>
-          <button type="button" class="btn btn-ghost" onclick="toggleAdminSubPanel('wilayah', false)" style="background:#FFF; padding:6px 11px; font-size:0.76rem;">
+          <button type="button" class="btn btn-ghost" onclick="toggleAdminSubPanel('wilayah', false)" style="background:#FFF; padding:5px 10px; font-size:0.75rem;">
             <i class="fas fa-times"></i> Tutup
           </button>
         </div>
 
         <div class="grid" style="margin-top:14px;">
           <!-- SUB-PANEL A: DESA & POS IMUNISASI -->
-          <div style="background:#FFFFFF; padding:13px; border-radius:12px; border:1px solid #99F6E4;">
-            <h4 style="margin:0 0 10px 0; color:#0F766E; font-size:0.92rem;"><i class="fas fa-house-medical"></i> 1. Daftar Desa &amp; Pos Imunisasi</h4>
+          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #99F6E4;">
+            <h4 style="margin:0 0 10px 0; color:#0F766E;"><i class="fas fa-house-medical"></i> 1. Daftar Desa &amp; Pos Imunisasi</h4>
             <form id="formMasterDesaPos" style="margin-bottom:12px;">
               <input type="hidden" id="edit_desa_idx" value="-1">
               <div class="form-group">
@@ -3634,12 +3506,12 @@
                 <input type="text" id="mst_daftar_pos" placeholder="Contoh: Posyandu Melati, Posyandu Anggrek, Pustu Melata">
               </div>
               <div class="actions" style="justify-content:flex-start; margin-top:8px;">
-                <button type="submit" class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;"><i class="fas fa-save"></i> Simpan Desa &amp; Pos</button>
-                <button type="button" class="btn btn-ghost" onclick="resetFormMasterDesa()" style="padding:8px 12px; font-size:0.8rem;">Batal</button>
+                <button type="submit" class="btn btn-primary" style="padding:7px 13px; font-size:0.78rem;"><i class="fas fa-save"></i> Simpan Desa &amp; Pos</button>
+                <button type="button" class="btn btn-ghost" onclick="resetFormMasterDesa()" style="padding:7px 11px; font-size:0.78rem;">Batal</button>
               </div>
             </form>
 
-            <div class="table-container" style="max-height:280px; overflow-y:auto; overflow-x:auto; margin-top:0;">
+            <div class="table-container" style="max-height:260px; overflow-y:auto; margin-top:0;">
               <table class="kohort-table" id="tblMasterDesaPos" style="font-size:0.76rem;">
                 <thead>
                   <tr>
@@ -3656,8 +3528,8 @@
           </div>
 
           <!-- SUB-PANEL B: SEKOLAH BIAS -->
-          <div style="background:#FFFFFF; padding:13px; border-radius:12px; border:1px solid #99F6E4;">
-            <h4 style="margin:0 0 10px 0; color:#0F766E; font-size:0.92rem;"><i class="fas fa-school"></i> 2. Daftar Sekolah BIAS</h4>
+          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #99F6E4;">
+            <h4 style="margin:0 0 10px 0; color:#0F766E;"><i class="fas fa-school"></i> 2. Daftar Sekolah BIAS</h4>
             <form id="formMasterSekolahBias" style="margin-bottom:12px;">
               <input type="hidden" id="edit_sekolah_idx" value="-1">
               <div class="form-group">
@@ -3680,12 +3552,12 @@
                 </div>
               </div>
               <div class="actions" style="justify-content:flex-start; margin-top:8px;">
-                <button type="submit" class="btn btn-primary" style="padding:8px 14px; font-size:0.8rem;"><i class="fas fa-save"></i> Simpan Sekolah</button>
-                <button type="button" class="btn btn-ghost" onclick="resetFormMasterSekolah()" style="padding:8px 12px; font-size:0.8rem;">Batal</button>
+                <button type="submit" class="btn btn-primary" style="padding:7px 13px; font-size:0.78rem;"><i class="fas fa-save"></i> Simpan Sekolah</button>
+                <button type="button" class="btn btn-ghost" onclick="resetFormMasterSekolah()" style="padding:7px 11px; font-size:0.78rem;">Batal</button>
               </div>
             </form>
 
-            <div class="table-container" style="max-height:280px; overflow-y:auto; overflow-x:auto; margin-top:0;">
+            <div class="table-container" style="max-height:260px; overflow-y:auto; margin-top:0;">
               <table class="kohort-table" id="tblMasterSekolahBias" style="font-size:0.76rem;">
                 <thead>
                   <tr>
@@ -3705,38 +3577,38 @@
 
       <!-- 6. KARTU SUPERADMIN: MANAJEMEN FASKES / INSTITUSI & ADMIN PER FASKES -->
       <div class="card" id="cardSuperadminPanel" style="display:none; background:linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%); border:1.5px solid #C4B5FD;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
-          <div style="flex:1; min-width:220px;">
-            <h2 style="margin:0; color:#4C1D95; font-size:1.05rem;"><i class="fas fa-crown" style="color:#7C3AED;"></i> Panel Superadmin — Manajemen Institusi &amp; Admin</h2>
-            <p class="lead" style="font-size:0.8rem; margin:4px 0 0 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <h2 style="margin:0; color:#4C1D95;"><i class="fas fa-crown" style="color:#7C3AED;"></i> Panel Superadmin — Manajemen Institusi / Faskes &amp; Admin</h2>
+            <p class="lead" style="font-size:0.82rem; margin:4px 0 0 0;">
               Kelola daftar Puskesmas/Faskes, tentukan Admin masing-masing Faskes, serta pantau statistik lintas institusi.
             </p>
           </div>
-          <button type="button" class="btn btn-ghost" onclick="toggleAdminSubPanel('superadmin', false)" style="background:#FFF; padding:6px 11px; font-size:0.76rem;">
+          <button type="button" class="btn btn-ghost" onclick="toggleAdminSubPanel('superadmin', false)" style="background:#FFF; padding:5px 10px; font-size:0.75rem;">
             <i class="fas fa-times"></i> Tutup
           </button>
         </div>
 
         <!-- RINGKASAN LINTAS FASKES -->
-        <div id="superadminStatsGrid" class="grid" style="grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); margin-top:12px;">
-          <div style="background:#FFF; padding:11px; border-radius:10px; border-left:4px solid #7C3AED;">
-            <div style="font-size:0.7rem; color:var(--muted); font-weight:700;">TOTAL FASKES TERDAFTAR</div>
-            <div id="saStatTotalFaskes" style="font-size:1.25rem; font-weight:800; color:#4C1D95;">1</div>
+        <div id="superadminStatsGrid" class="grid" style="grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); margin-top:12px;">
+          <div style="background:#FFF; padding:12px; border-radius:10px; border-left:4px solid #7C3AED;">
+            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">TOTAL FASKES TERDAFTAR</div>
+            <div id="saStatTotalFaskes" style="font-size:1.35rem; font-weight:800; color:#4C1D95;">1</div>
           </div>
-          <div style="background:#FFF; padding:11px; border-radius:10px; border-left:4px solid #2563EB;">
-            <div style="font-size:0.7rem; color:var(--muted); font-weight:700;">TOTAL AKUN ADMIN FASKES</div>
-            <div id="saStatTotalAdmins" style="font-size:1.25rem; font-weight:800; color:#1E40AF;">1</div>
+          <div style="background:#FFF; padding:12px; border-radius:10px; border-left:4px solid #2563EB;">
+            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">TOTAL AKUN ADMIN FASKES</div>
+            <div id="saStatTotalAdmins" style="font-size:1.35rem; font-weight:800; color:#1E40AF;">1</div>
           </div>
-          <div style="background:#FFF; padding:11px; border-radius:10px; border-left:4px solid #059669;">
-            <div style="font-size:0.7rem; color:var(--muted); font-weight:700;">FASKES SEDANG DIPANTAU</div>
-            <div id="saStatActiveScope" style="font-size:0.9rem; font-weight:800; color:#065F46; margin-top:4px;">Puskesmas Melata</div>
+          <div style="background:#FFF; padding:12px; border-radius:10px; border-left:4px solid #059669;">
+            <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">FASKES SEDANG DIPANTAU</div>
+            <div id="saStatActiveScope" style="font-size:0.95rem; font-weight:800; color:#065F46; margin-top:4px;">Puskesmas Melata</div>
           </div>
         </div>
 
         <div class="grid" style="margin-top:14px;">
           <!-- KOLOM 1: FORM TAMBAH / EDIT FASKES -->
-          <div style="background:#FFFFFF; padding:13px; border-radius:12px; border:1px solid #DDD6FE;">
-            <h4 style="margin:0 0 10px 0; color:#5B21B6; font-size:0.92rem;"><i class="fas fa-hospital"></i> 1. Tambah / Edit Institusi (Faskes)</h4>
+          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #DDD6FE;">
+            <h4 style="margin:0 0 10px 0; color:#5B21B6;"><i class="fas fa-hospital"></i> 1. Tambah / Edit Institusi (Faskes)</h4>
             <form id="formSuperadminFaskes">
               <input type="hidden" id="sa_edit_faskes_id" value="">
               <div class="form-group">
@@ -3772,8 +3644,8 @@
           </div>
 
           <!-- KOLOM 2: FORM BUAT / RESET ADMIN PER FASKES -->
-          <div style="background:#FFFFFF; padding:13px; border-radius:12px; border:1px solid #DDD6FE;">
-            <h4 style="margin:0 0 10px 0; color:#5B21B6; font-size:0.92rem;"><i class="fas fa-user-tie"></i> 2. Tambah / Edit Admin Faskes</h4>
+          <div style="background:#FFFFFF; padding:14px; border-radius:12px; border:1px solid #DDD6FE;">
+            <h4 style="margin:0 0 10px 0; color:#5B21B6;"><i class="fas fa-user-tie"></i> 2. Tambah / Edit Admin Faskes</h4>
             <form id="formSuperadminAdminUser">
               <input type="hidden" id="sa_edit_admin_idx" value="-1">
               <div class="form-group">
@@ -3803,8 +3675,8 @@
         </div>
 
         <!-- TABEL DAFTAR FASKES & SWITCH CONTEXT -->
-        <h4 style="margin:16px 0 8px 0; color:#4C1D95; font-size:0.9rem;"><i class="fas fa-list"></i> Daftar Institusi / Faskes Terdaftar</h4>
-        <div class="table-container" style="margin-top:0; overflow-x:auto;">
+        <h4 style="margin:16px 0 8px 0; color:#4C1D95;"><i class="fas fa-list"></i> Daftar Institusi / Faskes Terdaftar</h4>
+        <div class="table-container" style="margin-top:0;">
           <table class="kohort-table" id="tblSuperadminFaskes" style="font-size:0.78rem;">
             <thead>
               <tr>
@@ -3821,8 +3693,8 @@
         </div>
 
         <!-- TABEL DAFTAR ADMIN PER FASKES -->
-        <h4 style="margin:16px 0 8px 0; color:#4C1D95; font-size:0.9rem;"><i class="fas fa-users-cog"></i> Daftar Akun Admin Per Faskes</h4>
-        <div class="table-container" style="margin-top:0; overflow-x:auto;">
+        <h4 style="margin:16px 0 8px 0; color:#4C1D95;"><i class="fas fa-users-cog"></i> Daftar Akun Admin Per Faskes</h4>
+        <div class="table-container" style="margin-top:0;">
           <table class="kohort-table" id="tblSuperadminAdmins" style="font-size:0.78rem;">
             <thead>
               <tr>
@@ -3839,7 +3711,6 @@
         </div>
       </div>
     </section>
-
   </main>
 
   <footer class="site-footer">&copy; 2026 Sistem Register Imunisasi Puskesmas Melata.</footer>
@@ -6542,20 +6413,6 @@ window.goToEdit = function(encodedJson) {
       superadmin: { elId: 'cardSuperadminPanel', displayType: 'block' }
     };
 
-    window.syncSuperadminButtonVisibility = function() {
-      const isSA = (typeof isCurrentUserSuperadmin === 'function')
-        ? isCurrentUserSuperadmin()
-        : (String(window.activeUserRole || '').toLowerCase() === 'superadmin');
-
-      const btnMain = document.getElementById('btnAdminSub_superadmin');
-      const btnQuick = document.getElementById('btnQuickAdmin_superadmin');
-      const panelSA = document.getElementById('cardSuperadminPanel');
-
-      if (btnMain) btnMain.style.display = isSA ? 'inline-flex' : 'none';
-      if (btnQuick) btnQuick.style.display = isSA ? 'inline-flex' : 'none';
-      if (!isSA && panelSA) panelSA.style.display = 'none';
-    };
-
     window.closeAllAdminSubPanels = function() {
       Object.entries(ADMIN_SUB_PANELS).forEach(([key, cfg]) => {
         const panel = document.getElementById(cfg.elId);
@@ -6563,26 +6420,14 @@ window.goToEdit = function(encodedJson) {
         if (panel) panel.style.display = 'none';
         if (btn) btn.classList.remove('active');
       });
-      document.querySelectorAll('.admin-mobile-quickbar .btn-quick-admin').forEach(b => b.classList.remove('active'));
       const certArea = document.getElementById('certificatePrintArea');
       if (certArea) certArea.style.display = 'none';
-      syncSuperadminButtonVisibility();
     };
 
     window.toggleAdminSubPanel = function(panelKey, forceState = null) {
       if (!isCurrentUserAdmin()) {
         return alert("🔒 Akses Ditolak: Fitur ini hanya dapat diakses oleh Admin.");
       }
-      if (panelKey === 'superadmin') {
-        const isSA = (typeof isCurrentUserSuperadmin === 'function')
-          ? isCurrentUserSuperadmin()
-          : (String(window.activeUserRole || '').toLowerCase() === 'superadmin');
-        if (!isSA) {
-          syncSuperadminButtonVisibility();
-          return alert("🔒 Akses Ditolak: Panel ini hanya untuk Superadmin.");
-        }
-      }
-
       const cfg = ADMIN_SUB_PANELS[panelKey];
       if (!cfg) return;
 
@@ -6598,8 +6443,6 @@ window.goToEdit = function(encodedJson) {
       if (shouldOpen) {
         targetEl.style.display = cfg.displayType;
         if (targetBtn) targetBtn.classList.add('active');
-        document.querySelectorAll(`.admin-mobile-quickbar .btn-quick-admin[onclick*="'${panelKey}'"]`)
-          .forEach(b => b.classList.add('active'));
 
         if (panelKey === 'users') {
           const innerUser = document.getElementById('panelManajemenUser');
@@ -6646,10 +6489,9 @@ window.goToEdit = function(encodedJson) {
         loadCapanTabContent();
       }
       if (target === 'admin') {
-      syncSuperadminButtonVisibility();
-      renderUserManagementTable();
-      renderBatchQrCandidateList();
-    }
+        renderUserManagementTable();
+        renderBatchQrCandidateList();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -6666,9 +6508,8 @@ window.goToEdit = function(encodedJson) {
       await loadRegisteredUsersFromCloud();
       await loadRegisteredUsersFromCloud();
       await loadMasterFaskesAndWilayah();
-    syncSuperadminButtonVisibility();
-    if (isCurrentUserSuperadmin()) renderSuperadminPanel();
-    loadLogikaVaksinSettings();
+      renderSuperadminPanel();
+      loadLogikaVaksinSettings();
       if (!isQrMode && !window.__IS_PUBLIC_QR_MODE__) loadQrPrioritySettings();
 
      const filterAntigenSelect = document.getElementById('filter_antigen_spesifik');
@@ -10110,444 +9951,66 @@ let catchUpDataLoadedForDesa = null;
       }
     }
     async function downloadCatchUpExcel() {
-      const desaSel = document.getElementById('catchup_filter_desa')?.value || 'ALL';
+      const desaSel = document.getElementById('catchup_filter_desa').value;
       const today = new Date();
-      const todayStr = today.toISOString().slice(0, 10);
-      const btn = document.getElementById('btnDownloadCatchUpExcel');
-      const origHtml = btn ? btn.innerHTML : '';
-
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyiapkan Excel...';
-      }
-
       try {
-        const ExcelJSLib = await ensureExcelJSReady();
-        const workbook = new ExcelJSLib.Workbook();
-        workbook.creator = `Sistem Register Imunisasi ${activeFaskesName || 'Puskesmas Melata'}`;
-        workbook.created = new Date();
-
         const snap = await getDocs(collection(db, COL_KOHORT));
-        const listBayi = [];
-        const listBerkesinambungan = [];
-        const listBaduta = [];
-        const listDewasa = [];
+        const excelData = [["No", "Kategori Panel", "Desa", "Nama Sasaran", "Usia (Bulan)", "Orang Tua / Suami", "WhatsApp", "Alamat / RT", "Status Catch Up", "Keterangan Dosis"]];
+        let idx = 1;
 
         snap.forEach(docSnap => {
           const d = docSnap.data();
           const matchDesa = (desaSel === 'ALL' || (d.desa && d.desa.toLowerCase() === desaSel.toLowerCase()));
           if (!matchDesa) return;
-
           const ageMonths = getAgeInMonths(d.tgl_lahir);
           const getVal = (vk) => d[`vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`] || (d.jenis_imunisasi === vk ? d.tanggal_pelayanan : null);
-          const hasHb0 = getVal("HBO (<24 Jam)") || getVal("HBO (1-7 Hari)");
-          const pcv1Date = getVal("PCV1");
-          const rv1Date = getVal("Rotavirus1");
-          const rv2Date = getVal("Rotavirus2");
 
-          // 1. Bayi < 1 Tahun Belum Lengkap Sesuai Usia
           if (ageMonths < 12 && d.peran !== 'Catin' && d.peran !== 'Bumil') {
+            const hasHb0 = getVal("HBO (<24 Jam)") || getVal("HBO (1-7 Hari)");
             const missingBayi = [];
             if (!hasHb0 && ageMonths >= 1) missingBayi.push("HBO");
             if (!getVal("BCG") && ageMonths >= 1) missingBayi.push("BCG");
-            if (!getVal("OPV1") && ageMonths >= 1) missingBayi.push("OPV1");
             if (!getVal("DPT-HB-Hib1") && ageMonths >= 2) missingBayi.push("DPT1");
-            if (!getVal("OPV2") && ageMonths >= 2) missingBayi.push("OPV2");
-            if (!getVal("DPT-HB-Hib2") && ageMonths >= 3) missingBayi.push("DPT2");
-            if (!getVal("OPV3") && ageMonths >= 3) missingBayi.push("OPV3");
-            if (!getVal("DPT-HB-Hib3") && ageMonths >= 4) missingBayi.push("DPT3");
-            if (!getVal("OPV4") && ageMonths >= 4) missingBayi.push("OPV4");
-            if (!getVal("IPV1") && ageMonths >= 4) missingBayi.push("IPV1");
             if (!getVal("Campak Rubela-1") && ageMonths >= 9) missingBayi.push("MR1");
-            if (!getVal("IPV2") && ageMonths >= 9) missingBayi.push("IPV2");
-
             if (!getVal("PCV1") && ageMonths >= 2) missingBayi.push("PCV1");
-            else if (pcv1Date && !getVal("PCV2") && ageMonths >= 3 && hasMinInterval4Weeks(pcv1Date, today)) missingBayi.push("PCV2");
-
-            if (ageMonths < 7) {
-              if (!rv1Date && ageMonths >= 2) missingBayi.push("Rotavirus1");
-              else if (rv1Date && !rv2Date && ageMonths >= 3 && hasMinInterval4Weeks(rv1Date, today)) missingBayi.push("Rotavirus2");
-              else if (rv2Date && !getVal("Rotavirus3") && ageMonths >= 4 && hasMinInterval4Weeks(rv2Date, today)) missingBayi.push("Rotavirus3");
-            }
-
+            if (ageMonths < 7 && !getVal("Rotavirus1") && ageMonths >= 2) missingBayi.push("RV1");
             if (missingBayi.length > 0) {
-              listBayi.push({ ...d, ageMonths, missing: missingBayi });
+              excelData.push([idx++, "Bayi < 1 Tahun", d.desa, d.nama_anak, ageMonths, d.nama_ibu, d.wa_anak || '-', d.alamat_rt, "Menunggak Imunisasi", missingBayi.join(', ')]);
             }
           }
 
-          // 2. Sasaran Berkesinambungan / Risiko Drop Out Seri Dosis
-          SERIES_SEQUENCES.forEach(group => {
-            for (let i = 0; i < group.items.length - 1; i++) {
-              const currentVal = getVal(group.items[i].key);
-              const nextVal = getVal(group.items[i + 1].key);
-              if (currentVal && !nextVal) {
-                if (group.name === "PCV" && ageMonths >= 12) continue;
-                if (group.name === "Rotavirus" && ageMonths >= 7) continue;
-                const currentDate = new Date(currentVal);
-                const idealDueDate = new Date(currentDate);
-                if (group.items[i + 1].key === "DPT-HB-Hib4" || group.items[i + 1].key === "Campak Rubela-2") {
-                  idealDueDate.setFullYear(idealDueDate.getFullYear() + 1);
-                } else {
-                  idealDueDate.setDate(idealDueDate.getDate() + 28);
-                }
-                if (today >= idealDueDate) {
-                  const overdueDays = Math.floor((today - idealDueDate) / (1000 * 60 * 60 * 24));
-                  const delayMonths = Math.max(1, Math.floor(overdueDays / 30));
-                  listBerkesinambungan.push({
-                    ...d,
-                    ageMonths,
-                    antigen: group.items[i + 1].key,
-                    lastDose: group.items[i].key,
-                    lastDate: currentVal,
-                    idealDate: idealDueDate.toISOString().split('T')[0],
-                    overdueDays,
-                    delayMonths
-                  });
-                }
-              }
-            }
-          });
-
-          // 3. Kejar Booster Baduta (18 - 36 Bulan)
           if (ageMonths >= 18 && ageMonths <= 36 && d.peran !== 'Catin' && d.peran !== 'Bumil') {
             const dpt3Val = getVal("DPT-HB-Hib3"), dpt4Val = getVal("DPT-HB-Hib4");
             const mr1Val = getVal("Campak Rubela-1"), mr2Val = getVal("Campak Rubela-2");
             const needsBooster = [];
-            let urgentFlag = false;
             if (dpt3Val && !dpt4Val) {
-              const daysSinceDpt3 = Math.floor((today - new Date(dpt3Val)) / (1000 * 60 * 60 * 24));
-              if (daysSinceDpt3 >= 365) {
-                const m = Math.floor(daysSinceDpt3 / 30.4375);
-                needsBooster.push(`DPT4 (${m} Bln Pasca DPT3)`);
-                if (ageMonths > 24) urgentFlag = true;
-              }
+              const m = Math.floor((today - new Date(dpt3Val)) / (1000 * 60 * 60 * 24 * 30.4375));
+              if (m >= 12) needsBooster.push(`DPT4 (${m} bln pasca DPT3)`);
             }
             if (mr1Val && !mr2Val) {
-              const daysSinceMr1 = Math.floor((today - new Date(mr1Val)) / (1000 * 60 * 60 * 24));
-              if (daysSinceMr1 >= 365) {
-                const m = Math.floor(daysSinceMr1 / 30.4375);
-                needsBooster.push(`MR2 (${m} Bln Pasca MR1)`);
-                if (ageMonths > 24) urgentFlag = true;
-              }
+              const m = Math.floor((today - new Date(mr1Val)) / (1000 * 60 * 60 * 24 * 30.4375));
+              if (m >= 12) needsBooster.push(`MR2 (${m} bln pasca MR1)`);
             }
             if (needsBooster.length > 0) {
-              listBaduta.push({
-                ...d,
-                ageMonths,
-                needs: needsBooster.join(" & "),
-                urgent: urgentFlag ? "Mendesak (>2 Thn)" : "Jatuh Tempo Booster (>1 Thn)"
-              });
-            }
-          }
-
-          // 4. Catin & Ibu Hamil Belum Td Lengkap
-          if (d.peran === 'Catin' || d.peran === 'Bumil') {
-            const ttCatin1 = getVal("TT1 Catin"), ttCatin2 = getVal("TT2 Catin");
-            const ttBumil1 = getVal("TT1 Bumil"), ttBumil5 = getVal("TT5 Bumil");
-            const catinAlert = (ttCatin1 && !ttCatin2 && d.jk !== 'L') ? "Menunggak TT2 Catin" : "";
-            const bumilAlert = (ttBumil1 && !ttBumil5) ? "Belum TT5 Lengkap" : "";
-            if (catinAlert || bumilAlert) {
-              listDewasa.push({
-                ...d,
-                kategori: catinAlert ? "Catin" : "Ibu Hamil",
-                statusTd: catinAlert || bumilAlert
-              });
+              excelData.push([idx++, "Anak 18 Bln - 3 Thn", d.desa, d.nama_anak, ageMonths, d.nama_ibu, d.wa_anak || '-', d.alamat_rt, ageMonths > 24 ? "Mendesak (>2 Thn)" : "Booster Pasca 1 Thn", needsBooster.join(' & ')]);
             }
           }
         });
 
-        // Urutkan agar rapi per Desa & Nama
-        const sortByDesaNama = (a, b) => {
-          const dComp = String(a.desa || '').localeCompare(String(b.desa || ''));
-          return dComp !== 0 ? dComp : String(a.nama_anak || '').localeCompare(String(b.nama_anak || ''));
-        };
-        listBayi.sort(sortByDesaNama);
-        listBerkesinambungan.sort((a, b) => b.delayMonths - a.delayMonths || sortByDesaNama(a, b));
-        listBaduta.sort(sortByDesaNama);
-        listDewasa.sort(sortByDesaNama);
-
-        const thinBorder = {
-          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
-          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
-        };
-        const totalBorder = {
-          top: { style: 'medium', color: { argb: 'FF002B5B' } },
-          bottom: { style: 'double', color: { argb: 'FF002B5B' } },
-          left: { style: 'thin', color: { argb: 'FF94A3B8' } },
-          right: { style: 'thin', color: { argb: 'FF94A3B8' } }
-        };
-
-        const wilayahLabel = desaSel === 'ALL' ? 'Semua Desa (Puskesmas Melata)' : `Desa ${desaSel}`;
-        const faskesTitle = (activeFaskesName || 'PUSKESMAS MELATA').toUpperCase();
-
-        const styleSheetHeaderAndKpi = (ws, maxColLetter, titleText, subTitleText) => {
-          ws.getRow(1).height = 22;
-          ws.getRow(2).height = 17;
-          ws.getRow(3).height = 8;
-          ws.mergeCells(`A1:${maxColLetter}1`);
-          ws.mergeCells(`A2:${maxColLetter}2`);
-
-          const c1 = ws.getCell('A1');
-          c1.value = titleText;
-          c1.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF002B5B' } };
-          c1.alignment = { horizontal: 'left', vertical: 'middle' };
-
-          const c2 = ws.getCell('A2');
-          c2.value = subTitleText;
-          c2.font = { name: 'Calibri', size: 10, color: { argb: 'FF475569' } };
-          c2.alignment = { horizontal: 'left', vertical: 'middle' };
-
-          // Blok 5 Kartu KPI Ringkasan Catch Up (Baris 4 - 6) seragam tema Kumulatif
-          const totalAll = listBayi.length + listBerkesinambungan.length + listBaduta.length + listDewasa.length;
-          const kpiCards = [
-            { c1: 1, c2: 2, title: 'TOTAL SASARAN CATCH UP', val: `${totalAll} Sasaran`, sub: 'Perlu tindak lanjut', bg: 'FFEFF6FF', fg: 'FF002B5B' },
-            { c1: 3, c2: 4, title: '1. BAYI < 1 TAHUN', val: `${listBayi.length} Bayi`, sub: 'Belum lengkap sesuai usia', bg: listBayi.length > 0 ? 'FFFEF2F2' : 'FFECFDF5', fg: listBayi.length > 0 ? 'FF991B1B' : 'FF065F46' },
-            { c1: 5, c2: 6, title: '2. RISIKO DROP OUT', val: `${listBerkesinambungan.length} Sasaran`, sub: 'Terlambat dosis lanjutan', bg: listBerkesinambungan.length > 0 ? 'FFFFFBEB' : 'FFECFDF5', fg: listBerkesinambungan.length > 0 ? 'FF92400E' : 'FF065F46' },
-            { c1: 7, c2: 8, title: '3. BOOSTER BADUTA', val: `${listBaduta.length} Anak`, sub: 'Usia 18–36 bln (DPT4/MR2)', bg: listBaduta.length > 0 ? 'FFFFFBEB' : 'FFECFDF5', fg: listBaduta.length > 0 ? 'FF92400E' : 'FF065F46' },
-            { c1: 9, c2: 10, title: '4. CATIN & IBU HAMIL', val: `${listDewasa.length} Sasaran`, sub: 'Status Td belum lengkap', bg: listDewasa.length > 0 ? 'FFF5F3FF' : 'FFECFDF5', fg: listDewasa.length > 0 ? 'FF5B21B6' : 'FF065F46' }
-          ];
-
-          ws.getRow(4).height = 18;
-          ws.getRow(5).height = 21;
-          ws.getRow(6).height = 17;
-          ws.getRow(7).height = 9;
-
-          kpiCards.forEach(card => {
-            const l1 = ws.getColumn(card.c1).letter;
-            const l2 = ws.getColumn(card.c2).letter;
-            ws.mergeCells(`${l1}4:${l2}4`);
-            ws.mergeCells(`${l1}5:${l2}5`);
-            ws.mergeCells(`${l1}6:${l2}6`);
-
-            for (let col = card.c1; col <= card.c2; col++) {
-              const r4c = ws.getRow(4).getCell(col);
-              r4c.value = card.title;
-              r4c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF002B5B' } };
-              r4c.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FFFFFFFF' } };
-              r4c.alignment = { horizontal: 'center', vertical: 'middle' };
-              r4c.border = thinBorder;
-
-              const r5c = ws.getRow(5).getCell(col);
-              r5c.value = card.val;
-              r5c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: card.bg } };
-              r5c.font = { name: 'Calibri', size: 11, bold: true, color: { argb: card.fg } };
-              r5c.alignment = { horizontal: 'center', vertical: 'middle' };
-              r5c.border = thinBorder;
-
-              const r6c = ws.getRow(6).getCell(col);
-              r6c.value = card.sub;
-              r6c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: card.bg } };
-              r6c.font = { name: 'Calibri', size: 8.5, bold: true, color: { argb: 'FF334155' } };
-              r6c.alignment = { horizontal: 'center', vertical: 'middle' };
-              r6c.border = thinBorder;
-            }
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(excelData);
+        ws['!cols'] = excelData[0].map((_, colIdx) => {
+          let maxLen = 10;
+          excelData.forEach(row => {
+            const val = row[colIdx] ? String(row[colIdx]) : '';
+            if (val.length > maxLen) maxLen = val.length;
           });
-        };
-
-        const buildStyledTableSheet = ({ sheetName, title, headers, tealCols = [], rowsData, colWidths, totalLabel, highlightRules }) => {
-          const ws = workbook.addWorksheet(sheetName, {
-            views: [{ state: 'frozen', xSplit: 3, ySplit: 8 }]
-          });
-          const endLetter = ws.getColumn(Math.max(headers.length, 10)).letter;
-          styleSheetHeaderAndKpi(
-            ws,
-            endLetter,
-            title,
-            `Wilayah: ${wilayahLabel} | Tanggal Penarikan Data: ${todayStr}`
-          );
-
-          const r8 = ws.getRow(8);
-          r8.height = 26;
-          headers.forEach((hText, idx) => {
-            const colNum = idx + 1;
-            const cell = r8.getCell(colNum);
-            cell.value = hText;
-            cell.fill = {
-              type: 'pattern',
-              pattern: 'solid',
-              fgColor: { argb: tealCols.includes(colNum) ? 'FF0D9488' : 'FF002B5B' }
-            };
-            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = thinBorder;
-          });
-
-          if (rowsData.length === 0) {
-            const emptyRow = ws.getRow(9);
-            emptyRow.height = 24;
-            ws.mergeCells(`A9:${ws.getColumn(headers.length).letter}9`);
-            const c = emptyRow.getCell(1);
-            c.value = 'Tidak ada sasaran menunggak / perlu catch up pada kategori ini.';
-            c.font = { name: 'Calibri', size: 10, italic: true, color: { argb: 'FF065F46' } };
-            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECFDF5' } };
-            c.alignment = { horizontal: 'center', vertical: 'middle' };
-            c.border = thinBorder;
-          } else {
-            rowsData.forEach((rowVals, rIdx) => {
-              const rNum = 9 + rIdx;
-              const row = ws.getRow(rNum);
-              const zebra = rNum % 2 === 1 ? 'FFFFFFFF' : 'FFF8FAFC';
-              let isLongText = false;
-
-              rowVals.forEach((val, cIdx) => {
-                const colNum = cIdx + 1;
-                const cell = row.getCell(colNum);
-                cell.value = val;
-                let bg = zebra;
-                let fg = 'FF1E293B';
-                let bold = colNum === 3;
-                let align = [1, 4, 5, 6, 8].includes(colNum) ? 'center' : 'left';
-
-                if (typeof highlightRules === 'function') {
-                  const custom = highlightRules(colNum, val, rowVals);
-                  if (custom) {
-                    if (custom.bg) bg = custom.bg;
-                    if (custom.fg) fg = custom.fg;
-                    if (custom.bold !== undefined) bold = custom.bold;
-                    if (custom.align) align = custom.align;
-                  }
-                }
-
-                if (String(val || '').length > 42) isLongText = true;
-                cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
-                cell.font = { name: 'Calibri', size: 10, bold, color: { argb: fg } };
-                cell.alignment = { horizontal: align, vertical: 'middle', wrapText: true };
-                cell.border = thinBorder;
-              });
-
-              row.height = isLongText ? 30 : 21;
-            });
-
-            const totRowNum = 9 + rowsData.length;
-            const totRow = ws.getRow(totRowNum);
-            totRow.height = 23;
-            ws.mergeCells(`A${totRowNum}:${ws.getColumn(headers.length).letter}${totRowNum}`);
-            for (let c = 1; c <= headers.length; c++) {
-              const cell = totRow.getCell(c);
-              cell.value = `${totalLabel}: ${rowsData.length} Sasaran`;
-              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
-              cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF002B5B' } };
-              cell.alignment = { horizontal: 'left', vertical: 'middle' };
-              cell.border = totalBorder;
-            }
-          }
-
-          colWidths.forEach((w, idx) => {
-            ws.getColumn(idx + 1).width = w;
-          });
-        };
-
-        // SHEET 1: BAYI < 1 TAHUN
-        buildStyledTableSheet({
-          sheetName: '1. Bayi <1 Tahun',
-          title: `LAPORAN CATCH UP BAYI < 1 TAHUN BELUM LENGKAP — ${faskesTitle}`,
-          headers: ['No', 'Desa', 'Nama Sasaran', 'Tgl Lahir', 'Usia (Bln)', 'L/P', 'Orang Tua / Ibu', 'No. HP / WA', 'Alamat / RT', 'Vaksin Belum Diberikan (Target Sweeping)', 'Jml Tertinggal'],
-          tealCols: [10, 11],
-          rowsData: listBayi.map((b, i) => [
-            i + 1, b.desa || '-', b.nama_anak || '-', b.tgl_lahir || '-', `${b.ageMonths} Bln`,
-            b.jk || '-', b.nama_ibu || '-', b.wa_anak || '-', b.alamat_rt || '-',
-            b.missing.join(', '), `${b.missing.length} Dosis`
-          ]),
-          colWidths: [5, 16, 26, 13, 11, 6, 22, 15, 17, 42, 14],
-          totalLabel: 'TOTAL BAYI < 1 TAHUN PERLU SWEEPING',
-          highlightRules: (colNum) => {
-            if (colNum === 10) return { bg: 'FFFEF2F2', fg: 'FF991B1B', bold: true, align: 'left' };
-            if (colNum === 11) return { bg: 'FFFFFBEB', fg: 'FF92400E', bold: true, align: 'center' };
-            return null;
-          }
+          return { wch: maxLen + 3 };
         });
-
-        // SHEET 2: RISIKO DROP OUT BERKESINAMBUNGAN
-        buildStyledTableSheet({
-          sheetName: '2. Risiko Drop Out',
-          title: `LAPORAN SASARAN BERISIKO DROP OUT (TERLAMBAT DOSIS LANJUTAN) — ${faskesTitle}`,
-          headers: ['No', 'Desa', 'Nama Sasaran', 'Tgl Lahir', 'Usia', 'Orang Tua / Ibu', 'No. HP / WA', 'Dosis Terakhir', 'Tgl Dosis Terakhir', 'Tgl Ideal Lanjutan', 'Target Dosis Berikutnya', 'Status Keterlambatan'],
-          tealCols: [11, 12],
-          rowsData: listBerkesinambungan.map((b, i) => {
-            const badge = getDropoutColorBadge(b.delayMonths);
-            return [
-              i + 1, b.desa || '-', b.nama_anak || '-', b.tgl_lahir || '-', `${b.ageMonths} Bln`,
-              b.nama_ibu || '-', b.wa_anak || '-', b.lastDose, b.lastDate, b.idealDate,
-              b.antigen, badge.label
-            ];
-          }),
-          colWidths: [5, 16, 26, 13, 10, 22, 15, 18, 16, 16, 22, 26],
-          totalLabel: 'TOTAL SASARAN BERISIKO DROP OUT',
-          highlightRules: (colNum, val) => {
-            if (colNum === 8) return { bg: 'FFECFDF5', fg: 'FF065F46', bold: true, align: 'center' };
-            if (colNum === 10) return { align: 'center', bold: true, fg: 'FF002B5B' };
-            if (colNum === 11) return { bg: 'FFEFF6FF', fg: 'FF002B5B', bold: true, align: 'center' };
-            if (colNum === 12) {
-              const isHeavy = String(val).includes('3 Bln') || String(val).includes('Heavy');
-              return { bg: isHeavy ? 'FFFEF2F2' : 'FFFFFBEB', fg: isHeavy ? 'FF991B1B' : 'FF92400E', bold: true, align: 'center' };
-            }
-            return null;
-          }
-        });
-
-        // SHEET 3: KEJAR BOOSTER BADUTA (18 - 36 BULAN)
-        buildStyledTableSheet({
-          sheetName: '3. Booster Baduta',
-          title: `LAPORAN KEJAR BOOSTER BADUTA (18–36 BULAN) — ${faskesTitle}`,
-          headers: ['No', 'Desa', 'Nama Sasaran', 'Tgl Lahir', 'Usia', 'L/P', 'Orang Tua / Ibu', 'No. HP / WA', 'Alamat / RT', 'Target Booster (DPT4 / MR2)', 'Status Prioritas'],
-          tealCols: [10, 11],
-          rowsData: listBaduta.map((b, i) => [
-            i + 1, b.desa || '-', b.nama_anak || '-', b.tgl_lahir || '-', `${b.ageMonths} Bln`,
-            b.jk || '-', b.nama_ibu || '-', b.wa_anak || '-', b.alamat_rt || '-',
-            b.needs, b.urgent
-          ]),
-          colWidths: [5, 16, 26, 13, 10, 6, 22, 15, 17, 32, 24],
-          totalLabel: 'TOTAL ANAK PERLU KEJAR BOOSTER BADUTA',
-          highlightRules: (colNum, val) => {
-            if (colNum === 10) return { bg: 'FFEFF6FF', fg: 'FF002B5B', bold: true, align: 'left' };
-            if (colNum === 11) {
-              const isUrgent = String(val).includes('Mendesak');
-              return { bg: isUrgent ? 'FFFEF2F2' : 'FFFFFBEB', fg: isUrgent ? 'FF991B1B' : 'FF92400E', bold: true, align: 'center' };
-            }
-            return null;
-          }
-        });
-
-        // SHEET 4: CATIN & IBU HAMIL
-        buildStyledTableSheet({
-          sheetName: '4. Catin & Ibu Hamil',
-          title: `LAPORAN CATCH UP CATIN & IBU HAMIL (STATUS Td) — ${faskesTitle}`,
-          headers: ['No', 'Desa', 'Nama Sasaran', 'Tgl Lahir', 'Kategori', 'Suami / Pasangan', 'No. HP / WA', 'Alamat / RT', 'Status Imunisasi Td'],
-          tealCols: [9],
-          rowsData: listDewasa.map((b, i) => [
-            i + 1, b.desa || '-', b.nama_anak || '-', b.tgl_lahir || '-', b.kategori || '-',
-            b.nama_ibu || '-', b.wa_anak || '-', b.alamat_rt || '-', b.statusTd || '-'
-          ]),
-          colWidths: [5, 16, 26, 13, 14, 22, 15, 18, 26],
-          totalLabel: 'TOTAL SASARAN CATIN & IBU HAMIL',
-          highlightRules: (colNum) => {
-            if (colNum === 5) return { align: 'center', bold: true, fg: 'FF5B21B6' };
-            if (colNum === 9) return { bg: 'FFFEF2F2', fg: 'FF991B1B', bold: true, align: 'center' };
-            return null;
-          }
-        });
-
-        const buffer = await workbook.xlsx.writeBuffer();
-        const blob = new Blob([buffer], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        });
-        const downloadUrl = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = downloadUrl;
-        link.download = `Laporan_CatchUp_${(activeFaskesId || 'Melata')}_${desaSel}_${todayStr}.xlsx`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(downloadUrl);
+        XLSX.utils.book_append_sheet(wb, ws, "Laporan Catch Up");
+        XLSX.writeFile(wb, `Laporan_CatchUp_Puskesmas_${desaSel}_${new Date().toISOString().slice(0, 10)}.xlsx`);
       } catch (err) {
-        alert("Gagal Download Excel Catch Up: " + err.message);
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = origHtml;
-        }
+        alert("Gagal Download Catch Up: " + err.message);
       }
     }
 

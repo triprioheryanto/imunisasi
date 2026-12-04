@@ -2211,10 +2211,149 @@
     print-color-adjust: exact !important;
   }
 }
+/* =========================================================================
+   MODUL LISENSI PRO, RUNNING MESSAGE GLOBAL & CETAK INVOICE SPJ
+   ========================================================================= */
+.global-running-banner {
+  width: 100%;
+  padding: 7px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  position: relative;
+  z-index: 1200;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+.global-running-banner.banner-info {
+  background: linear-gradient(90deg, #0F766E, #0284C7);
+  color: #FFFFFF;
+}
+.global-running-banner.banner-warning {
+  background: linear-gradient(90deg, #D97706, #F59E0B);
+  color: #1E293B;
+}
+.global-running-banner.banner-danger {
+  background: linear-gradient(90deg, #B91C1C, #DC2626);
+  color: #FFFFFF;
+}
+.running-badge-pill {
+  background: rgba(0, 0, 0, 0.22);
+  color: inherit;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.running-marquee-track {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+}
+.running-marquee-text {
+  display: inline-block;
+  padding-left: 100%;
+  animation: wlMarqueeScroll 22s linear infinite;
+}
+.global-running-banner:hover .running-marquee-text {
+  animation-play-state: paused;
+}
+@keyframes wlMarqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-100%); }
+}
+
+/* Banner Peringatan Billing Khusus Admin Faskes */
+.admin-billing-alert {
+  border-radius: 12px;
+  padding: 12px 15px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.admin-billing-alert.alert-h14 {
+  background: #FFFBEB;
+  border: 1.5px solid #F59E0B;
+  color: #92400E;
+}
+.admin-billing-alert.alert-grace {
+  background: #FEF2F2;
+  border: 1.5px solid #EF4444;
+  color: #991B1B;
+}
+
+/* Indikator Tombol Terkunci Pro */
+.btn-pro-locked {
+  position: relative;
+  opacity: 0.82;
+}
+.pro-lock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* Cetak Invoice / Kwitansi SPJ */
+.invoice-sheet-box {
+  background: #FFFFFF;
+  border: 2px solid #002B5B;
+  border-radius: 12px;
+  padding: 20px 24px;
+  color: #0F172A;
+  font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+}
+@media print {
+  body.printing-invoice * { visibility: hidden !important; }
+  body.printing-invoice #invoicePrintModal,
+  body.printing-invoice #invoicePrintModal * { visibility: visible !important; }
+  body.printing-invoice #invoicePrintModal {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body.printing-invoice .invoice-sheet-box {
+    box-shadow: none !important;
+    border: 2px solid #002B5B !important;
+    max-width: 190mm !important;
+    margin: 10mm auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
 /* === AKHIR PARTISI 1 === */
   </style>
 </head>
 <body>
+
+<!-- RUNNING MESSAGE / PENGUMUMAN GLOBAL (DIKENDALIKAN SUPERADMIN VIA FIRESTORE) -->
+  <div id="globalRunningBanner" class="global-running-banner banner-info no-print" style="display:none;">
+    <span class="running-badge-pill" id="globalRunningBadge"><i class="fas fa-bullhorn"></i> INFO</span>
+    <div class="running-marquee-track">
+      <span class="running-marquee-text" id="globalRunningText">Memuat pengumuman...</span>
+    </div>
+  </div>
 
   <!-- ANIMASI LATAR SISI KIRI & KANAN: Jarum Suntik & Gambar Botol Vaksin Acak Jatuh Atas ke Bawah -->
   <div class="floating-bg-container" aria-hidden="true">
@@ -2698,6 +2837,245 @@
   </div>
 
   <script>
+
+/* === PARTISI 1: PENGELOLA LISENSI PRO, MASA TENGGANG & RUNNING MESSAGE === */
+  window.LisensiProManager = (function () {
+    const CACHE_PREFIX = 'wl_license_cache_';
+
+    function getActiveFaskesId() {
+      const cfg = window.__WL_CONFIG__ || {};
+      return String(cfg.id_faskes || localStorage.getItem('wl_active_faskes_id') || 'pkm_melata')
+        .trim()
+        .toLowerCase();
+    }
+
+    function getStoredConfig() {
+      const id = getActiveFaskesId();
+      if (window.__WL_CONFIG__ && String(window.__WL_CONFIG__.id_faskes || '').toLowerCase() === id) {
+        try {
+          localStorage.setItem(CACHE_PREFIX + id, JSON.stringify(window.__WL_CONFIG__));
+        } catch (e) {}
+        return window.__WL_CONFIG__;
+      }
+      try {
+        const raw = localStorage.getItem(CACHE_PREFIX + id);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { id_faskes: id };
+    }
+
+    function parseExpiryDate(val) {
+      if (!val) return null;
+      if (typeof val === 'object' && typeof val.seconds === 'number') {
+        return new Date(val.seconds * 1000);
+      }
+      if (typeof val === 'number') {
+        return new Date(val);
+      }
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+        return new Date(str + 'T23:59:59');
+      }
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatTanggalIndo(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return '-';
+      return dateObj.toLocaleDateString('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
+    }
+
+    function getStatusInfo() {
+      const id = getActiveFaskesId();
+      const cfg = getStoredConfig();
+
+      // 1. Pengecualian Permanen Puskesmas Melata (pkm_melata)
+      if (id === 'pkm_melata' || cfg.is_permanent === true || cfg.tier === 'PRO_PERMANENT') {
+        return {
+          idFaskes: id,
+          tier: 'PRO_PERMANENT',
+          isPro: true,
+          inGrace: false,
+          sisaHari: 99999,
+          sisaTenggang: 0,
+          expDateStr: 'Permanen (Tanpa Batas)',
+          label: 'PRO PERMANEN',
+          showAdminAlert: false,
+          alertLevel: 'NONE'
+        };
+      }
+
+      const expDate = parseExpiryDate(cfg.tanggal_expired);
+      if (!expDate) {
+        return {
+          idFaskes: id,
+          tier: 'BASIC',
+          isPro: false,
+          inGrace: false,
+          sisaHari: 0,
+          sisaTenggang: 0,
+          expDateStr: 'Belum Aktivasi',
+          label: 'BASIC (BELUM PRO)',
+          showAdminAlert: true,
+          alertLevel: 'EXPIRED'
+        };
+      }
+
+      const now = new Date();
+      const diffMs = expDate.getTime() - now.getTime();
+      const sisaHari = Math.ceil(diffMs / 86400000);
+      const expDateStr = formatTanggalIndo(expDate);
+
+      // 2. Masa Aktif Pro Berjalan
+      if (sisaHari >= 0) {
+        return {
+          idFaskes: id,
+          tier: 'PRO',
+          isPro: true,
+          inGrace: false,
+          sisaHari: sisaHari,
+          sisaTenggang: 0,
+          expDateStr: expDateStr,
+          label: 'PRO AKTIF (' + sisaHari + ' Hari)',
+          showAdminAlert: sisaHari <= 14,
+          alertLevel: sisaHari <= 14 ? 'H14' : 'NONE'
+        };
+      }
+
+      // 3. Masa Tenggang (Grace Period) 7 Hari Setelah Kedaluwarsa
+      if (sisaHari >= -7) {
+        const sisaTenggang = Math.max(0, 7 + sisaHari);
+        return {
+          idFaskes: id,
+          tier: 'GRACE_PERIOD',
+          isPro: false,
+          inGrace: true,
+          sisaHari: sisaHari,
+          sisaTenggang: sisaTenggang,
+          expDateStr: expDateStr,
+          label: 'MASA TENGGANG (' + sisaTenggang + ' Hari)',
+          showAdminAlert: true,
+          alertLevel: 'GRACE'
+        };
+      }
+
+      // 4. Masa Aktif & Tenggang Habis (Expired / Basic)
+      return {
+        idFaskes: id,
+        tier: 'EXPIRED',
+        isPro: false,
+        inGrace: false,
+        sisaHari: sisaHari,
+        sisaTenggang: 0,
+        expDateStr: expDateStr,
+        label: 'EXPIRED (BASIC)',
+        showAdminAlert: true,
+        alertLevel: 'EXPIRED'
+      };
+    }
+
+    function izinkanFiturPro(namaFitur) {
+      const status = getStatusInfo();
+      if (status.isPro) return true;
+
+      const elNama = document.getElementById('proLockFeatureName');
+      const elStatus = document.getElementById('proLockStatusLabel');
+      const modal = document.getElementById('modalFiturProTerkunci');
+
+      if (elNama) elNama.textContent = namaFitur || 'Fitur Output Pro';
+      if (elStatus) elStatus.textContent = status.label;
+      if (modal) {
+        modal.style.display = 'flex';
+      } else {
+        alert((namaFitur || 'Fitur ini') + ' terkunci karena status lisensi ' + status.label + '. Silakan aktifkan Voucher Pro pada menu Admin.');
+      }
+      return false;
+    }
+
+    function bukaMenuAktivasiAdmin() {
+      const modal = document.getElementById('modalFiturProTerkunci');
+      if (modal) modal.style.display = 'none';
+      const tabAdminBtn = document.querySelector('.app-nav-tabs .tab[data-tab="admin"]');
+      if (tabAdminBtn) tabAdminBtn.click();
+      setTimeout(function () {
+        const subBtnWl = document.querySelector('[data-subpanel="panelAdminWhiteLabel"], #btnSubWhiteLabel');
+        if (subBtnWl) subBtnWl.click();
+        const inputVoucher = document.getElementById('wl_voucher_code_input');
+        if (inputVoucher) inputVoucher.focus();
+      }, 200);
+    }
+
+    function renderGlobalRunningBanner(data) {
+      const bar = document.getElementById('globalRunningBanner');
+      const badge = document.getElementById('globalRunningBadge');
+      const textEl = document.getElementById('globalRunningText');
+      if (!bar || !textEl) return;
+
+      if (!data || !data.aktif || !String(data.teks || '').trim()) {
+        bar.style.display = 'none';
+        return;
+      }
+
+      const tipe = String(data.tipe || 'info').toLowerCase();
+      bar.classList.remove('banner-info', 'banner-warning', 'banner-danger');
+      if (tipe === 'warning') {
+        bar.classList.add('banner-warning');
+        if (badge) badge.innerHTML = '<i class="fas fa-bell"></i> PENGINGAT';
+      } else if (tipe === 'danger') {
+        bar.classList.add('banner-danger');
+        if (badge) badge.innerHTML = '<i class="fas fa-triangle-exclamation"></i> PENTING';
+      } else {
+        bar.classList.add('banner-info');
+        if (badge) badge.innerHTML = '<i class="fas fa-bullhorn"></i> INFO';
+      }
+
+      textEl.textContent = String(data.teks).trim();
+      bar.style.display = 'flex';
+    }
+
+    function bukaPreviewInvoice(item) {
+      const data = item || {};
+      const tglNow = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      const noInv = 'INV-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('inv_nomor', data.nomor || noInv);
+      setTxt('inv_tanggal', data.tanggal || tglNow);
+      setTxt('inv_nama_faskes', data.nama_faskes || 'Puskesmas / Klinik Mitra');
+      setTxt('inv_id_faskes', data.id_faskes || '-');
+      setTxt('inv_status_paket', data.status || 'PRO AKTIF');
+      setTxt('inv_expired', data.tanggal_expired || '-');
+      setTxt('inv_durasi', data.durasi || '365 Hari (1 Tahun)');
+      setTxt('inv_nominal', data.nominal || 'Rp 500.000');
+
+      const modal = document.getElementById('invoicePrintModal');
+      if (modal) modal.style.display = 'flex';
+    }
+
+    function cetakInvoiceSekarang() {
+      document.body.classList.add('printing-invoice');
+      window.print();
+      setTimeout(function () {
+        document.body.classList.remove('printing-invoice');
+      }, 600);
+    }
+
+    return {
+      getActiveFaskesId,
+      getStoredConfig,
+      getStatusInfo,
+      izinkanFiturPro,
+      bukaMenuAktivasiAdmin,
+      renderGlobalRunningBanner,
+      bukaPreviewInvoice,
+      cetakInvoiceSekarang
+    };
+  })();
+
   /* === PARTISI 1: MODUL CETAK LABEL THERMAL QR (MULTI-UKURAN & UNIVERSAL) === */
   window.ModulCetakLabelQR = (function () {
     const CONFIG = {
@@ -2871,6 +3249,7 @@
     }
 
     function cetakDariPublicFeed() {
+      if (window.LisensiProManager && !window.LisensiProManager.izinkanFiturPro('Cetak Label QR')) return;
       let dataAnak = window.__CURRENT_PUBLIC_FEED_CHILD__ || null;
       if (!dataAnak) {
         const namaEl = document.getElementById("feed_nama_anak");
@@ -2894,6 +3273,7 @@
     }
 
     async function cetakLangsung(dataAnak) {
+      if (window.LisensiProManager && !window.LisensiProManager.izinkanFiturPro('Cetak Label QR')) return;
       if (!dataAnak) {
         alert("Data anak tidak ditemukan untuk dicetak.");
         return;
@@ -3134,6 +3514,111 @@
       } catch (err) {}
     })();
   </script>
+
+<!-- MODAL NOTIFIKASI FITUR TERKUNCI (BASIC / MASA AKTIF HABIS) -->
+  <div id="modalFiturProTerkunci" class="modal-overlay" style="display:none; z-index:4200;">
+    <div style="background:#FFFFFF; border-radius:18px; max-width:440px; width:95%; padding:22px; box-shadow:0 25px 50px rgba(0,0,0,0.35); border-top:5px solid #F59E0B;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="background:#FEF3C7; color:#92400E; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:999px;">
+          <i class="fas fa-crown" style="color:#D97706;"></i> FITUR PAKET PRO
+        </span>
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('modalFiturProTerkunci').style.display='none'" style="padding:4px 9px; font-size:0.78rem;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <h3 style="margin:0 0 8px 0; color:#002B5B; font-size:1.08rem;">
+        <i class="fas fa-lock" style="color:#EA580C;"></i> <span id="proLockFeatureName">Fitur Output</span> Terkunci
+      </h3>
+
+      <p style="font-size:0.83rem; color:#334155; line-height:1.5; margin:0 0 12px 0;">
+        Status lisensi faskes saat ini: <strong id="proLockStatusLabel" style="color:#DC2626;">BASIC / MASA AKTIF HABIS</strong>.
+        Untuk mengaktifkan kembali <strong>Cetak Sertifikat Imunisasi</strong>, <strong>Cetak Label QR</strong>, dan <strong>Ekspor Laporan Excel</strong>, silakan masukkan kode voucher aktivasi Pro.
+      </p>
+
+      <div style="background:#F0FDF4; border:1px solid #86EFAC; border-radius:10px; padding:10px 12px; font-size:0.78rem; color:#166534; margin-bottom:14px;">
+        <i class="fas fa-check-circle"></i> <strong>Pelayanan Lapangan Tetap Aman:</strong> Input kohort bayi/anak, pencatatan BIAS, dan pencarian data sasaran tetap berjalan normal tanpa batas.
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('modalFiturProTerkunci').style.display='none'">Tutup</button>
+        <button type="button" class="btn btn-primary" onclick="window.LisensiProManager.bukaMenuAktivasiAdmin()">
+          <i class="fas fa-key"></i> Aktivasi Voucher Pro (Admin)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CETAK INVOICE / KWITANSI SPJ PUSKESMAS & KLINIK (SUPERADMIN) -->
+  <div id="invoicePrintModal" class="modal-overlay" style="display:none; z-index:4300;">
+    <div style="background:#F1F5F9; border-radius:16px; max-width:680px; width:96%; padding:18px; max-height:92vh; overflow-y:auto; box-shadow:0 25px 50px rgba(0,0,0,0.35);">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong style="color:#002B5B; font-size:0.95rem;"><i class="fas fa-file-invoice-dollar" style="color:#059669;"></i> Preview Invoice / Kwitansi SPJ</strong>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="window.LisensiProManager.cetakInvoiceSekarang()" style="padding:7px 14px; font-size:0.8rem;">
+            <i class="fas fa-print"></i> Cetak / Simpan PDF
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="document.getElementById('invoicePrintModal').style.display='none'" style="padding:7px 12px; font-size:0.8rem;">
+            <i class="fas fa-times"></i> Tutup
+          </button>
+        </div>
+      </div>
+
+      <div id="invoicePrintableArea" class="invoice-sheet-box">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2.5px solid #002B5B; padding-bottom:10px; margin-bottom:14px;">
+          <div>
+            <div style="font-size:1.1rem; font-weight:900; color:#002B5B;">INVOICE &amp; KWITANSI LISENSI PRO</div>
+            <div style="font-size:0.78rem; color:#475569; font-weight:600;">Sistem Register Imunisasi &amp; BIAS Digital (White-Label SaaS)</div>
+          </div>
+          <div style="text-align:right; font-size:0.78rem;">
+            <div>No. Invoice: <strong id="inv_nomor">-</strong></div>
+            <div>Tanggal: <strong id="inv_tanggal">-</strong></div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:0.82rem; margin-bottom:14px; background:#F8FAFC; padding:10px 12px; border-radius:8px; border:1px solid #CBD5E1;">
+          <div>
+            <div style="color:#64748B; font-size:0.72rem; font-weight:700;">DITAGIHKAN KEPADA:</div>
+            <div style="font-weight:800; color:#002B5B; font-size:0.92rem;" id="inv_nama_faskes">-</div>
+            <div style="color:#334155;">ID Faskes: <strong id="inv_id_faskes">-</strong></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="color:#64748B; font-size:0.72rem; font-weight:700;">STATUS LISENSI:</div>
+            <div style="font-weight:800; color:#059669;" id="inv_status_paket">-</div>
+            <div style="color:#334155;">Berlaku s/d: <strong id="inv_expired">-</strong></div>
+          </div>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; font-size:0.82rem; margin-bottom:16px;">
+          <thead>
+            <tr style="background:#002B5B; color:#FFFFFF;">
+              <th style="padding:8px; text-align:left; border:1px solid #002B5B;">Deskripsi Layanan</th>
+              <th style="padding:8px; text-align:center; border:1px solid #002B5B;">Durasi</th>
+              <th style="padding:8px; text-align:right; border:1px solid #002B5B;">Nominal (Rp)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:9px 8px; border:1px solid #CBD5E1;" id="inv_deskripsi">Langganan Sistem Register Imunisasi &amp; BIAS Paket PRO (Cetak Sertifikat, Label QR &amp; Ekspor Excel)</td>
+              <td style="padding:9px 8px; border:1px solid #CBD5E1; text-align:center; font-weight:700;" id="inv_durasi">-</td>
+              <td style="padding:9px 8px; border:1px solid #CBD5E1; text-align:right; font-weight:800;" id="inv_nominal">-</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:0.78rem; margin-top:18px;">
+          <div style="max-width:340px; color:#475569; line-height:1.45;">
+            <em>Dokumen ini sah sebagai bukti tagihan/pembayaran administrasi operasional &amp; SPJ Puskesmas/Klinik.</em>
+          </div>
+          <div style="text-align:center; min-width:180px;">
+            <div>Pengelola Layanan,</div>
+            <div style="font-weight:800; margin-top:42px; text-decoration:underline;">Tri Prio Heryanto</div>
+            <div>Admin Sistem Register Imunisasi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- HEADER UTAMA -->
   <header class="app-header">
@@ -5091,6 +5576,8 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+    window.app = app;
+    window.db = db;
     const COL_KOHORT = "register_imunisasi";
     const COL_BIAS = "laporan_bias";
     const COL_TARGET = "target_sasaran";
@@ -6472,14 +6959,16 @@
     window.cetakLabelQrDariForm = function() {
       const namaForm = (document.getElementById('reg_nama_anak')?.value || '').trim();
       if (namaForm) {
+        const isSameChild = currentQrChildData &&
+          (currentQrChildData.nama_anak || '').trim().toLowerCase() === namaForm.toLowerCase();
         const formChildData = {
-          ...(currentQrChildData || {}),
+          ...(isSameChild ? currentQrChildData : {}),
           nama_anak: namaForm,
-          tgl_lahir: document.getElementById('reg_tgl_lahir')?.value || (currentQrChildData?.tgl_lahir || ''),
-          jk: document.getElementById('reg_jk')?.value || (currentQrChildData?.jk || 'L'),
-          nama_ibu: (document.getElementById('reg_nama_ibu')?.value || '').trim() || (currentQrChildData?.nama_ibu || '-'),
-          desa: document.getElementById('reg_desa')?.value || (currentQrChildData?.desa || '-'),
-          alamat_rt: (document.getElementById('reg_alamat')?.value || '').trim() || (currentQrChildData?.alamat_rt || '-')
+          tgl_lahir: document.getElementById('reg_tgl_lahir')?.value || (isSameChild ? currentQrChildData?.tgl_lahir : '') || '',
+          jk: document.getElementById('reg_jk')?.value || (isSameChild ? currentQrChildData?.jk : 'L') || 'L',
+          nama_ibu: (document.getElementById('reg_nama_ibu')?.value || '').trim() || (isSameChild ? currentQrChildData?.nama_ibu : '-') || '-',
+          desa: document.getElementById('reg_desa')?.value || (isSameChild ? currentQrChildData?.desa : '-') || '-',
+          alamat_rt: (document.getElementById('reg_alamat')?.value || '').trim() || (isSameChild ? currentQrChildData?.alamat_rt : '-') || '-'
         };
         window.cetakLabelQrSasaran(formChildData);
       } else if (currentQrChildData) {
@@ -6602,6 +7091,13 @@
           bindSyncUkuran('batchLabelSizeHolder', ['qrModalLabelSizeHolder']);
         }
       }
+    }
+
+    window.pasangTombolLabelQrOtomatis = pasangTombolLabelQrOtomatis;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(pasangTombolLabelQrOtomatis, 150));
+    } else {
+      setTimeout(pasangTombolLabelQrOtomatis, 150);
     }
 
     window.closeQrPrintModal = function() {
@@ -9708,14 +10204,21 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
       const tblAnak = document.getElementById("tblRecentAnak");
       if (!tblAnak || document.getElementById("barPilihUkuranLabelQR")) return;
 
+      const bar = document.createElement("div");
+      bar.id = "barPilihUkuranLabelQR";
+      bar.style.cssText = "display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; background:#F0FDFA; border:1px solid #99F6E4; padding:5px 10px; border-radius:8px; margin-bottom:8px; font-size:0.78rem; color:#0F766E; font-weight:700;";
+      tblAnak.parentNode.insertBefore(bar, tblAnak);
+
       const mod = window.ModulCetakLabelQR;
+      if (mod && typeof mod.renderPemilihUkuran === "function") {
+        mod.renderPemilihUkuran("barPilihUkuranLabelQR");
+        return;
+      }
+
       const aktif = (mod && typeof mod.getUkuran === "function")
         ? mod.getUkuran()
         : (localStorage.getItem("pref_ukuran_label_qr") || "50x30");
 
-      const bar = document.createElement("div");
-      bar.id = "barPilihUkuranLabelQR";
-      bar.style.cssText = "display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; background:#F0FDFA; border:1px solid #99F6E4; padding:5px 10px; border-radius:8px; margin-bottom:8px; font-size:0.78rem; color:#0F766E; font-weight:700;";
       bar.innerHTML = `
         <span><i class="fas fa-tag"></i> Ukuran Stiker Thermal:</span>
         <select id="selUkuranLabelQR" class="sel-ukuran-label-qr" style="padding:4px 8px; border:1px solid #0D9488; border-radius:6px; font-size:0.78rem; font-weight:700; background:#FFF; color:#0F172A;">
@@ -9724,7 +10227,6 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
           <option value="58mm"  ${aktif === "58mm"  ? "selected" : ""}>58 mm Continuous</option>
         </select>
       `;
-      tblAnak.parentNode.insertBefore(bar, tblAnak);
 
       bar.querySelector("#selUkuranLabelQR").addEventListener("change", (e) => {
         const valBaru = e.target.value;
@@ -9820,7 +10322,7 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
               const val = d[fieldKey] || (d.jenis_imunisasi === vKey ? d.tanggal_pelayanan : null);
               vCols += val ? `<td><span class="v-given">${val}</span></td>` : `<td style="color:#CBD5E1;">-</td>`;
             });
-            tr.innerHTML = `<td class="sticky-col-0">${countDewasa}</td><td class="sticky-col-1">${d.nama_anak}</td><td class="sticky-col-2">${d.tgl_lahir || '-'}</td><td>${d.jk || '-'}</td><td>${d.nama_ibu || '-'}</td><td>${d.wa_anak || '-'}</td><td>${d.desa || '-'}</td><td>${d.alamat_rt || '-'}</td>${vCols}<td>${petugasKet}</td><td style="display:flex; gap:4px; justify-content:center;"><button class="btn btn-warning" onclick="editDataSasaran('${jsonString}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-edit"></i> Edit</button><button class="btn btn-danger" onclick="hapusTrans('${d.id}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-trash"></i></button></td>`;
+            tr.innerHTML = `<td class="sticky-col-0">${countDewasa}</td><td class="sticky-col-1">${d.nama_anak}</td><td class="sticky-col-2">${d.tgl_lahir || '-'}</td><td>${d.jk || '-'}</td><td>${d.nama_ibu || '-'}</td><td>${d.wa_anak || '-'}</td><td>${d.desa || '-'}</td><td>${d.alamat_rt || '-'}</td>${vCols}<td>${petugasKet}</td><td style="display:flex; gap:4px; justify-content:center;"><button class="btn btn-warning" onclick="editDataSasaran('${jsonString}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-edit"></i> Edit</button><button class="btn btn-danger btn-hapus-sasaran" onclick="hapusTrans('${d.id}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-trash"></i></button></td>`;
             tbodyDewasa.appendChild(tr);
           } else {
             countAnak++;
@@ -9832,7 +10334,7 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
               vCols += val ? `<td><span class="v-given">${val}</span></td>` : `<td style="color:#CBD5E1;">-</td>`;
             });
             const btnLabelHtml = `<button type="button" class="btn btn-success" onclick="cetakLabelDariJson('${jsonString}')" style="padding:3px 7px; font-size:0.72rem; background:#0D9488;" title="Cetak Stiker Label Thermal"><i class="fas fa-tag"></i> Label</button>`;
-            tr.innerHTML = `<td class="sticky-col-0">${countAnak}</td><td class="sticky-col-1">${d.nama_anak}</td><td class="sticky-col-2">${d.tgl_lahir || '-'}</td><td>${d.jk || '-'}</td><td>${d.nama_ibu || '-'}</td><td>${d.wa_anak || '-'}</td><td>${d.desa || '-'}</td><td>${d.alamat_rt || '-'}</td>${vCols}<td>${petugasKet}</td><td style="display:flex; gap:4px; justify-content:center;"><button class="btn btn-info" onclick="openChildQrAction('${jsonString}')" style="padding:3px 7px; font-size:0.72rem;" title="Cetak Kartu QR"><i class="fas fa-qrcode"></i> QR</button>${btnLabelHtml}<button class="btn btn-warning" onclick="editDataSasaran('${jsonString}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-edit"></i> Edit</button><button class="btn btn-danger" onclick="hapusTrans('${d.id}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-trash"></i></button></td>`;
+            tr.innerHTML = `<td class="sticky-col-0">${countAnak}</td><td class="sticky-col-1">${d.nama_anak}</td><td class="sticky-col-2">${d.tgl_lahir || '-'}</td><td>${d.jk || '-'}</td><td>${d.nama_ibu || '-'}</td><td>${d.wa_anak || '-'}</td><td>${d.desa || '-'}</td><td>${d.alamat_rt || '-'}</td>${vCols}<td>${petugasKet}</td><td style="display:flex; gap:4px; justify-content:center;"><button class="btn btn-info" onclick="openChildQrAction('${jsonString}')" style="padding:3px 7px; font-size:0.72rem;" title="Cetak Kartu QR"><i class="fas fa-qrcode"></i> QR</button>${btnLabelHtml}<button class="btn btn-warning" onclick="editDataSasaran('${jsonString}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-edit"></i> Edit</button><button class="btn btn-danger btn-hapus-sasaran" onclick="hapusTrans('${d.id}')" style="padding:3px 6px; font-size:0.72rem;"><i class="fas fa-trash"></i></button></td>`;
             tbodyAnak.appendChild(tr);
           }
         });
@@ -9980,6 +10482,7 @@ window.hapusTrans = async function(docId) {
 
     window.terapkanBatasanAksesUser = function() {
       const isKader = activeUserRole === 'kader';
+      const isAdmin = isCurrentUserAdmin();
       const allowed = getAllowedVillagesList();
       const isRestrictedWilayah = !allowed.includes('SEMUA');
 
@@ -10000,6 +10503,25 @@ window.hapusTrans = async function(docId) {
         `;
       } else if (styleKader) {
         styleKader.remove();
+      }
+
+      // 1b. Sinkronkan pembatasan Non-Admin (Kartu A4/F4 & Sertifikat tetap khusus Admin, Label QR tetap terbuka)
+      let styleNonAdmin = document.getElementById('styleBatasanNonAdmin');
+      if (!isAdmin) {
+        if (!styleNonAdmin) {
+          styleNonAdmin = document.createElement('style');
+          styleNonAdmin.id = 'styleBatasanNonAdmin';
+          document.head.appendChild(styleNonAdmin);
+        }
+        styleNonAdmin.textContent = `
+          [data-tab="admin"], #admin, #btnCetakQrFromForm,
+          #qrPrintModal, #batchQrPrintModal, #certificatePrintArea,
+          #panelManajemenUser, .btn-hapus-sasaran, .admin-only {
+            display: none !important;
+          }
+        `;
+      } else if (styleNonAdmin) {
+        styleNonAdmin.remove();
       }
 
       // 2. Filter otomatis semua dropdown pilihan Desa sesuai wilayah kerja user
@@ -14363,7 +14885,7 @@ if (katSel === 'BIAS') {
 import { getFirestore, collection, getDocs, setDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 window.BIAS_V2 = (function () {
-  const dbRef = getFirestore();
+  const dbRef = window.db || getFirestore();
   const COL_BIAS_NAME = 'laporan_bias';
   const CACHE_KEY = 'pkm_bias_v2_cloud_cache';
 
@@ -14682,7 +15204,7 @@ window.BIAS_V2 = (function () {
                   <td>${cap} (${r.capaianL}/${r.capaianP})</td>
                   <td><span class="${Number(pct) > 5 ? 'bv2-badge-warn' : 'bv2-badge-safe'}">${dOut} (${pct}%)</span></td>
                   <td>${r.petugas || '-'}</td>
-                  <td><button type="button" class="bv2-btn bv2-btn-danger bv2-btn-sm" onclick="BIAS_V2.hapusRecord('${r.id}')">Hapus</button></td>
+                  <td><button type="button" class="bv2-btn bv2-btn-danger bv2-btn-sm btn-hapus-sasaran" onclick="BIAS_V2.hapusRecord('${r.id}')">Hapus</button></td>
                 </tr>
               `;
             }).join('')}
@@ -14745,7 +15267,9 @@ window.BIAS_V2 = (function () {
 
     const school = MASTER_SEKOLAH.find(s => s.id === sekolahId);
     const rows = document.querySelectorAll('#bv2-kelas-container .bv2-kelas-row');
-    const petugas = localStorage.getItem('pkm_app_username') || 'Petugas';
+    const petugas = (typeof activePetugasName !== 'undefined' && activePetugasName)
+      ? activePetugasName
+      : (localStorage.getItem('pkm_app_username') || 'Petugas');
     let addedCount = 0;
 
     for (let idx = 0; idx < rows.length; idx++) {
@@ -15006,8 +15530,9 @@ window.BIAS_V2 = (function () {
           const val = (td.textContent || '').trim();
           if (val === 'L') countL++;
           else if (val === 'P') countP++;
-          if (idx >= 4 && idx <= 7 && val && val !== '-' && !val.includes('202') && val.length <= 20) {
-            if (/^(Melata|Nanuah|Topalan|Batu Ampar|Lubuk Hiju|Bukit Makmur|Bukit Raya|Modang Mas|Mukti Manunggal|Sumber Jaya|Bukit Harum|PT\. TSA|PT\. SHS)$/i.test(val)) {
+          if (idx >= 4 && idx <= 7 && val && val !== '-' && !val.includes('202') && val.length <= 25) {
+            const daftarDesaAktif = (typeof ALL_DESA_LIST !== 'undefined' && Array.isArray(ALL_DESA_LIST)) ? ALL_DESA_LIST : [];
+            if (daftarDesaAktif.some(d => d.toLowerCase() === val.toLowerCase())) {
               desaSet.add(val);
             }
           }
@@ -15095,7 +15620,10 @@ window.BIAS_V2 = (function () {
     const kejarEl = document.getElementById('capKpiKejarVal');
     if (kejarEl) kejarEl.textContent = kejarCount.toLocaleString('id-ID');
 
-    // Hitung kelengkapan target 11 desa dalam wilayah
+    // Hitung kelengkapan target desa dalam wilayah (dinamis sesuai faskes aktif)
+    const jmlDesaDalamWilayah = (typeof DESA_DALAM_WILAYAH !== 'undefined' && Array.isArray(DESA_DALAM_WILAYAH) && DESA_DALAM_WILAYAH.length > 0)
+      ? DESA_DALAM_WILAYAH.length
+      : 11;
     let desaTargetTerisi = 0;
     let totalTargetBayi = 0;
     document.querySelectorAll('#containerTabelIDL tbody tr').forEach(tr => {
@@ -15111,15 +15639,15 @@ window.BIAS_V2 = (function () {
     const tgtValEl = document.getElementById('capKpiTargetDesaVal');
     const tgtSubEl = document.getElementById('capKpiTargetDesaSub');
     const tgtBadgeEl = document.getElementById('capKpiTargetBadge');
-    if (tgtValEl) tgtValEl.textContent = `${desaTargetTerisi} / 11`;
+    if (tgtValEl) tgtValEl.textContent = `${desaTargetTerisi} / ${jmlDesaDalamWilayah}`;
     if (tgtSubEl) tgtSubEl.textContent = `Total target bayi: ${totalTargetBayi.toLocaleString('id-ID')} anak`;
     if (tgtBadgeEl) {
-      if (desaTargetTerisi === 11) {
+      if (desaTargetTerisi >= jmlDesaDalamWilayah) {
         tgtBadgeEl.className = 'kpi-badge-status kpi-badge-safe';
-        tgtBadgeEl.innerHTML = '<i class="fas fa-circle-check"></i> Target 11 Desa Lengkap';
+        tgtBadgeEl.innerHTML = `<i class="fas fa-circle-check"></i> Target ${jmlDesaDalamWilayah} Desa Lengkap`;
       } else {
         tgtBadgeEl.className = 'kpi-badge-status kpi-badge-warn';
-        tgtBadgeEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${11 - desaTargetTerisi} Desa Belum Diisi`;
+        tgtBadgeEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${jmlDesaDalamWilayah - desaTargetTerisi} Desa Belum Diisi`;
       }
     }
 
@@ -15223,8 +15751,11 @@ window.BIAS_V2 = (function () {
       btnKelengkapan.classList.remove('is-open', 'active');
       const subK = document.getElementById('bv2-sub-kelengkapan');
       const pillK = document.getElementById('bv2-pill-kelengkapan');
+      const jmlSekolah = (typeof SCHOOL_DATA !== 'undefined' && SCHOOL_DATA)
+        ? Object.keys(SCHOOL_DATA).length
+        : 23;
       if (subK) subK.textContent = 'Klik untuk tampilkan status sekolah';
-      if (pillK) pillK.textContent = '21 Sekolah';
+      if (pillK) pillK.textContent = `${jmlSekolah} Sekolah`;
     }
   };
 
@@ -15313,5 +15844,1284 @@ window.BIAS_V2 = (function () {
     updateFloatingScrollState();
   });
 </script>
+
+<!-- =========================================================================
+     MODUL WHITE-LABEL SUBSCRIPTION, VOUCHER SEKALI PAKAI & PENGUMUMAN
+     ========================================================================= -->
+<style>
+  /* 1. Running Text Banner Superadmin */
+  #wlRunningBanner {
+    position: sticky;
+    top: 0;
+    z-index: 9990;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  }
+  #wlRunningBanner.wl-banner-warn {
+    background: linear-gradient(90deg, #78350f 0%, #b45309 50%, #78350f 100%);
+  }
+  #wlRunningBanner.wl-banner-promo {
+    background: linear-gradient(90deg, #064e3b 0%, #047857 50%, #064e3b 100%);
+  }
+  .wl-banner-badge {
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+  .wl-marquee-wrap {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+  }
+  .wl-marquee-track {
+    display: inline-block;
+    padding-left: 100%;
+    animation: wlMarqueeScroll 24s linear infinite;
+  }
+  .wl-marquee-wrap:hover .wl-marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes wlMarqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+  .wl-banner-close {
+    flex-shrink: 0;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
+  /* 2. Floating Status Pill (Kiri Bawah agar tidak bertabrakan dengan tombol Scroll Kanan) */
+  #wlSubStatusDock {
+    position: fixed;
+    left: 14px;
+    bottom: 16px;
+    z-index: 9985;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    max-width: calc(100vw - 130px);
+  }
+  #wlSubStatusDock:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  }
+  #wlSubStatusDock.is-expired {
+    background: linear-gradient(135deg, #991b1b, #b91c1c);
+    border-color: #fca5a5;
+    animation: wlPulseWarn 2.2s infinite;
+  }
+  #wlSubStatusDock.is-superadmin {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border-color: #a5b4fc;
+  }
+  @keyframes wlPulseWarn {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+    50% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+  }
+  .wl-dock-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* 3. Modal Overlay & Card */
+  .wl-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .wl-modal-overlay.is-open {
+    display: flex;
+  }
+  .wl-modal-box {
+    background: #ffffff;
+    color: #0f172a;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    border-radius: 16px;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.32);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: wlModalPop 0.2s ease-out;
+  }
+  @keyframes wlModalPop {
+    from { opacity: 0; transform: scale(0.96) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .wl-modal-head {
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .wl-modal-head.is-warn {
+    background: linear-gradient(135deg, #991b1b, #b91c1c);
+  }
+  .wl-modal-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .wl-modal-head p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .wl-close-btn {
+    background: rgba(255, 255, 255, 0.14);
+    border: none;
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .wl-modal-body {
+    padding: 18px 20px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .wl-tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 20px 0;
+    background: #f8fafc;
+    overflow-x: auto;
+  }
+  .wl-tab-btn {
+    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .wl-tab-btn.active {
+    color: #1d4ed8;
+    border-bottom-color: #1d4ed8;
+    background: #ffffff;
+    border-radius: 8px 8px 0 0;
+  }
+  .wl-tab-panel {
+    display: none;
+  }
+  .wl-tab-panel.active {
+    display: block;
+  }
+  .wl-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .wl-field {
+    margin-bottom: 12px;
+  }
+  .wl-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .wl-input, .wl-select, .wl-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #0f172a;
+    background: #ffffff;
+  }
+  .wl-input:focus, .wl-select:focus, .wl-textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+  .wl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: 8px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .wl-btn:hover { opacity: 0.92; }
+  .wl-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .wl-btn-primary { background: #2563eb; color: #fff; }
+  .wl-btn-success { background: #059669; color: #fff; }
+  .wl-btn-warning { background: #d97706; color: #fff; }
+  .wl-btn-danger  { background: #dc2626; color: #fff; }
+  .wl-btn-outline { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+  .wl-btn-sm { padding: 5px 9px; font-size: 11.5px; border-radius: 6px; }
+
+  .wl-alert-box {
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1e3a8a;
+  }
+  .wl-alert-box.is-warn {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+  }
+  .wl-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+  .wl-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .wl-table th, .wl-table td {
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  .wl-table th {
+    background: #f8fafc;
+    font-weight: 700;
+    color: #475569;
+  }
+  .wl-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .wl-pill-green { background: #dcfce7; color: #166534; }
+  .wl-pill-red   { background: #fee2e2; color: #991b1b; }
+  .wl-pill-blue  { background: #dbeafe; color: #1e40af; }
+  .wl-pill-gray  { background: #f1f5f9; color: #475569; }
+
+  @media (max-width: 640px) {
+    .wl-grid-2 { grid-template-columns: 1fr; }
+    .wl-modal-box { max-height: 94vh; border-radius: 12px; }
+    .wl-modal-body { padding: 14px; }
+    #wlSubStatusDock { left: 10px; bottom: 12px; padding: 7px 11px; font-size: 11.5px; }
+  }
+</style>
+
+<!-- Banner Pengumuman Berjalan Superadmin -->
+<div id="wlRunningBanner" role="region" aria-label="Pengumuman Sistem">
+  <span class="wl-banner-badge" id="wlBannerBadge">INFO</span>
+  <div class="wl-marquee-wrap">
+    <div class="wl-marquee-track" id="wlBannerText">Selamat datang di Sistem Informasi Imunisasi Terpadu.</div>
+  </div>
+  <button type="button" class="wl-banner-close" id="wlBannerCloseBtn" title="Sembunyikan sementara">&times;</button>
+</div>
+
+<!-- Dock Status Langganan / Tombol Panel Superadmin -->
+<div id="wlSubStatusDock" title="Klik untuk kelola langganan, profil White-Label, atau aktivasi voucher">
+  <span id="wlDockIcon">🛡️</span>
+  <span class="wl-dock-text" id="wlDockLabel">Memuat status lisensi...</span>
+</div>
+
+<!-- MODAL 1: PAYWALL & AKTIVASI VOUCHER KLIEN -->
+<div id="wlPaywallModal" class="wl-modal-overlay">
+  <div class="wl-modal-box" style="max-width: 520px;">
+    <div class="wl-modal-head is-warn" id="wlPaywallHeader">
+      <div>
+        <h3 id="wlPaywallTitle">🔒 Fitur Terkunci — Masa Aktif Habis</h3>
+        <p id="wlPaywallSub">Input data sasaran & imunisasi tetap terbuka 100%</p>
+      </div>
+      <button type="button" class="wl-close-btn" onclick="WL_Sub.closeModal('wlPaywallModal')">&times;</button>
+    </div>
+    <div class="wl-modal-body">
+      <div class="wl-alert-box is-warn" id="wlPaywallNotice">
+        Akun faskes Anda saat ini berstatus <strong>Belum Aktif / Expired</strong>. Anda tetap bebas menginput dan melihat data imunisasi, namun fitur <strong>Cetak Sertifikat, Cetak Label QR Thermal, dan Ekspor Laporan Excel</strong> terkunci sementara hingga masa aktif diperpanjang.
+      </div>
+
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px;">
+        <div style="font-size:11.5px; color:#64748b;">Identitas Faskes Terdaftar:</div>
+        <div style="font-weight:700; font-size:14px; color:#0f172a;" id="wlClientFaskesDisplay">-</div>
+        <div style="font-size:12px; color:#475569; margin-top:2px;">
+          ID Faskes: <code id="wlClientFaskesIdDisplay" style="background:#e2e8f0; padding:1px 6px; border-radius:4px;">-</code>
+          &bull; Status: <span id="wlClientPlanDisplay" class="wl-pill wl-pill-red">EXPIRED</span>
+        </div>
+      </div>
+
+      <div class="wl-field">
+        <label for="wlVoucherInput">Masukkan Kode Voucher Perpanjangan (Sekali Pakai)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="wlVoucherInput" class="wl-input" placeholder="Contoh: IMUN-PRO30-8K92M" style="text-transform:uppercase; font-weight:700; letter-spacing:0.6px;">
+          <button type="button" class="wl-btn wl-btn-success" id="wlBtnRedeemVoucher" onclick="WL_Sub.redeemVoucher()">Aktifkan</button>
+        </div>
+        <div id="wlVoucherFeedback" style="font-size:12px; margin-top:6px; font-weight:600;"></div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;">
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
+        <button type="button" class="wl-btn wl-btn-outline" onclick="WL_Sub.openProfileModal()">⚙️ Pengaturan Kop White-Label</button>
+        <button type="button" class="wl-btn wl-btn-primary" onclick="WL_Sub.orderViaWhatsapp()">💬 Pesan Voucher via WA Admin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 2: PENGATURAN WHITE-LABEL FASKES -->
+<div id="wlProfileModal" class="wl-modal-overlay">
+  <div class="wl-modal-box" style="max-width: 560px;">
+    <div class="wl-modal-head">
+      <div>
+        <h3>🏥 Identitas White-Label Faskes</h3>
+        <p>Kustomisasi kop sertifikat, label QR, dan header ekspor Excel</p>
+      </div>
+      <button type="button" class="wl-close-btn" onclick="WL_Sub.closeModal('wlProfileModal')">&times;</button>
+    </div>
+    <div class="wl-modal-body">
+      <div class="wl-grid-2">
+        <div class="wl-field">
+          <label>Nama Puskesmas / Klinik</label>
+          <input type="text" id="wlProfNamaFaskes" class="wl-input" placeholder="Contoh: Puskesmas Melata">
+        </div>
+        <div class="wl-field">
+          <label>Dinas Kesehatan Kab/Kota</label>
+          <input type="text" id="wlProfDinkes" class="wl-input" placeholder="Contoh: Dinas Kesehatan Kab. Lamandau">
+        </div>
+      </div>
+      <div class="wl-field">
+        <label>Alamat Lengkap Faskes</label>
+        <input type="text" id="wlProfAlamat" class="wl-input" placeholder="Jl. ... Desa/Kecamatan ...">
+      </div>
+      <div class="wl-grid-2">
+        <div class="wl-field">
+          <label>Nama Kepala Puskesmas / Pimpinan</label>
+          <input type="text" id="wlProfKapus" class="wl-input" placeholder="dr. Nama Lengkap">
+        </div>
+        <div class="wl-field">
+          <label>NIP Kepala Faskes</label>
+          <input type="text" id="wlProfNipKapus" class="wl-input" placeholder="1980xxxxxxxxxxxxxx">
+        </div>
+      </div>
+      <div class="wl-grid-2">
+        <div class="wl-field">
+          <label>Nama Pengelola Imunisasi</label>
+          <input type="text" id="wlProfPengelola" class="wl-input" placeholder="Nama Pengelola, S.Kep., Ns">
+        </div>
+        <div class="wl-field">
+          <label>NIP Pengelola Imunisasi</label>
+          <input type="text" id="wlProfNipPengelola" class="wl-input" placeholder="1989xxxxxxxxxxxxxx">
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:10px;">
+        <button type="button" class="wl-btn wl-btn-outline" onclick="WL_Sub.openPaywallModal(true)">🎟️ Input / Perpanjang Voucher</button>
+        <button type="button" class="wl-btn wl-btn-primary" onclick="WL_Sub.saveFaskesProfile()">💾 Simpan Identitas Faskes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 3: PANEL KONTROL SUPERADMIN (VOUCHER, KLIEN & RUNNING TEXT) -->
+<div id="wlSuperadminModal" class="wl-modal-overlay">
+  <div class="wl-modal-box" style="max-width: 780px;">
+    <div class="wl-modal-head" style="background: linear-gradient(135deg, #1e1b4b, #312e81);">
+      <div>
+        <h3>👑 Panel Superadmin — White-Label SaaS & Voucher</h3>
+        <p>Kelola voucher sekali pakai, masa aktif Puskesmas/Klinik, & pengumuman berjalan</p>
+      </div>
+      <button type="button" class="wl-close-btn" onclick="WL_Sub.closeModal('wlSuperadminModal')">&times;</button>
+    </div>
+
+    <div class="wl-tabs">
+      <button type="button" class="wl-tab-btn active" data-wltab="vouchers" onclick="WL_Sub.switchAdminTab('vouchers')">🎟️ Generator Voucher</button>
+      <button type="button" class="wl-tab-btn" data-wltab="clients" onclick="WL_Sub.switchAdminTab('clients')">🏥 Daftar Faskes Klien</button>
+      <button type="button" class="wl-tab-btn" data-wltab="banner" onclick="WL_Sub.switchAdminTab('banner')">📢 Pengumuman Berjalan</button>
+    </div>
+
+    <div class="wl-modal-body">
+      <!-- TAB 1: GENERATOR VOUCHER -->
+      <div id="wlTab-vouchers" class="wl-tab-panel active">
+        <div class="wl-grid-2" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+          <div class="wl-field">
+            <label>Paket Lisensi</label>
+            <select id="wlGenPlan" class="wl-select">
+              <option value="PRO">PRO (White-Label Penuh)</option>
+              <option value="BASIC">BASIC (Standar)</option>
+            </select>
+          </div>
+          <div class="wl-field">
+            <label>Durasi Aktif</label>
+            <select id="wlGenDays" class="wl-select">
+              <option value="30">30 Hari (1 Bulan)</option>
+              <option value="90">90 Hari (3 Bulan)</option>
+              <option value="180">180 Hari (6 Bulan)</option>
+              <option value="365" selected>365 Hari (1 Tahun)</option>
+            </select>
+          </div>
+          <div class="wl-field">
+            <label>Jumlah Voucher</label>
+            <select id="wlGenQty" class="wl-select">
+              <option value="1" selected>1 Voucher</option>
+              <option value="3">3 Voucher</option>
+              <option value="5">5 Voucher</option>
+              <option value="10">10 Voucher</option>
+            </select>
+          </div>
+          <div class="wl-field">
+            <label>Catatan Pembeli (Opsional)</label>
+            <input type="text" id="wlGenNote" class="wl-input" placeholder="Misal: PKM Nanga Bulik">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="wl-btn wl-btn-primary" id="wlBtnCreateVouchers" onclick="WL_Sub.generateVouchers()">⚡ Buat Kode Voucher Baru</button>
+          <button type="button" class="wl-btn wl-btn-outline wl-btn-sm" onclick="WL_Sub.loadVouchers()">🔄 Refresh Daftar</button>
+        </div>
+
+        <div class="wl-table-wrap">
+          <table class="wl-table">
+            <thead>
+              <tr>
+                <th>Kode Voucher</th>
+                <th>Paket / Durasi</th>
+                <th>Status</th>
+                <th>Dipakai Oleh</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="wlVoucherTableBody">
+              <tr><td colspan="5" style="text-align:center; color:#64748b;">Klik Refresh untuk memuat data voucher Firestore...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: DAFTAR FASKES KLIEN -->
+      <div id="wlTab-clients" class="wl-tab-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:#991b1b; cursor:pointer;">
+            <input type="checkbox" id="wlSimExpiredCheck" onchange="WL_Sub.toggleSimulateExpired(this.checked)">
+            Simulasi Tampilan Akun Expired (Tes Penguncian Klien)
+          </label>
+          <button type="button" class="wl-btn wl-btn-outline wl-btn-sm" onclick="WL_Sub.loadClients()">🔄 Refresh Daftar Faskes</button>
+        </div>
+
+        <div class="wl-table-wrap">
+          <table class="wl-table">
+            <thead>
+              <tr>
+                <th>Nama Faskes & ID</th>
+                <th>Paket</th>
+                <th>Berlaku Sampai</th>
+                <th>Status</th>
+                <th>Kontrol Cepat</th>
+              </tr>
+            </thead>
+            <tbody id="wlClientTableBody">
+              <tr><td colspan="5" style="text-align:center; color:#64748b;">Memuat daftar faskes...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: PENGUMUMAN BERJALAN (RUNNING TEXT) -->
+      <div id="wlTab-banner" class="wl-tab-panel">
+        <div class="wl-field">
+          <label>Status Pengumuman Berjalan</label>
+          <select id="wlBanActive" class="wl-select">
+            <option value="true">AKTIF — Tampilkan di semua akun Puskesmas/Klinik</option>
+            <option value="false">NONAKTIF — Sembunyikan banner</option>
+          </select>
+        </div>
+        <div class="wl-grid-2">
+          <div class="wl-field">
+            <label>Label Singkat (Badge)</label>
+            <input type="text" id="wlBanBadge" class="wl-input" value="INFO PUSAT" maxlength="20">
+          </div>
+          <div class="wl-field">
+            <label>Warna Tema Banner</label>
+            <select id="wlBanTheme" class="wl-select">
+              <option value="info">Biru (Informasi Umum / Update Fitur)</option>
+              <option value="warn">Kuning/Oranye (Peringatan / Maintenance)</option>
+              <option value="promo">Hijau (Promo Perpanjangan Lisensi)</option>
+            </select>
+          </div>
+        </div>
+        <div class="wl-field">
+          <label>Isi Teks Pengumuman Berjalan</label>
+          <textarea id="wlBanText" class="wl-textarea" rows="3" placeholder="Tulis pengumuman yang akan tampil berjalan di bagian atas layar seluruh pengguna..."></textarea>
+        </div>
+        <button type="button" class="wl-btn wl-btn-success" onclick="WL_Sub.saveAnnouncement()">📢 Simpan & Tayangkan Pengumuman</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  setDoc,
+  deleteDoc,
+  getDocs,
+  query,
+  limit,
+  runTransaction
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+(function() {
+  'use strict';
+
+  // Nomor WhatsApp Admin SaaS (Ubah jika diperlukan)
+  const ADMIN_WA_NUMBER = '6285249000000';
+  // ID Faskes Utama Pemilik Sistem (Selalu VIP / Lifetime agar tidak pernah terkunci)
+  const OWNER_FASKES_IDS = ['pkm_melata', 'puskesmas_melata', 'default'];
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function slugifyFaskes(name) {
+    return String(name || 'puskesmas_melata')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '_')
+      .replace(/^_+|_+$/g, '') || 'puskesmas_melata';
+  }
+
+  function formatDateID(tsOrIso) {
+    if (!tsOrIso) return '-';
+    const d = tsOrIso.toDate ? tsOrIso.toDate() : new Date(tsOrIso);
+    if (isNaN(d.getTime())) return '-';
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  // Adapter Firestore v10 Modular terhubung langsung ke instance database utama
+  const WL_DB = {
+    getInstance() {
+      if (window.db) return window.db;
+      try {
+        return getFirestore();
+      } catch (e) {
+        return null;
+      }
+    },
+    async getDocData(colName, docId) {
+      const db = this.getInstance();
+      if (!db) return null;
+      const snap = await getDoc(doc(db, colName, docId));
+      return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    },
+    async setDocData(colName, docId, data, merge = true) {
+      const db = this.getInstance();
+      if (!db) throw new Error('Koneksi Firestore belum siap.');
+      return setDoc(doc(db, colName, docId), data, { merge });
+    },
+    async deleteDocData(colName, docId) {
+      const db = this.getInstance();
+      if (!db) throw new Error('Koneksi Firestore belum siap.');
+      return deleteDoc(doc(db, colName, docId));
+    },
+    async listDocs(colName, maxRows = 60) {
+      const db = this.getInstance();
+      if (!db) return [];
+      const q = query(collection(db, colName), limit(maxRows));
+      const snap = await getDocs(q);
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    },
+    async redeemVoucherTransaction(voucherCode, faskesId, faskesName) {
+      const db = this.getInstance();
+      if (!db) throw new Error('Koneksi internet/Firestore tidak tersedia.');
+
+      const vRef = doc(db, 'subscription_vouchers', voucherCode);
+      const fRef = doc(db, 'faskes_subscriptions', faskesId);
+      return runTransaction(db, async (tx) => {
+        const vSnap = await tx.get(vRef);
+        if (!vSnap.exists()) throw new Error('Kode voucher tidak ditemukan.');
+        const vData = vSnap.data();
+        if (vData.isUsed === true) {
+          throw new Error(`Voucher sudah pernah digunakan oleh ${vData.usedByFaskesName || 'faskes lain'}.`);
+        }
+
+        const fSnap = await tx.get(fRef);
+        const fData = fSnap.exists() ? fSnap.data() : {};
+        const nowMs = Date.now();
+        const prevExpMs = fData.validUntil ? new Date(fData.validUntil).getTime() : 0;
+        const baseMs = prevExpMs > nowMs ? prevExpMs : nowMs;
+        const addDays = parseInt(vData.durationDays || 30, 10);
+        const newValidUntil = new Date(baseMs + addDays * 86400000).toISOString();
+
+        tx.update(vRef, {
+          isUsed: true,
+          usedByFaskesId: faskesId,
+          usedByFaskesName: faskesName,
+          usedAt: new Date().toISOString()
+        });
+
+        tx.set(fRef, {
+          faskesId,
+          faskesName: fData.faskesName || faskesName,
+          plan: vData.plan || 'PRO',
+          status: 'ACTIVE',
+          validUntil: newValidUntil,
+          lastVoucher: voucherCode,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        return { plan: vData.plan || 'PRO', addDays, newValidUntil };
+      });
+    }
+  };
+
+  window.WL_Sub = {
+    state: {
+      faskesId: 'puskesmas_melata',
+      faskesName: 'Puskesmas Melata',
+      dinkesName: 'Dinas Kesehatan Kabupaten Lamandau',
+      alamat: '',
+      kapusName: '',
+      kapusNip: '',
+      pengelolaName: '',
+      pengelolaNip: '',
+      plan: 'PRO',
+      status: 'VIP', // VIP | ACTIVE | EXPIRED
+      validUntil: null,
+      simulateExpired: false
+    },
+
+    detectFaskesIdentity() {
+      const savedProfile = JSON.parse(localStorage.getItem('wl_faskes_profile') || 'null');
+      const rawName = (typeof activeFaskesName !== 'undefined' && activeFaskesName)
+        || localStorage.getItem('pkm_active_faskes_name')
+        || (savedProfile && savedProfile.faskesName)
+        || 'Puskesmas Melata';
+
+      const rawId = (typeof activeFaskesId !== 'undefined' && activeFaskesId)
+        || localStorage.getItem('pkm_active_faskes_id')
+        || slugifyFaskes(rawName);
+
+      this.state.faskesId = rawId;
+      this.state.faskesName = rawName;
+      if (savedProfile) {
+        Object.assign(this.state, savedProfile);
+      }
+    },
+
+    isSuperadmin() {
+      const role = String(
+        (typeof activeUserRole !== 'undefined' && activeUserRole)
+        || (typeof currentUserRole !== 'undefined' && currentUserRole)
+        || localStorage.getItem('pkm_app_role')
+        || ''
+      ).toLowerCase();
+      const headerTxt = (document.querySelector('header, .header, .top-bar')?.textContent || '').toLowerCase();
+      return role.includes('superadmin') || headerTxt.includes('superadmin pusat');
+    },
+
+    isOwnerFaskes() {
+      const id = String(this.state.faskesId || '').toLowerCase();
+      const nm = String(this.state.faskesName || '').toLowerCase();
+      return OWNER_FASKES_IDS.includes(id) || nm.includes('melata');
+    },
+
+    canUsePremiumFeatures() {
+      if (this.state.simulateExpired) return false;
+      if (this.isSuperadmin() || this.isOwnerFaskes() || this.state.status === 'VIP') return true;
+      if (this.state.status !== 'ACTIVE') return false;
+      if (!this.state.validUntil) return true;
+      return new Date(this.state.validUntil).getTime() > Date.now();
+    },
+
+    async syncFromFirestore() {
+      this.detectFaskesIdentity();
+      try {
+        const docData = await WL_DB.getDocData('faskes_subscriptions', this.state.faskesId);
+        if (docData) {
+          Object.assign(this.state, docData);
+          if (docData.validUntil && new Date(docData.validUntil).getTime() <= Date.now() && !this.isOwnerFaskes() && docData.status !== 'VIP') {
+            this.state.status = 'EXPIRED';
+          }
+          localStorage.setItem('wl_faskes_profile', JSON.stringify(this.state));
+        } else if (!this.isOwnerFaskes()) {
+          // Otomatis daftarkan faskes baru sebagai EXPIRED / UNPAID (input data tetap terbuka)
+          const initRecord = {
+            faskesId: this.state.faskesId,
+            faskesName: this.state.faskesName,
+            plan: 'FREE_INPUT',
+            status: 'EXPIRED',
+            validUntil: null,
+            createdAt: new Date().toISOString()
+          };
+          Object.assign(this.state, initRecord);
+          await WL_DB.setDocData('faskes_subscriptions', this.state.faskesId, initRecord, true).catch(() => {});
+        }
+      } catch (e) {
+        console.warn('[WL_Sub] Menggunakan cache lokal lisensi:', e.message);
+      }
+
+      this.applyWhiteLabelBranding();
+      this.renderDock();
+    },
+
+    applyWhiteLabelBranding() {
+      if (this.state.faskesName) {
+        window.activeFaskesName = this.state.faskesName;
+        window.WL_WHITE_LABEL = { ...this.state };
+      }
+    },
+
+    renderDock() {
+      const dock = document.getElementById('wlSubStatusDock');
+      const icon = document.getElementById('wlDockIcon');
+      const label = document.getElementById('wlDockLabel');
+      if (!dock || !icon || !label) return;
+
+      dock.classList.remove('is-expired', 'is-superadmin');
+
+      if (this.isSuperadmin() && !this.state.simulateExpired) {
+        dock.classList.add('is-superadmin');
+        icon.textContent = '👑';
+        label.textContent = 'Superadmin • Kelola Voucher & Klien';
+        dock.onclick = () => this.openSuperadminModal();
+        return;
+      }
+
+      if (this.canUsePremiumFeatures()) {
+        icon.textContent = '✅';
+        const expInfo = (this.isOwnerFaskes() || this.state.status === 'VIP')
+          ? 'VIP Lifetime'
+          : `s/d ${formatDateID(this.state.validUntil)}`;
+        label.textContent = `${this.state.faskesName} (${this.state.plan || 'PRO'} • ${expInfo})`;
+        dock.onclick = () => this.openProfileModal();
+      } else {
+        dock.classList.add('is-expired');
+        icon.textContent = '🔒';
+        label.textContent = `${this.state.faskesName} • Masa Aktif Habis (Klik Aktivasi)`;
+        dock.onclick = () => this.openPaywallModal(true);
+      }
+    },
+
+    openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('is-open');
+    },
+    closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('is-open');
+    },
+
+    openPaywallModal(isManualOpen = false) {
+      document.getElementById('wlClientFaskesDisplay').textContent = this.state.faskesName || '-';
+      document.getElementById('wlClientFaskesIdDisplay').textContent = this.state.faskesId || '-';
+      const planEl = document.getElementById('wlClientPlanDisplay');
+      const active = this.canUsePremiumFeatures();
+
+      if (active) {
+        planEl.className = 'wl-pill wl-pill-green';
+        planEl.textContent = `${this.state.plan || 'PRO'} • AKTIF (${this.state.status === 'VIP' ? 'VIP' : formatDateID(this.state.validUntil)})`;
+        document.getElementById('wlPaywallHeader').classList.remove('is-warn');
+        document.getElementById('wlPaywallTitle').textContent = '🎟️ Perpanjang Masa Aktif Langganan';
+        document.getElementById('wlPaywallNotice').className = 'wl-alert-box';
+        document.getElementById('wlPaywallNotice').innerHTML = 'Lisensi faskes Anda sedang <strong>AKTIF</strong>. Jika Anda memiliki kode voucher baru, masa aktif akan otomatis ditambahkan dari tanggal berakhir saat ini.';
+      } else {
+        planEl.className = 'wl-pill wl-pill-red';
+        planEl.textContent = 'EXPIRED / BELUM AKTIF';
+        document.getElementById('wlPaywallHeader').classList.add('is-warn');
+        document.getElementById('wlPaywallTitle').textContent = isManualOpen
+          ? '🔑 Aktivasi Lisensi White-Label'
+          : '🔒 Fitur Terkunci — Masa Aktif Habis';
+        document.getElementById('wlPaywallNotice').className = 'wl-alert-box is-warn';
+        document.getElementById('wlPaywallNotice').innerHTML = 'Input data sasaran & imunisasi tetap dapat digunakan 100%. Untuk membuka <strong>Cetak Sertifikat, Cetak Label QR Thermal, dan Ekspor Excel</strong>, silakan masukkan Kode Voucher di bawah ini.';
+      }
+
+      document.getElementById('wlVoucherFeedback').textContent = '';
+      this.openModal('wlPaywallModal');
+    },
+
+    async redeemVoucher() {
+      const input = document.getElementById('wlVoucherInput');
+      const fb = document.getElementById('wlVoucherFeedback');
+      const btn = document.getElementById('wlBtnRedeemVoucher');
+      const code = (input.value || '').trim().toUpperCase();
+
+      if (!code) {
+        fb.style.color = '#dc2626';
+        fb.textContent = 'Silakan masukkan kode voucher terlebih dahulu.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memvalidasi...';
+      fb.style.color = '#2563eb';
+      fb.textContent = 'Memeriksa keaslian voucher ke server...';
+
+      try {
+        const res = await WL_DB.redeemVoucherTransaction(code, this.state.faskesId, this.state.faskesName);
+        this.state.plan = res.plan;
+        this.state.status = 'ACTIVE';
+        this.state.validUntil = res.newValidUntil;
+        this.state.simulateExpired = false;
+        localStorage.setItem('wl_faskes_profile', JSON.stringify(this.state));
+
+        fb.style.color = '#059669';
+        fb.textContent = `✅ Berhasil! Paket ${res.plan} (+${res.addDays} hari) aktif s/d ${formatDateID(res.newValidUntil)}.`;
+        input.value = '';
+        this.renderDock();
+        setTimeout(() => this.closeModal('wlPaywallModal'), 1400);
+      } catch (err) {
+        fb.style.color = '#dc2626';
+        fb.textContent = `❌ Gagal: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Aktifkan';
+      }
+    },
+
+    orderViaWhatsapp() {
+      const msg = encodeURIComponent(
+        `Halo Admin, saya ingin memesan Voucher Lisensi Aplikasi Imunisasi White-Label.\n\n` +
+        `Nama Faskes: ${this.state.faskesName}\n` +
+        `ID Faskes: ${this.state.faskesId}\n` +
+        `Mohon info paket & nomor pembayarannya. Terima kasih.`
+      );
+      window.open(`https://wa.me/${ADMIN_WA_NUMBER}?text=${msg}`, '_blank');
+    },
+
+    openProfileModal() {
+      this.closeModal('wlPaywallModal');
+      document.getElementById('wlProfNamaFaskes').value = this.state.faskesName || '';
+      document.getElementById('wlProfDinkes').value = this.state.dinkesName || '';
+      document.getElementById('wlProfAlamat').value = this.state.alamat || '';
+      document.getElementById('wlProfKapus').value = this.state.kapusName || '';
+      document.getElementById('wlProfNipKapus').value = this.state.kapusNip || '';
+      document.getElementById('wlProfPengelola').value = this.state.pengelolaName || '';
+      document.getElementById('wlProfNipPengelola').value = this.state.pengelolaNip || '';
+      this.openModal('wlProfileModal');
+    },
+
+    async saveFaskesProfile() {
+      const updates = {
+        faskesName: document.getElementById('wlProfNamaFaskes').value.trim() || this.state.faskesName,
+        dinkesName: document.getElementById('wlProfDinkes').value.trim(),
+        alamat: document.getElementById('wlProfAlamat').value.trim(),
+        kapusName: document.getElementById('wlProfKapus').value.trim(),
+        kapusNip: document.getElementById('wlProfNipKapus').value.trim(),
+        pengelolaName: document.getElementById('wlProfPengelola').value.trim(),
+        pengelolaNip: document.getElementById('wlProfNipPengelola').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      Object.assign(this.state, updates);
+      localStorage.setItem('wl_faskes_profile', JSON.stringify(this.state));
+      localStorage.setItem('pkm_active_faskes_name', updates.faskesName);
+      this.applyWhiteLabelBranding();
+      this.renderDock();
+
+      try {
+        await WL_DB.setDocData('faskes_subscriptions', this.state.faskesId, updates, true);
+        alert('Identitas White-Label faskes berhasil disimpan!');
+        this.closeModal('wlProfileModal');
+      } catch (e) {
+        alert('Tersimpan di perangkat lokal (gagal sinkron cloud: ' + e.message + ')');
+      }
+    },
+
+    // ================= SUPERADMIN METHODS =================
+    openSuperadminModal() {
+      this.openModal('wlSuperadminModal');
+      this.loadVouchers();
+      this.loadClients();
+    },
+
+    switchAdminTab(tabKey) {
+      document.querySelectorAll('#wlSuperadminModal .wl-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.wltab === tabKey);
+      });
+      document.querySelectorAll('#wlSuperadminModal .wl-tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === `wlTab-${tabKey}`);
+      });
+    },
+
+    randomCode(plan, days) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let rnd = '';
+      for (let i = 0; i < 6; i++) rnd += chars[Math.floor(Math.random() * chars.length)];
+      return `IMUN-${plan}${days}-${rnd}`;
+    },
+
+    async generateVouchers() {
+      const plan = document.getElementById('wlGenPlan').value;
+      const days = parseInt(document.getElementById('wlGenDays').value, 10);
+      const qty = parseInt(document.getElementById('wlGenQty').value, 10);
+      const note = document.getElementById('wlGenNote').value.trim();
+      const btn = document.getElementById('wlBtnCreateVouchers');
+
+      btn.disabled = true;
+      btn.textContent = 'Membuat...';
+      try {
+        for (let i = 0; i < qty; i++) {
+          const code = this.randomCode(plan, days);
+          await WL_DB.setDocData('subscription_vouchers', code, {
+            code,
+            plan,
+            durationDays: days,
+            note,
+            isUsed: false,
+            usedByFaskesId: null,
+            usedByFaskesName: null,
+            usedAt: null,
+            createdAt: new Date().toISOString()
+          }, false);
+        }
+        document.getElementById('wlGenNote').value = '';
+        await this.loadVouchers();
+      } catch (e) {
+        alert('Gagal membuat voucher: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Buat Kode Voucher Baru';
+      }
+    },
+
+    async loadVouchers() {
+      const tbody = document.getElementById('wlVoucherTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat voucher...</td></tr>';
+      try {
+        const list = await WL_DB.listDocs('subscription_vouchers', 60);
+        list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada voucher dibuat.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(v => {
+          const used = v.isUsed === true;
+          const badge = used
+            ? '<span class="wl-pill wl-pill-gray">TERPAKAI</span>'
+            : '<span class="wl-pill wl-pill-green">TERSEDIA</span>';
+          const buyer = used
+            ? `${esc(v.usedByFaskesName || v.usedByFaskesId)} (${formatDateID(v.usedAt)})`
+            : (v.note ? `Catatan: ${esc(v.note)}` : '-');
+          return `
+            <tr>
+              <td><strong style="font-family:monospace; font-size:12.5px;">${esc(v.code)}</strong></td>
+              <td>${esc(v.plan)} &bull; ${esc(v.durationDays)} Hari</td>
+              <td>${badge}</td>
+              <td>${buyer}</td>
+              <td>
+                <button type="button" class="wl-btn wl-btn-outline wl-btn-sm" onclick="WL_Sub.copyVoucherWa('${esc(v.code)}', '${esc(v.plan)}', ${Number(v.durationDays)})">📋 Salin WA</button>
+                ${!used ? `<button type="button" class="wl-btn wl-btn-danger wl-btn-sm" onclick="WL_Sub.deleteVoucher('${esc(v.code)}')">Hapus</button>` : ''}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Gagal memuat: ${esc(e.message)}</td></tr>`;
+      }
+    },
+
+    copyVoucherWa(code, plan, days) {
+      const txt = `Berikut Kode Voucher Lisensi Aplikasi Imunisasi White-Label Anda:\n\n` +
+        `Kode Voucher: *${code}*\n` +
+        `Paket: *${plan}* (${days} Hari)\n\n` +
+        `Cara Aktivasi:\n1. Login ke aplikasi imunisasi.\n2. Klik tombol status lisensi di pojok kiri bawah layar.\n3. Masukkan kode voucher di atas lalu klik Aktifkan.`;
+      navigator.clipboard?.writeText(txt);
+      alert(`Pesan & kode voucher ${code} berhasil disalin! Siap ditempel ke WhatsApp pembeli.`);
+    },
+
+    async deleteVoucher(code) {
+      if (!confirm(`Hapus voucher ${code}?`)) return;
+      await WL_DB.deleteDocData('subscription_vouchers', code);
+      this.loadVouchers();
+    },
+
+    async loadClients() {
+      const tbody = document.getElementById('wlClientTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Memuat daftar faskes...</td></tr>';
+      try {
+        const list = await WL_DB.listDocs('faskes_subscriptions', 80);
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada faskes klien terdaftar.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = list.map(c => {
+          const isVip = c.status === 'VIP' || OWNER_FASKES_IDS.includes(String(c.id).toLowerCase());
+          const isValid = isVip || (c.status === 'ACTIVE' && (!c.validUntil || new Date(c.validUntil).getTime() > Date.now()));
+          const statusPill = isVip
+            ? '<span class="wl-pill wl-pill-blue">VIP LIFETIME</span>'
+            : (isValid ? '<span class="wl-pill wl-pill-green">AKTIF</span>' : '<span class="wl-pill wl-pill-red">EXPIRED</span>');
+          return `
+            <tr>
+              <td><strong>${esc(c.faskesName || c.id)}</strong><br><small style="color:#64748b;">${esc(c.id)}</small></td>
+              <td>${esc(c.plan || 'PRO')}</td>
+              <td>${isVip ? 'Selamanya' : formatDateID(c.validUntil)}</td>
+              <td>${statusPill}</td>
+              <td>
+                <button type="button" class="wl-btn wl-btn-success wl-btn-sm" onclick="WL_Sub.adminExtendClient('${esc(c.id)}', 30)">+30 Hr</button>
+                <button type="button" class="wl-btn wl-btn-primary wl-btn-sm" onclick="WL_Sub.adminExtendClient('${esc(c.id)}', 365)">+1 Thn</button>
+                <button type="button" class="wl-btn wl-btn-danger wl-btn-sm" onclick="WL_Sub.adminLockClient('${esc(c.id)}')">Kunci</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color:#dc2626;">Gagal memuat: ${esc(e.message)}</td></tr>`;
+      }
+    },
+
+    async adminExtendClient(faskesId, addDays) {
+      const existing = await WL_DB.getDocData('faskes_subscriptions', faskesId) || {};
+      const nowMs = Date.now();
+      const prevMs = existing.validUntil ? new Date(existing.validUntil).getTime() : 0;
+      const baseMs = prevMs > nowMs ? prevMs : nowMs;
+      const newValid = new Date(baseMs + addDays * 86400000).toISOString();
+      await WL_DB.setDocData('faskes_subscriptions', faskesId, {
+        status: 'ACTIVE',
+        plan: 'PRO',
+        validUntil: newValid,
+        updatedAt: new Date().toISOString()
+      }, true);
+      this.loadClients();
+    },
+
+    async adminLockClient(faskesId) {
+      if (!confirm(`Kunci fitur cetak & ekspor Excel untuk ${faskesId}?`)) return;
+      await WL_DB.setDocData('faskes_subscriptions', faskesId, {
+        status: 'EXPIRED',
+        validUntil: new Date(Date.now() - 86400000).toISOString(),
+        updatedAt: new Date().toISOString()
+      }, true);
+      this.loadClients();
+    },
+
+    toggleSimulateExpired(checked) {
+      this.state.simulateExpired = Boolean(checked);
+      this.renderDock();
+    },
+
+    // ================= RUNNING BANNER PENGUMUMAN =================
+    async loadAnnouncement() {
+      try {
+        const data = await WL_DB.getDocData('app_settings', 'global_announcement');
+        const banner = document.getElementById('wlRunningBanner');
+        if (!banner) return;
+
+        if (data) {
+          document.getElementById('wlBanActive').value = String(Boolean(data.active));
+          document.getElementById('wlBanBadge').value = data.badge || 'INFO PUSAT';
+          document.getElementById('wlBanTheme').value = data.theme || 'info';
+          document.getElementById('wlBanText').value = data.text || '';
+        }
+
+        if (!data || !data.active || !data.text) {
+          banner.style.display = 'none';
+          return;
+        }
+
+        const dismissedKey = 'wl_dismissed_banner_' + btoa(unescape(encodeURIComponent(data.text))).slice(0, 16);
+        if (sessionStorage.getItem(dismissedKey) === '1') return;
+
+        banner.classList.remove('wl-banner-warn', 'wl-banner-promo');
+        if (data.theme === 'warn') banner.classList.add('wl-banner-warn');
+        if (data.theme === 'promo') banner.classList.add('wl-banner-promo');
+
+        document.getElementById('wlBannerBadge').textContent = data.badge || 'INFO';
+        document.getElementById('wlBannerText').textContent = data.text;
+        banner.style.display = 'flex';
+
+        document.getElementById('wlBannerCloseBtn').onclick = () => {
+          banner.style.display = 'none';
+          sessionStorage.setItem(dismissedKey, '1');
+        };
+      } catch (e) {
+        console.warn('[WL_Sub] Banner dilewati:', e.message);
+      }
+    },
+
+    async saveAnnouncement() {
+      const payload = {
+        active: document.getElementById('wlBanActive').value === 'true',
+        badge: document.getElementById('wlBanBadge').value.trim() || 'INFO PUSAT',
+        theme: document.getElementById('wlBanTheme').value,
+        text: document.getElementById('wlBanText').value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      try {
+        await WL_DB.setDocData('app_settings', 'global_announcement', payload, true);
+        sessionStorage.clear();
+        await this.loadAnnouncement();
+        alert('Pengumuman berjalan berhasil disimpan dan ditayangkan!');
+      } catch (e) {
+        alert('Gagal menyimpan pengumuman: ' + e.message);
+      }
+    },
+
+    // ================= PENGUNCIAN FITUR CETAK & EXCEL (INPUT TETAP TERBUKA) =================
+    installFeatureGuards() {
+      const self = this;
+
+      // 1. Bungkus fungsi global cetak & ekspor Excel
+      const guardedFns = [
+        'downloadExcelFiltered',
+        'exportBiasKumulatifExcel',
+        'downloadCatchUpExcel',
+        'downloadCapaianExcel',
+        'exportCapaianExcel',
+        'openQrPrintModal',
+        'cetakLabelDariJson',
+        'cetakSertifikat',
+        'printSertifikat',
+        'downloadSertifikat',
+        'cetakKartuImunisasi'
+      ];
+
+      guardedFns.forEach(fnName => {
+        if (typeof window[fnName] === 'function' && !window[fnName].__wlGuarded) {
+          const orig = window[fnName];
+          const wrapped = function(...args) {
+            if (!self.canUsePremiumFeatures()) {
+              self.openPaywallModal(false);
+              return;
+            }
+            return orig.apply(this, args);
+          };
+          wrapped.__wlGuarded = true;
+          window[fnName] = wrapped;
+        }
+      });
+
+      if (window.ModulCetakLabelQR && typeof window.ModulCetakLabelQR.cetak === 'function' && !window.ModulCetakLabelQR.cetak.__wlGuarded) {
+        const origCetak = window.ModulCetakLabelQR.cetak.bind(window.ModulCetakLabelQR);
+        const wrappedCetak = function(...args) {
+          if (!self.canUsePremiumFeatures()) {
+            self.openPaywallModal(false);
+            return;
+          }
+          return origCetak(...args);
+        };
+        wrappedCetak.__wlGuarded = true;
+        window.ModulCetakLabelQR.cetak = wrappedCetak;
+      }
+
+      // 2. Pencegat klik tombol (Capture phase) untuk tombol Cetak Sertifikat, Label QR, & Excel
+      document.addEventListener('click', function(e) {
+        if (self.canUsePremiumFeatures()) return;
+        const targetBtn = e.target.closest('button, a');
+        if (!targetBtn || targetBtn.closest('.wl-modal-overlay') || targetBtn.closest('#wlSubStatusDock')) return;
+
+        const txt = (targetBtn.textContent || '').toLowerCase();
+        const onclickAttr = (targetBtn.getAttribute('onclick') || '').toLowerCase();
+        const idAttr = (targetBtn.id || '').toLowerCase();
+        const combined = `${txt} ${onclickAttr} ${idAttr}`;
+
+        const isRestrictedAction =
+          combined.includes('sertifikat') ||
+          combined.includes('cetak label') ||
+          combined.includes('label thermal') ||
+          combined.includes('cetak kartu') ||
+          combined.includes('export excel') ||
+          combined.includes('ekspor excel') ||
+          combined.includes('download excel') ||
+          combined.includes('unduh excel') ||
+          combined.includes('downloadexcelfiltered') ||
+          combined.includes('exportbiaskumulatifexcel') ||
+          combined.includes('openqrprintmodal') ||
+          combined.includes('cetaklabeldarijson');
+
+        if (isRestrictedAction) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+          self.openPaywallModal(false);
+        }
+      }, true);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    let lastRoleSig = '';
+    setTimeout(async function() {
+      await window.WL_Sub.syncFromFirestore();
+      await window.WL_Sub.loadAnnouncement();
+      window.WL_Sub.installFeatureGuards();
+      lastRoleSig = `${localStorage.getItem('pkm_app_role') || ''}|${localStorage.getItem('pkm_active_faskes_name') || ''}`;
+
+      setInterval(() => {
+        const curSig = `${localStorage.getItem('pkm_app_role') || ''}|${localStorage.getItem('pkm_active_faskes_name') || ''}`;
+        if (curSig !== lastRoleSig) {
+          lastRoleSig = curSig;
+          window.WL_Sub.syncFromFirestore();
+        }
+      }, 2000);
+    }, 900);
+  });
+})();
+</script>
+<!-- === AKHIR MODUL WHITE-LABEL SUBSCRIPTION === -->
 </body>
 </html>

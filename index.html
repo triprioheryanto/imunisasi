@@ -3779,7 +3779,7 @@
             <i class="fas fa-chart-pie" style="color: var(--primary);"></i>
             <span>Ringkasan Kohort &amp; Drop Out Imunisasi (Standar Kemenkes)</span>
           </div>
-          <span id="kpiScopeBadge" class="input-kpi-scope">Wilayah Puskesmas Melata (Semua Desa)</span>
+          <span id="kpiScopeBadge" class="input-kpi-scope">Wilayah Kerja (Semua Desa)</span>
         </div>
 
        <div id="kpiGrid6" class="input-kpi-grid">
@@ -4153,7 +4153,7 @@
 <div id="bias-v2-root">
   <!-- Panel Simulasi 3 Mode Tampilan -->
   <div class="bv2-mode-bar">
-    <div class="bv2-mode-title">Tampilan Tab 2 / BIAS — Puskesmas Melata (21 Sekolah)</div>
+    <div class="bv2-mode-title" id="bv2ModeTitle">Tampilan Tab 2 / BIAS — Wilayah Kerja</div>
     <div class="bv2-mode-btns">
       <button type="button" class="bv2-mode-btn active" data-mode="standard" onclick="BIAS_V2.setMode('standard')">
         1. Lengkap & Sejajar Tab 1
@@ -15746,6 +15746,10 @@ window.BIAS_V2 = (function () {
     if (lblFormSekolah) lblFormSekolah.textContent = `Nama Sekolah (${MASTER_SEKOLAH.length} Sekolah)`;
     fSekolah.innerHTML = `<option value="">Semua Sekolah (${MASTER_SEKOLAH.length} Sekolah)</option>`;
     formSekolah.innerHTML = '<option value="">-- Pilih Sekolah --</option>';
+    const bv2Title = document.getElementById('bv2ModeTitle');
+    if (bv2Title) {
+      bv2Title.textContent = `Tampilan Tab 2 / BIAS — Wilayah Kerja (${MASTER_SEKOLAH.length} Sekolah)`;
+    }
 
     const tglInput = document.getElementById('bv2-tgl');
     if (tglInput && !tglInput.value) {

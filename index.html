@@ -3,7 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sistem Register Imunisasi & BIAS — Puskesmas Melata</title>
+  <title>Sistem Register Imunisasi & BIAS</title>
+
+<!-- [PART-1-ISOLATION-LOCK] INISIALISASI ISOLASI FASKES AWAL -->
+  <script>
+    (function() {
+      try {
+        var savedFaskesId = (localStorage.getItem('wl_active_faskes_id') || localStorage.getItem('active_faskes_id') || '').trim();
+        var savedFaskesName = (localStorage.getItem('wl_active_faskes_name') || localStorage.getItem('active_faskes_name') || '').trim();
+        if (savedFaskesName) {
+          document.title = 'Sistem Register Imunisasi & BIAS — ' + savedFaskesName;
+        }
+        window.__ACTIVE_FASKES_CONTEXT__ = {
+          faskesId: savedFaskesId || '',
+          faskesName: savedFaskesName || ''
+        };
+      } catch (e) {}
+    })();
+  </script>
 
   <script>
     // DETEKSI DINI TAUTAN QR / BUKU KIA DIGITAL (BERJALAN SEBELUM HALAMAN RENDER)
@@ -1135,7 +1152,7 @@
     grid-template-columns: 1fr !important;
   }
 }
-    /* === MULAI PATCH CSS TAB 2 / BIAS V2 (PUSKESMAS MELATA) === */
+    /* === PATCH CSS TAB 2 / BIAS V2 (COMPACT MOBILE PERMANEN) === */
 #bias-v2-root {
   --bv2-primary: #0f766e;
   --bv2-primary-dark: #115e59;
@@ -1153,49 +1170,10 @@
   --bv2-warn-bg: #fef3c7;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--bv2-text);
-  padding: 12px 0 28px;
+  padding: 10px 0 24px;
 }
 #bias-v2-root * { box-sizing: border-box; }
-
-/* Mode Switcher 3 Opsi */
-.bv2-mode-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--bv2-card);
-  border: 1px solid var(--bv2-border);
-  border-radius: 12px;
-  padding: 10px 14px;
-  margin-bottom: 12px;
-}
-.bv2-mode-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--bv2-primary-dark);
-}
-.bv2-mode-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.bv2-mode-btn {
-  border: 1px solid var(--bv2-border);
-  background: #f1f5f9;
-  color: var(--bv2-text);
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all .15s;
-}
-.bv2-mode-btn.active {
-  background: var(--bv2-primary);
-  color: #fff;
-  border-color: var(--bv2-primary);
-}
+.bv2-mode-bar { display: none !important; }
 
 /* Alert Banner Jadwal Nasional */
 .bv2-alert {
@@ -2486,7 +2464,7 @@
           <i class="fas fa-user-shield"></i>
         </div>
         <h3 style="margin:0; color:var(--accent); font-size:1.18rem;">Autentikasi Petugas / Kader</h3>
-        <p style="font-size:0.8rem; color:var(--muted); margin-top:3px;">Sistem Register Imunisasi Puskesmas Melata</p>
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:3px;">Sistem Register Imunisasi <span data-faskes-brand="name">Faskes Aktif</span></p>
       </div>
 
       <!-- BANNER KONTEKS SAAT LOGIN DARI TOMBOL "LAKUKAN IMUNISASI" PADA SCAN QR -->
@@ -2541,7 +2519,7 @@
         <div class="qr-card-print-box">
           <div class="qr-card-header">
             <div>
-              <div style="font-size:0.68rem; letter-spacing:1px; opacity:0.9; font-weight:700;">PUSKESMAS MELATA</div>
+              <div style="font-size:0.68rem; letter-spacing:1px; opacity:0.9; font-weight:700;" data-faskes-brand="upper">FASKES AKTIF</div>
               <div style="font-size:0.96rem; font-weight:800;">KARTU DIGITAL IMUNISASI ANAK</div>
             </div>
             <i class="fas fa-shield-virus" style="font-size:1.55rem; color:var(--gold);"></i>
@@ -2624,7 +2602,7 @@
         <i class="fas fa-shield-virus"></i>
       </div>
       <h3 style="color:#FFF; margin:0 0 6px 0; font-size:1.15rem;">Buku KIA &amp; Status Imunisasi Digital</h3>
-      <p style="font-size:0.82rem; color:#CBD5E1; margin:0 0 16px 0;">Puskesmas Melata — Informasi Jadwal Vaksin Ideal &amp; Preview Sertifikat</p>
+      <p style="font-size:0.82rem; color:#CBD5E1; margin:0 0 16px 0;"><span data-faskes-brand="name">Faskes Aktif</span> — Informasi Jadwal Vaksin Ideal &amp; Preview Sertifikat</p>
       <button type="button" class="btn btn-primary" onclick="reopenPublicQrFeed()" style="width:100%; height:46px; font-size:0.9rem; margin-bottom:10px;">
         <i class="fas fa-calendar-check"></i> Lihat Status Vaksinasi &amp; Preview Sertifikat
       </button>
@@ -2639,7 +2617,7 @@
     <div class="public-feed-card">
       <div style="background:linear-gradient(135deg, #001F3F 0%, var(--accent) 100%); color:#FFF; padding:16px 20px; border-bottom:3px solid var(--gold); display:flex; justify-content:space-between; align-items:center;">
         <div>
-          <span style="background:rgba(255,255,255,0.16); font-size:0.68rem; padding:3px 9px; border-radius:20px; font-weight:700;">BUKU KIA DIGITAL • PUSKESMAS MELATA</span>
+          <span style="background:rgba(255,255,255,0.16); font-size:0.68rem; padding:3px 9px; border-radius:20px; font-weight:700;">BUKU KIA DIGITAL • <span data-faskes-brand="upper">FASKES AKTIF</span></span>
           <h3 style="margin:5px 0 0 0; color:#FFF; font-size:1.08rem;">Status Imunisasi &amp; Jadwal Ideal</h3>
         </div>
         <button type="button" class="btn btn-ghost" onclick="closePublicQrFeed()" style="color:#FFF; border-color:rgba(255,255,255,0.35); padding:5px 10px; font-size:0.78rem;">
@@ -2700,7 +2678,7 @@
         <div class="mini-cert-preview">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; border-bottom:1.5px solid #D4AF37; padding-bottom:6px;">
             <div>
-              <div style="font-size:0.64rem; font-weight:700; color:#475569;">DINAS KESEHATAN KAB. LAMANDAU • PUSKESMAS MELATA</div>
+              <div id="feed_cert_kop_text" style="font-size:0.64rem; font-weight:700; color:#475569;" data-faskes-brand="upper">FASKES AKTIF</div>
               <div style="font-family:'Cinzel', serif; font-weight:900; font-size:0.9rem; color:var(--accent);">
                 <i class="fas fa-award" style="color:var(--gold-dark);"></i> PREVIEW SERTIFIKAT IMUNISASI
               </div>
@@ -2727,14 +2705,14 @@
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.68rem; color:#002B5B; border-top:1px dashed #DAA520; padding-top:8px; text-align:center;">
             <div style="margin-top:0px;">
-              <div style="color:var(--muted);">Koordinator Imunisasi</div>
-              <div style="font-weight:800; margin-top:16px; text-decoration:underline;">Tri Prio Heryanto</div>
-              <div>NIP. 19890313 201101 1 002</div>
+              <div id="feed_cert_koord_jabatan" style="color:var(--muted);">Koordinator Imunisasi</div>
+              <div id="feed_cert_koord_nama" style="font-weight:800; margin-top:16px; text-decoration:underline;">-</div>
+              <div id="feed_cert_koord_nip">-</div>
             </div>
             <div style="margin-top:8px;">
-              <div style="color:var(--muted);">Mengetahui,<br>Kepala Puskesmas Melata</div>
-              <div style="font-weight:800; margin-top:14px; text-decoration:underline;">dr. Anang Argo Yuwono</div>
-              <div>NIP. 19830521 201403 003</div>
+              <div id="feed_cert_kapus_jabatan" style="color:var(--muted);">Mengetahui,<br>Pimpinan Faskes</div>
+              <div id="feed_cert_kapus_nama" style="font-weight:800; margin-top:14px; text-decoration:underline;">-</div>
+              <div id="feed_cert_kapus_nip">-</div>
             </div>
           </div>
         </div>
@@ -2838,24 +2816,127 @@
 
   <script>
 
-/* === PARTISI 1: PENGELOLA LISENSI PRO, MASA TENGGANG & RUNNING MESSAGE === */
+/* [PART-1-ISOLATION-LOCK] PENGELOLA ISOLASI FASKES, LISENSI PRO & RUNNING MESSAGE */
+  window.FaskesIsolator = (function () {
+    function normalizeId(val) {
+      return String(val || '').trim().toLowerCase();
+    }
+
+    function setActiveFaskes(faskesId, faskesName) {
+      const cleanId = normalizeId(faskesId);
+      const cleanName = String(faskesName || '').trim();
+      const prevId = normalizeId(localStorage.getItem('wl_active_faskes_id') || '');
+
+      if (prevId && cleanId && prevId !== cleanId) {
+        // Bersihkan konfigurasi lisensi & banner milik faskes sebelumnya
+        window.__WL_CONFIG__ = null;
+        window.__CURRENT_PUBLIC_FEED_CHILD__ = null;
+        const banner = document.getElementById('globalRunningBanner');
+        if (banner) banner.style.display = 'none';
+      }
+
+      if (cleanId) {
+        localStorage.setItem('wl_active_faskes_id', cleanId);
+        localStorage.setItem('active_faskes_id', cleanId);
+        localStorage.setItem('pkm_active_faskes_id', cleanId);
+        window.activeFaskesId = cleanId;
+      }
+      if (cleanName) {
+        localStorage.setItem('wl_active_faskes_name', cleanName);
+        localStorage.setItem('active_faskes_name', cleanName);
+        localStorage.setItem('pkm_active_faskes_name', cleanName);
+        window.activeFaskesName = cleanName;
+        document.title = 'Sistem Register Imunisasi & BIAS — ' + cleanName;
+      }
+
+      window.__ACTIVE_FASKES_CONTEXT__ = {
+        faskesId: cleanId,
+        faskesName: cleanName
+      };
+
+      applyBrandingToDom();
+    }
+
+    function clearSessionContext() {
+      window.__WL_CONFIG__ = null;
+      window.__CURRENT_PUBLIC_FEED_CHILD__ = null;
+      localStorage.removeItem('wl_active_faskes_id');
+      localStorage.removeItem('active_faskes_id');
+      localStorage.removeItem('wl_active_faskes_name');
+      localStorage.removeItem('active_faskes_name');
+      const banner = document.getElementById('globalRunningBanner');
+      if (banner) banner.style.display = 'none';
+    }
+
+    function getActiveFaskesId() {
+      const ctx = window.__ACTIVE_FASKES_CONTEXT__ || {};
+      const cfg = window.__WL_CONFIG__ || {};
+      return normalizeId(
+        ctx.faskesId ||
+        window.activeFaskesId ||
+        cfg.id_faskes ||
+        cfg.faskesId ||
+        localStorage.getItem('wl_active_faskes_id') ||
+        localStorage.getItem('pkm_active_faskes_id') ||
+        localStorage.getItem('active_faskes_id') ||
+        ''
+      );
+    }
+
+    function getActiveFaskesName() {
+      const ctx = window.__ACTIVE_FASKES_CONTEXT__ || {};
+      const cfg = window.__WL_CONFIG__ || {};
+      return String(
+        ctx.faskesName ||
+        window.activeFaskesName ||
+        cfg.nama_faskes ||
+        cfg.namaFaskes ||
+        localStorage.getItem('wl_active_faskes_name') ||
+        localStorage.getItem('pkm_active_faskes_name') ||
+        localStorage.getItem('active_faskes_name') ||
+        ''
+      ).trim();
+    }
+
+    function applyBrandingToDom() {
+      const name = getActiveFaskesName() || 'Faskes Aktif';
+      document.querySelectorAll('[data-faskes-brand="name"]').forEach(function (el) {
+        el.textContent = name;
+      });
+      document.querySelectorAll('[data-faskes-brand="upper"]').forEach(function (el) {
+        el.textContent = name.toUpperCase();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', applyBrandingToDom);
+
+    return {
+      normalizeId,
+      setActiveFaskes,
+      clearSessionContext,
+      getActiveFaskesId,
+      getActiveFaskesName,
+      applyBrandingToDom
+    };
+  })();
+
   window.LisensiProManager = (function () {
     const CACHE_PREFIX = 'wl_license_cache_';
 
     function getActiveFaskesId() {
-      const cfg = window.__WL_CONFIG__ || {};
-      return String(cfg.id_faskes || localStorage.getItem('wl_active_faskes_id') || 'pkm_melata')
-        .trim()
-        .toLowerCase();
+      return window.FaskesIsolator ? window.FaskesIsolator.getActiveFaskesId() : '';
     }
 
     function getStoredConfig() {
       const id = getActiveFaskesId();
-      if (window.__WL_CONFIG__ && String(window.__WL_CONFIG__.id_faskes || '').toLowerCase() === id) {
+      if (!id) return {};
+      const cfg = window.__WL_CONFIG__ || {};
+      const cfgId = window.FaskesIsolator.normalizeId(cfg.id_faskes || cfg.faskesId);
+      if (cfgId && cfgId === id) {
         try {
-          localStorage.setItem(CACHE_PREFIX + id, JSON.stringify(window.__WL_CONFIG__));
+          localStorage.setItem(CACHE_PREFIX + id, JSON.stringify(cfg));
         } catch (e) {}
-        return window.__WL_CONFIG__;
+        return cfg;
       }
       try {
         const raw = localStorage.getItem(CACHE_PREFIX + id);
@@ -2893,7 +2974,21 @@
       const id = getActiveFaskesId();
       const cfg = getStoredConfig();
 
-      // 1. Pengecualian Permanen Puskesmas Melata (pkm_melata)
+      if (!id) {
+        return {
+          idFaskes: '',
+          tier: 'BASIC',
+          isPro: false,
+          inGrace: false,
+          sisaHari: 0,
+          sisaTenggang: 0,
+          expDateStr: 'Belum Terhubung Faskes',
+          label: 'BASIC (BELUM PRO)',
+          showAdminAlert: false,
+          alertLevel: 'NONE'
+        };
+      }
+
       if (id === 'pkm_melata' || cfg.is_permanent === true || cfg.tier === 'PRO_PERMANENT') {
         return {
           idFaskes: id,
@@ -2930,7 +3025,6 @@
       const sisaHari = Math.ceil(diffMs / 86400000);
       const expDateStr = formatTanggalIndo(expDate);
 
-      // 2. Masa Aktif Pro Berjalan
       if (sisaHari >= 0) {
         return {
           idFaskes: id,
@@ -2946,7 +3040,6 @@
         };
       }
 
-      // 3. Masa Tenggang (Grace Period) 7 Hari Setelah Kedaluwarsa
       if (sisaHari >= -7) {
         const sisaTenggang = Math.max(0, 7 + sisaHari);
         return {
@@ -2963,7 +3056,6 @@
         };
       }
 
-      // 4. Masa Aktif & Tenggang Habis (Expired / Basic)
       return {
         idFaskes: id,
         tier: 'EXPIRED',
@@ -3009,13 +3101,29 @@
       }, 200);
     }
 
-    function renderGlobalRunningBanner(data) {
+    function renderGlobalRunningBanner(data, currentUserRole) {
       const bar = document.getElementById('globalRunningBanner');
       const badge = document.getElementById('globalRunningBadge');
       const textEl = document.getElementById('globalRunningText');
       if (!bar || !textEl) return;
 
-      if (!data || !data.aktif || !String(data.teks || '').trim()) {
+      const activeId = getActiveFaskesId();
+      if (!activeId || !data || !data.aktif || !String(data.teks || '').trim()) {
+        bar.style.display = 'none';
+        return;
+      }
+
+      // Isolasi target faskes jika pengumuman bersifat spesifik faskes
+      const targetFaskes = window.FaskesIsolator.normalizeId(data.target_faskes || data.id_faskes || '');
+      if (targetFaskes && targetFaskes !== 'all' && targetFaskes !== activeId) {
+        bar.style.display = 'none';
+        return;
+      }
+
+      // Isolasi target role jika ditentukan (misal hanya admin/superadmin untuk info voucher/billing)
+      const targetRole = String(data.target_role || '').trim().toLowerCase();
+      const roleNow = String(currentUserRole || window.__CURRENT_USER_ROLE__ || '').trim().toLowerCase();
+      if (targetRole && targetRole !== 'all' && roleNow && targetRole !== roleNow) {
         bar.style.display = 'none';
         return;
       }
@@ -3045,8 +3153,8 @@
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('inv_nomor', data.nomor || noInv);
       setTxt('inv_tanggal', data.tanggal || tglNow);
-      setTxt('inv_nama_faskes', data.nama_faskes || 'Puskesmas / Klinik Mitra');
-      setTxt('inv_id_faskes', data.id_faskes || '-');
+      setTxt('inv_nama_faskes', data.nama_faskes || (window.FaskesIsolator && window.FaskesIsolator.getActiveFaskesName()) || 'Faskes Mitra');
+      setTxt('inv_id_faskes', data.id_faskes || getActiveFaskesId() || '-');
       setTxt('inv_status_paket', data.status || 'PRO AKTIF');
       setTxt('inv_expired', data.tanggal_expired || '-');
       setTxt('inv_durasi', data.durasi || '365 Hari (1 Tahun)');
@@ -3075,16 +3183,21 @@
       cetakInvoiceSekarang
     };
   })();
-
   /* === PARTISI 1: MODUL CETAK LABEL THERMAL QR (MULTI-UKURAN & UNIVERSAL) === */
   window.ModulCetakLabelQR = (function () {
     const CONFIG = {
-      headerTeks: "IMUNISASI • PKM MELATA",
       storageKey: "pref_ukuran_label_qr",
       customWKey: "pref_ukuran_label_custom_w",
       customHKey: "pref_ukuran_label_custom_h",
       defaultUkuran: "50x30"
     };
+
+    function getHeaderLabelDinamis(dataAnak) {
+      const faskesAnak = dataAnak && (dataAnak.nama_faskes || dataAnak.namaFaskes);
+      const faskesAktif = window.FaskesIsolator ? window.FaskesIsolator.getActiveFaskesName() : "";
+      const nama = String(faskesAnak || faskesAktif || "FASKES AKTIF").trim().toUpperCase();
+      return "IMUNISASI • " + nama;
+    }
 
     let pendingDataAnak = null;
 
@@ -3415,7 +3528,7 @@
       <div class="qr-id">${escapeHtml(kodePendek)}</div>
     </div>
     <div class="info-col">
-      <div class="badge">${escapeHtml(CONFIG.headerTeks)}</div>
+      <div class="badge">${escapeHtml(getHeaderLabelDinamis(dataAnak))}</div>
       <div class="nama">${namaAnak}</div>
       <div class="meta">Lahir: <b>${tglLahir}</b></div>
       <div class="meta">Ibu: ${namaIbu}</div>
@@ -4512,13 +4625,13 @@
           <!-- 6. KELENGKAPAN INPUT TARGET DESA -->
           <div class="kpi-card-item kpi-blue">
             <div class="kpi-top-row">
-              <span class="kpi-label">Target Sasaran Desa<br><small style="font-weight:500;">(11 Desa Dalam Wilayah)</small></span>
+              <span class="kpi-label">Target Sasaran Desa<br><small id="capKpiTargetDesaScope" style="font-weight:500;">(Wilayah Faskes Aktif)</small></span>
               <span class="kpi-icon-box"><i class="fas fa-bullseye"></i></span>
             </div>
             <div>
-              <div id="capKpiTargetDesaVal" class="kpi-main-value">0 / 11</div>
+              <div id="capKpiTargetDesaVal" class="kpi-main-value">0 / 0</div>
               <div id="capKpiTargetDesaSub" class="kpi-sub-info">Total target bayi: 0 anak</div>
-              <span id="capKpiTargetBadge" class="kpi-badge-status kpi-badge-neutral">Cek data target</span>
+              <span id="capKpiTargetBadge" class="kpi-badge-status kpi-badge-neutral">Memuat data target</span>
             </div>
           </div>
         </div>
@@ -5705,6 +5818,202 @@
     let FASKES_DESA_POS_LIST = [];
     // Master Sekolah BIAS per Faskes
     let FASKES_SEKOLAH_LIST = [];
+
+// === PATCH ISOLASI FASKES & SINKRONISASI IDENTITAS (PARTISI 2) ===
+    function getScopedFaskesId() {
+      const ctx = window.__ACTIVE_FASKES_CONTEXT__ || {};
+      return String(
+        ctx.faskesId ||
+        window.activeFaskesId ||
+        activeFaskesId ||
+        localStorage.getItem('wl_active_faskes_id') ||
+        localStorage.getItem('pkm_active_faskes_id') ||
+        localStorage.getItem('active_faskes_id') ||
+        'pkm_melata'
+      ).trim().toLowerCase();
+    }
+
+    function getScopedFaskesName() {
+      const ctx = window.__ACTIVE_FASKES_CONTEXT__ || {};
+      return String(
+        ctx.faskesName ||
+        window.activeFaskesName ||
+        activeFaskesName ||
+        localStorage.getItem('wl_active_faskes_name') ||
+        localStorage.getItem('pkm_active_faskes_name') ||
+        localStorage.getItem('active_faskes_name') ||
+        'Fasilitas Kesehatan'
+      ).trim();
+    }
+
+    function getScopedDesaList() {
+      const fId = getScopedFaskesId();
+      const sourceList = (Array.isArray(window.FASKES_DESA_POS_LIST) && window.FASKES_DESA_POS_LIST.length > 0)
+        ? window.FASKES_DESA_POS_LIST
+        : FASKES_DESA_POS_LIST;
+
+      if (Array.isArray(sourceList) && sourceList.length > 0) {
+        const list = sourceList
+          .filter(d => (d.faskes_id || 'pkm_melata') === fId)
+          .map(d => d.nama_desa || d.desa)
+          .filter(Boolean);
+        if (list.length > 0) return [...new Set(list)];
+      }
+      return fId === 'pkm_melata' ? [...ALL_DESA_LIST] : [];
+    }
+
+    function getScopedSekolahList() {
+      const fId = getScopedFaskesId();
+      const sourceList = (Array.isArray(window.FASKES_SEKOLAH_LIST) && window.FASKES_SEKOLAH_LIST.length > 0)
+        ? window.FASKES_SEKOLAH_LIST
+        : FASKES_SEKOLAH_LIST;
+
+      if (Array.isArray(sourceList) && sourceList.length > 0) {
+        return sourceList.filter(s => (s.faskes_id || 'pkm_melata') === fId);
+      }
+      return fId === 'pkm_melata'
+        ? Object.keys(SCHOOL_DATA).map(nama => ({
+            faskes_id: 'pkm_melata',
+            nama_sekolah: nama,
+            jenjang: SCHOOL_DATA[nama],
+            desa: SCHOOL_DESA_MAP[nama] || ''
+          }))
+        : [];
+    }
+
+    function applyScopedFaskesIdentity() {
+      const fId = getScopedFaskesId();
+      const fName = getScopedFaskesName();
+      const desaList = getScopedDesaList();
+      const sekolahList = getScopedSekolahList();
+      const jmlDesa = desaList.length;
+      const jmlSekolah = sekolahList.length;
+
+      if (typeof QR_PRIORITY_CONFIG === 'object' && QR_PRIORITY_CONFIG) {
+        if (!QR_PRIORITY_CONFIG.catatan || QR_PRIORITY_CONFIG.catatan.includes('Puskesmas Melata')) {
+          QR_PRIORITY_CONFIG.catatan = `Silakan datang ke Posyandu atau ${fName} sesuai jadwal dengan membawa Kartu QR / Buku KIA.`;
+        }
+      }
+
+      const brandTitleSmall = document.querySelector('.brand-title-small');
+      if (brandTitleSmall) brandTitleSmall.textContent = `${fName} — Kohort & Monitoring QR`;
+
+      const kpiScopeBadge = document.getElementById('kpiScopeBadge');
+      if (kpiScopeBadge) kpiScopeBadge.textContent = `Wilayah ${fName} (Semua Desa)`;
+
+      const cuKpiScopeBadge = document.getElementById('cuKpiScopeBadge');
+      if (cuKpiScopeBadge) cuKpiScopeBadge.textContent = `Wilayah ${fName} (Semua Desa)`;
+
+      const biasModeTitle = document.querySelector('.bv2-mode-title');
+      if (biasModeTitle) {
+        biasModeTitle.textContent = `Tampilan Tab 2 / BIAS — ${fName} (${jmlSekolah} Sekolah)`;
+      }
+
+      const biasFilterTitle = document.querySelector('#bias .bv2-panel .bv2-panel-title');
+      if (biasFilterTitle) {
+        biasFilterTitle.textContent = `Filter Wilayah (${jmlDesa} Desa) & ${jmlSekolah} Sekolah`;
+      }
+      const biasQuickTitle = document.querySelector('#bv2-quickpick-panel .bv2-panel-title');
+      if (biasQuickTitle) {
+        biasQuickTitle.textContent = `Status ${jmlSekolah} Sekolah (Klik Kartu untuk Langsung Input ke Form)`;
+      }
+      const biasFormSekolahLbl = document.querySelector('#bv2-form-sekolah')?.closest('.bv2-field')?.querySelector('label');
+      if (biasFormSekolahLbl) {
+        biasFormSekolahLbl.textContent = `Nama Sekolah (${jmlSekolah} Sekolah)`;
+      }
+      const biasKelengkapanTitle = document.querySelector('#bv2-tab-kelengkapan-btn .bv2-toggle-title');
+      if (biasKelengkapanTitle) {
+        biasKelengkapanTitle.textContent = `Status Kelengkapan ${jmlSekolah} Sekolah`;
+      }
+      const biasKelengkapanPill = document.getElementById('bv2-pill-kelengkapan');
+      if (biasKelengkapanPill) {
+        biasKelengkapanPill.textContent = `${jmlSekolah} Sekolah`;
+      }
+
+      const bv2FilterDesa = document.getElementById('bv2-filter-desa');
+      if (bv2FilterDesa && bv2FilterDesa.options.length > 0) {
+        bv2FilterDesa.options[0].textContent = `Semua Desa (${jmlDesa} Desa)`;
+      }
+      const bv2FilterSekolah = document.getElementById('bv2-filter-sekolah');
+      if (bv2FilterSekolah && bv2FilterSekolah.options.length > 0) {
+        bv2FilterSekolah.options[0].textContent = `Semua Sekolah (${jmlSekolah} Sekolah)`;
+      }
+      const bv2FilterJenjang = document.getElementById('bv2-filter-jenjang');
+      if (bv2FilterJenjang) {
+        const countByJenjang = (prefix) => sekolahList.filter(s => String(s.jenjang || '').toUpperCase().startsWith(prefix)).length;
+        bv2FilterJenjang.innerHTML = `
+          <option value="">Semua Jenjang (SD / MI / SMP / SMA-SMK)</option>
+          <option value="SD">SD Negeri / Swasta (${countByJenjang('SD')})</option>
+          <option value="MI">Madrasah Ibtidaiyah / MIS (${countByJenjang('MI')})</option>
+          <option value="SMP">SMP Negeri / Satu Atap (${countByJenjang('SMP')})</option>
+          <option value="SMA/SMK">SMA / SMK Negeri (${countByJenjang('SMA')})</option>
+        `;
+      }
+
+      const capTargetVal = document.getElementById('capKpiTargetDesaVal');
+      if (capTargetVal) {
+        const currentNumerator = (capTargetVal.textContent.split('/')[0] || '0').trim();
+        capTargetVal.textContent = `${currentNumerator} / ${jmlDesa}`;
+        const capTargetSmall = document.getElementById('capKpiTargetDesaScope') ||
+          capTargetVal.closest('.kpi-card-item')?.querySelector('.kpi-label small');
+        if (capTargetSmall) {
+          capTargetSmall.textContent = jmlDesa > 0
+            ? `(${jmlDesa} Desa Dalam Wilayah)`
+            : '(Belum Ada Desa Terdaftar)';
+        }
+        const capTargetBadge = document.getElementById('capKpiTargetBadge');
+        if (capTargetBadge && jmlDesa === 0) {
+          capTargetBadge.textContent = 'Belum ada desa di faskes ini';
+          capTargetBadge.className = 'kpi-badge-status kpi-badge-neutral';
+        }
+      }
+
+      const lblFaskesWilayah = document.getElementById('lblFaskesAktifWilayah');
+      if (lblFaskesWilayah) lblFaskesWilayah.textContent = fName;
+
+      const saStatActiveScope = document.getElementById('saStatActiveScope');
+      if (saStatActiveScope) saStatActiveScope.textContent = fName;
+
+      const siteFooter = document.querySelector('footer.site-footer');
+      if (siteFooter) {
+        siteFooter.textContent = `© ${new Date().getFullYear()} Sistem Register Imunisasi ${fName}.`;
+      }
+
+      const filterSelects = [
+        { id: 'search_desa_anak', allVal: '', allLabel: '-- Semua Desa (Wilayah Faskes) --' },
+        { id: 'catchup_filter_desa', allVal: 'ALL', allLabel: '-- Semua Desa --' },
+        { id: 'filter_desa', allVal: 'ALL', allLabel: '-- Semua Desa --' },
+        { id: 'batch_qr_filter_desa', allVal: 'ALL', allLabel: '-- Semua Desa --' },
+        { id: 'exp_filter_desa', allVal: 'ALL', allLabel: '-- Semua Desa --' }
+      ];
+
+      filterSelects.forEach(cfg => {
+        const el = document.getElementById(cfg.id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `<option value="${cfg.allVal}">${cfg.allLabel}</option>` +
+          desaList.map(d => `<option value="${d}">${d}</option>`).join('');
+        if ([cfg.allVal, ...desaList].includes(prev)) el.value = prev;
+      });
+
+      ['reg_desa', 'sas_desa'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        const headOpt = id === 'reg_desa' ? '<option value="">-- Pilih Desa --</option>' : '';
+        el.innerHTML = headOpt + desaList.map(d => `<option value="${d}">${d}</option>`).join('');
+        if (desaList.includes(prev)) el.value = prev;
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => setTimeout(applyScopedFaskesIdentity, 80));
+    } else {
+      setTimeout(applyScopedFaskesIdentity, 80);
+    }
+    window.addEventListener('storage', applyScopedFaskesIdentity);
+    window.applyScopedFaskesIdentity = applyScopedFaskesIdentity;
+
 // =========================================================================
     // MODUL WHITE-LABEL: IDENTITAS FASKES, LOGO, STEMPEL PNG & PAKET BASIC/PRO
     // =========================================================================
@@ -7161,8 +7470,10 @@
     }
 
     function getEligibleBatchQrChildren() {
+      const fId = getScopedFaskesId();
       const uniqueMap = new Map();
       cachedGlobalKohortData.forEach(d => {
+        if ((d.faskes_id || 'pkm_melata') !== fId) return;
         if (d.peran === 'Catin' || d.peran === 'Bumil') return;
         if (typeof isWilayahDiizinkan === 'function' && !isWilayahDiizinkan(d.desa)) return;
         const key = getChildUniqueKey(d);
@@ -8023,12 +8334,21 @@
           }
         }
 
-        // 2. Cari data lengkap dari Cache Lokal & Firestore (agar riwayat vaksin terbaru ikut tercentang)
+        // 2. Cari data lengkap dari Cache Lokal & Firestore (terisolasi per faskes_id)
+        const activeFId = String(window.activeFaskesId || localStorage.getItem('pkm_active_faskes_id') || 'pkm_melata').trim();
+        const isSameFaskes = (item) => {
+          if (!item) return false;
+          if (typeof isCurrentUserSuperadmin === 'function' && isCurrentUserSuperadmin()) return true;
+          const docFId = String(item.faskes_id || item.faskesId || '').trim();
+          return docFId ? docFId === activeFId : activeFId === 'pkm_melata';
+        };
+
         let matchedRecord = null;
         const normTargetId = childIdParam.toLowerCase();
 
         if (cachedGlobalKohortData.length > 0) {
           matchedRecord = cachedGlobalKohortData.find(item => {
+            if (!isSameFaskes(item)) return false;
             const genId = `${item.desa}_${item.nama_anak}_${item.tgl_lahir}`.replace(/[\s\/]/g, '_').toLowerCase();
             return (item.id && item.id.toLowerCase() === normTargetId) || genId === normTargetId;
           });
@@ -8037,12 +8357,13 @@
         if (navigator.onLine && childIdParam) {
           try {
             const snapDoc = await getDoc(doc(db, COL_KOHORT, childIdParam));
-            if (snapDoc.exists()) {
+            if (snapDoc.exists() && isSameFaskes(snapDoc.data())) {
               matchedRecord = { id: snapDoc.id, ...snapDoc.data() };
             } else if (!matchedRecord) {
               const allSnap = await getDocs(collection(db, COL_KOHORT));
               allSnap.forEach(d => {
                 const dt = d.data();
+                if (!isSameFaskes(dt)) return;
                 const genId = `${dt.desa}_${dt.nama_anak}_${dt.tgl_lahir}`.replace(/[\s\/]/g, '_').toLowerCase();
                 if (d.id.toLowerCase() === normTargetId || genId === normTargetId) {
                   matchedRecord = { id: d.id, ...dt };
@@ -8055,8 +8376,9 @@
         }
 
         const finalData = matchedRecord || fallbackObj;
+        const faskesLabel = window.activeFaskesName || localStorage.getItem('pkm_active_faskes_name') || 'Fasilitas Kesehatan';
         if (!finalData || !finalData.nama_anak) {
-          alert("⚠️ QR Code terbaca, tetapi tidak cocok dengan data Kartu Imunisasi Puskesmas Melata.");
+          alert(`⚠️ QR Code terbaca, tetapi tidak cocok dengan data Kartu Imunisasi ${faskesLabel}.`);
           return;
         }
 
@@ -8433,20 +8755,26 @@
     }
 
     window.logoutPetugas = function() {
-   if (confirm("Keluar dari sesi petugas saat ini?")) {
-     // ✅ PATCH 3: Catat log logout & bersihkan peran/wilayah sebelumnya
-     catatLogAktivitas('LOGOUT', `Keluar dari sistem (${activeUserRole.toUpperCase()})`);
-     localStorage.removeItem('pkm_active_role');
-     localStorage.removeItem('pkm_active_wilayah');
-     activeUserRole = 'petugas';
-     activeUserWilayah = 'SEMUA';
+      if (confirm("Keluar dari sesi petugas saat ini?")) {
+        catatLogAktivitas('LOGOUT', `Keluar dari sistem (${activeUserRole.toUpperCase()})`);
+        localStorage.removeItem('pkm_active_role');
+        localStorage.removeItem('pkm_active_wilayah');
+        localStorage.removeItem('pkm_active_faskes_id');
+        localStorage.removeItem('pkm_active_faskes_name');
+        activeUserRole = 'petugas';
+        activeUserWilayah = 'SEMUA';
+        activeFaskesId = 'pkm_melata';
+        activeFaskesName = 'Puskesmas Melata';
+        cachedGlobalKohortData = [];
+        currentInputDesa = '';
+        capaianLoadedForPeriod = null;
 
-     clearPetugasSession();
-     document.getElementById('login_password').value = "";
-     document.getElementById('loginError').style.display = 'none';
-     document.getElementById('loginModal').style.display = 'flex';
-   }
- };
+        clearPetugasSession();
+        document.getElementById('login_password').value = "";
+        document.getElementById('loginError').style.display = 'none';
+        document.getElementById('loginModal').style.display = 'flex';
+      }
+    };
   // =========================================================================
     // MANAJEMEN MULTI-FASKES, DESA/POS IMUNISASI & SEKOLAH BIAS
     // =========================================================================
@@ -8806,6 +9134,11 @@
       activeFaskesName = fObj.nama;
       localStorage.setItem('pkm_active_faskes_id', activeFaskesId);
       localStorage.setItem('pkm_active_faskes_name', activeFaskesName);
+      cachedGlobalKohortData = [];
+      currentInputDesa = '';
+      capaianLoadedForPeriod = null;
+      if (typeof kumulatifLoadedForKey !== 'undefined') kumulatifLoadedForKey = null;
+      if (typeof catchUpDataLoadedForDesa !== 'undefined') catchUpDataLoadedForDesa = null;
 
       await loadMasterFaskesAndWilayah();
       await refreshCacheGlobalData();
@@ -9199,13 +9532,48 @@
       window.addEventListener('online', syncOfflineQueueToCloud);
     });
 
+    function getActiveFaskesIdP3() {
+      if (typeof getScopedFaskesId === 'function') return getScopedFaskesId();
+      return String(window.activeFaskesId || localStorage.getItem('pkm_active_faskes_id') || 'pkm_melata').trim();
+    }
+
+    function getActiveFaskesNameP3() {
+      if (typeof getScopedFaskesName === 'function') return getScopedFaskesName();
+      return String(window.activeFaskesName || localStorage.getItem('pkm_active_faskes_name') || 'Fasilitas Kesehatan').trim();
+    }
+
+    function isDocOwnedByActiveFaskesP3(docData, overrideFaskesId = null) {
+      const fId = String(overrideFaskesId || getActiveFaskesIdP3()).trim();
+      if (!fId || (typeof isCurrentUserSuperadmin === 'function' && isCurrentUserSuperadmin())) return true;
+      const docFId = String((docData && (docData.faskes_id || docData.faskesId || docData.kode_faskes)) || '').trim();
+      if (docFId) return docFId === fId;
+      return fId === 'pkm_melata';
+    }
+
+    function getScopedOfflineListP3(overrideFaskesId = null) {
+      const fId = String(overrideFaskesId || getActiveFaskesIdP3()).trim();
+      const scopedList = JSON.parse(localStorage.getItem(`pkm_offline_queue_${fId}`) || '[]');
+      const legacyList = JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]')
+        .filter(item => isDocOwnedByActiveFaskesP3(item, fId));
+      const map = new Map();
+      [...legacyList, ...scopedList].forEach(item => {
+        const k = item.id || `${item.desa || ''}_${item.nama_anak || ''}_${item.tgl_lahir || ''}`.toLowerCase();
+        map.set(k, { ...(map.get(k) || {}), ...item, faskes_id: item.faskes_id || fId });
+      });
+      return Array.from(map.values());
+    }
+
     async function refreshCacheGlobalData() {
+      const fId = getActiveFaskesIdP3();
+      const cacheKey = `pkm_cached_all_kohort_${fId}`;
       try {
-        // Muat dari cache lokal terlebih dahulu agar kartu Tab 1 langsung tampil seketika
         if (cachedGlobalKohortData.length === 0) {
-          const savedAll = JSON.parse(localStorage.getItem('pkm_cached_all_kohort') || '[]');
-          if (Array.isArray(savedAll) && savedAll.length > 0) {
-            cachedGlobalKohortData = savedAll;
+          const savedAll = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+          const filteredSaved = Array.isArray(savedAll)
+            ? savedAll.filter(d => isDocOwnedByActiveFaskesP3(d, fId))
+            : [];
+          if (filteredSaved.length > 0) {
+            cachedGlobalKohortData = filteredSaved;
             window._cachedChildrenList = cachedGlobalKohortData;
             updateInputAchievementCards();
           }
@@ -9213,11 +9581,19 @@
 
         if (navigator.onLine) {
           const snap = await getDocs(collection(db, COL_KOHORT));
-          cachedGlobalKohortData = [];
-          snap.forEach(d => cachedGlobalKohortData.push({ id: d.id, ...d.data() }));
+          const freshList = [];
+          snap.forEach(d => {
+            const raw = { id: d.id, ...d.data() };
+            if (isDocOwnedByActiveFaskesP3(raw, fId)) {
+              freshList.push(raw);
+            }
+          });
+          cachedGlobalKohortData = freshList;
           try {
-            localStorage.setItem('pkm_cached_all_kohort', JSON.stringify(cachedGlobalKohortData));
+            localStorage.setItem(cacheKey, JSON.stringify(cachedGlobalKohortData));
           } catch (storageErr) {}
+        } else {
+          cachedGlobalKohortData = cachedGlobalKohortData.filter(d => isDocOwnedByActiveFaskesP3(d, fId));
         }
       } catch (e) { console.error("Error Caching Data:", e); }
       window._cachedChildrenList = cachedGlobalKohortData;
@@ -9250,87 +9626,88 @@
       return latest;
     }
 
-// 1. EVALUASI IDL, IDL KEJAR & IBL KEMENKES (PWS TRACER MR1 + AUDIT 6 ANTIGEN)
-function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
-  const getVal = (vk) => {
-    const fieldKey = `vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`;
-    const vDate = d[fieldKey] || (d.jenis_imunisasi === vk ? d.tanggal_pelayanan : null);
-    if (!vDate || vDate === '-') return null;
-    const cleanDate = String(vDate).trim().substring(0, 10);
+    function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
+      const getVal = (vk) => {
+        const fieldKey = `vaksin_${vk.replace(/[\s\(\)<>-]/g, '_')}`;
+        const vDate = d[fieldKey] || (d.jenis_imunisasi === vk ? d.tanggal_pelayanan : null);
+        if (!vDate || vDate === '-') return null;
+        const cleanDate = String(vDate).trim().substring(0, 10);
 
-    if (typeof cutoffOrFilterFn === 'function') {
-      return cutoffOrFilterFn(cleanDate) ? cleanDate : null;
+        if (typeof cutoffOrFilterFn === 'function') {
+          return cutoffOrFilterFn(cleanDate) ? cleanDate : null;
+        }
+        if (typeof cutoffOrFilterFn === 'string' && cutoffOrFilterFn) {
+          return isVaccineGivenOnOrBeforeDate(cleanDate, cutoffOrFilterFn) ? cleanDate : null;
+        }
+        return cleanDate;
+      };
+
+      const dHb0 = getVal("HBO (<24 Jam)") || getVal("HBO (1-7 Hari)") || getVal("HBO") || getVal("HB0");
+      const dBcg = getVal("BCG");
+      const dDpt3 = getVal("DPT-HB-Hib3");
+      const dOpv4 = getVal("OPV4");
+      const dIpv1 = getVal("IPV1");
+      const dMr1 = getVal("Campak Rubela-1") || getVal("MR1");
+      const dDpt4 = getVal("DPT-HB-Hib4");
+      const dMr2 = getVal("Campak Rubela-2") || getVal("MR2");
+
+      const hasStrict6Antigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dMr1);
+      const hasIdlCompletion = Boolean(dMr1);
+
+      let isIdlValid = false;
+      let isCatchUpIdl = false;
+      let idlCompletionDate = null;
+
+      if (hasIdlCompletion) {
+        idlCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1]);
+        const ageAtIdl = getAgeInMonthsAtDate(d.tgl_lahir, idlCompletionDate);
+        if (ageAtIdl === null || ageAtIdl < 12) {
+          isIdlValid = true;
+        } else {
+          isCatchUpIdl = true;
+        }
+      }
+
+      const hasAllIblAntigens = Boolean(dDpt4 && dMr2);
+      let isIblValid = false;
+      let isCatchUpIbl = false;
+      let iblCompletionDate = null;
+
+      if (hasAllIblAntigens) {
+        iblCompletionDate = getLatestVaccineDate([dMr1, dDpt4, dMr2]);
+        const ageAtIbl = getAgeInMonthsAtDate(d.tgl_lahir, iblCompletionDate);
+        if (ageAtIbl === null || ageAtIbl < 24) {
+          isIblValid = true;
+        } else {
+          isCatchUpIbl = true;
+        }
+      }
+      return {
+        isIdlValid,
+        isCatchUpIdl,
+        isIblValid,
+        isCatchUpIbl,
+        idlCompletionDate,
+        iblCompletionDate,
+        hasAllIdlAntigens: hasStrict6Antigens
+      };
     }
-    if (typeof cutoffOrFilterFn === 'string' && cutoffOrFilterFn) {
-      return isVaccineGivenOnOrBeforeDate(cleanDate, cutoffOrFilterFn) ? cleanDate : null;
-    }
-    return cleanDate;
-  };
-
-  const dHb0 = getVal("HBO (<24 Jam)") || getVal("HBO (1-7 Hari)") || getVal("HBO") || getVal("HB0");
-  const dBcg = getVal("BCG");
-  const dDpt3 = getVal("DPT-HB-Hib3");
-  const dOpv4 = getVal("OPV4");
-  const dIpv1 = getVal("IPV1");
-  const dMr1 = getVal("Campak Rubela-1") || getVal("MR1");
-  const dDpt4 = getVal("DPT-HB-Hib4");
-  const dMr2 = getVal("Campak Rubela-2") || getVal("MR2");
-
-  // Kelengkapan ketat 6 antigen dasar (untuk audit kelengkapan input)
-  const hasStrict6Antigens = Boolean(dHb0 && dBcg && dDpt3 && dOpv4 && dIpv1 && dMr1);
-  // Penentu kelulusan PWS IDL & IDL Kejar mengacu pada penyelesaian MR1 (tanpa gugur jika HB-0 lahir luar RS kosong)
-  const hasIdlCompletion = Boolean(dMr1);
-
-  let isIdlValid = false;
-  let isCatchUpIdl = false;
-  let idlCompletionDate = null;
-
-  if (hasIdlCompletion) {
-    idlCompletionDate = getLatestVaccineDate([dHb0, dBcg, dDpt3, dOpv4, dIpv1, dMr1]);
-    const ageAtIdl = getAgeInMonthsAtDate(d.tgl_lahir, idlCompletionDate);
-    if (ageAtIdl === null || ageAtIdl < 12) {
-      isIdlValid = true;
-    } else {
-      isCatchUpIdl = true;
-    }
-  }
-
-  // Kelulusan IBL mengacu pada penyelesaian DPT-HB-Hib 4 & Campak Rubela-2 pada usia < 24 bulan
-  const hasAllIblAntigens = Boolean(dDpt4 && dMr2);
-  let isIblValid = false;
-  let isCatchUpIbl = false;
-  let iblCompletionDate = null;
-
-  if (hasAllIblAntigens) {
-    iblCompletionDate = getLatestVaccineDate([dMr1, dDpt4, dMr2]);
-    const ageAtIbl = getAgeInMonthsAtDate(d.tgl_lahir, iblCompletionDate);
-    if (ageAtIbl === null || ageAtIbl < 24) {
-      isIblValid = true;
-    } else {
-      isCatchUpIbl = true;
-    }
-  }
-  return {
-    isIdlValid,
-    isCatchUpIdl,
-    isIblValid,
-    isCatchUpIbl,
-    idlCompletionDate,
-    iblCompletionDate,
-    hasAllIdlAntigens: hasStrict6Antigens
-  };
-}
 
     // =========================================================================
-    // HITUNG & TAMPILKAN KARTU CAPAIAN PWS DI HALAMAN INPUT (SELARAS KEMENKES)
+    // HITUNG & TAMPILKAN KARTU CAPAIAN PWS DI HALAMAN INPUT (TERISOLASI FASKES)
     // =========================================================================
     function updateInputAchievementCards() {
+      const fId = getActiveFaskesIdP3();
+      const fName = getActiveFaskesNameP3();
       const combinedMap = new Map();
+
       cachedGlobalKohortData.forEach(item => {
+        if (!isDocOwnedByActiveFaskesP3(item, fId)) return;
         const key = item.id || `${item.desa}_${item.nama_anak}_${item.tgl_lahir}`.toLowerCase();
         combinedMap.set(key, item);
       });
-      const offlineQueue = JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]');
+
+      const offlineQueue = getScopedOfflineListP3(fId);
       offlineQueue.forEach(item => {
         const key = item.id || `${item.desa}_${item.nama_anak}_${item.tgl_lahir}`.toLowerCase();
         combinedMap.set(key, { ...(combinedMap.get(key) || {}), ...item });
@@ -9338,11 +9715,12 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
 
       const selectedDesa = (document.getElementById('search_desa_anak')?.value || '').trim();
       const isSemuaWilayah = typeof activeUserWilayah === 'undefined' || !activeUserWilayah || activeUserWilayah.toUpperCase() === 'SEMUA';
-      const setDesaDalamWilayah = (typeof DESA_DALAM_WILAYAH !== 'undefined' && Array.isArray(DESA_DALAM_WILAYAH))
+      const setDesaDalamWilayah = (typeof DESA_DALAM_WILAYAH !== 'undefined' && Array.isArray(DESA_DALAM_WILAYAH) && DESA_DALAM_WILAYAH.length > 0)
         ? new Set(DESA_DALAM_WILAYAH.map(v => String(v || '').trim().toLowerCase()))
         : null;
 
       const anakList = Array.from(combinedMap.values()).filter(d => {
+        if (!isDocOwnedByActiveFaskesP3(d, fId)) return false;
         if (d.peran === 'Catin' || d.peran === 'Bumil') return false;
         if (typeof isWilayahDiizinkan === 'function' && !isWilayahDiizinkan(d.desa)) return false;
         if (selectedDesa) {
@@ -9361,7 +9739,10 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
         } else if (!isSemuaWilayah) {
           scopeBadge.textContent = `Wilayah Kerja: ${activeUserWilayah}`;
         } else {
-          scopeBadge.textContent = 'Wilayah Puskesmas Melata (11 Desa Dalam Wilayah)';
+          const jmlDesaDalam = Array.isArray(DESA_DALAM_WILAYAH) ? DESA_DALAM_WILAYAH.length : 0;
+          scopeBadge.textContent = jmlDesaDalam > 0
+            ? `Wilayah ${fName} (${jmlDesaDalam} Desa Dalam Wilayah)`
+            : `Wilayah ${fName}`;
         }
       }
 
@@ -9392,10 +9773,10 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       };
 
       const totalAnak = anakList.length;
-     let countAnakBulanIni = 0;
+      let countAnakBulanIni = 0;
       let countDosisBulanIni = 0;
-      let kohortIdlDenom = 0; // Bayi usia 9 - 11 bulan (sudah masuk jadwal MR1)
-      let kohortIblDenom = 0; // Baduta usia 18 - 23 bulan (sudah masuk jadwal DPT4 & MR2)
+      let kohortIdlDenom = 0;
+      let kohortIblDenom = 0;
       let countIdl = 0;
       let countIdlStrict6 = 0;
       let countIbl = 0;
@@ -9407,7 +9788,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       const todayIsoStr = now.toISOString().split('T')[0];
 
       anakList.forEach(d => {
-        // Hitung apakah anak mendapat vaksin pada bulan & tahun berjalan
         let dosisAnakBulanIni = 0;
         Object.keys(d).forEach(k => {
           if (k.startsWith('vaksin_') && isBulanIni(d[k])) {
@@ -9429,7 +9809,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
         const lulusIblTahunIni = evalStatus.isIblValid &&
           (!evalStatus.iblCompletionDate || evalStatus.iblCompletionDate.startsWith(curYearStr));
 
-        // Kohort IDL: Bayi usia 9-11 bulan saat ini ATAU yang sudah lulus IDL di tahun berjalan
         if ((ageNow !== null && ageNow >= 9 && ageNow <= 11) || lulusIdlTahunIni) {
           kohortIdlDenom++;
           if (lulusIdlTahunIni) {
@@ -9438,29 +9817,25 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
           }
         }
 
-        // Kohort IBL: Baduta usia 18-23 bulan saat ini ATAU yang sudah lulus IBL di tahun berjalan
         if ((ageNow !== null && ageNow >= 18 && ageNow <= 23) || lulusIblTahunIni) {
           kohortIblDenom++;
           if (lulusIblTahunIni) countIbl++;
         }
 
-        // Drop Out dihitung pada kohort anak usia 9 - 23 bulan
         if (ageNow === null || (ageNow >= 9 && ageNow <= 23)) {
           if (hasVax(d, "DPT-HB-Hib1")) countDpt1++;
           if (hasVax(d, "DPT-HB-Hib3")) countDpt3++;
           if (hasVax(d, "Campak Rubela-1")) countMr1++;
         }
       });
+
       const pctIdl = kohortIdlDenom > 0 ? ((countIdl / kohortIdlDenom) * 100).toFixed(1) : '0.0';
       const pctIbl = kohortIblDenom > 0 ? ((countIbl / kohortIblDenom) * 100).toFixed(1) : '0.0';
-
       const gapDpt = Math.max(0, countDpt1 - countDpt3);
       const doDptPct = countDpt1 > 0 ? (((countDpt1 - countDpt3) / countDpt1) * 100).toFixed(1) : '0.0';
-
       const gapMr = Math.max(0, countDpt1 - countMr1);
       const doMrPct = countDpt1 > 0 ? (((countDpt1 - countMr1) / countDpt1) * 100).toFixed(1) : '0.0';
 
-      // Render Kartu 1: Total Bayi/Anak Terdaftar
       const elTotal = document.getElementById('kpiTotalAnakVal');
       const elTotalSub = document.getElementById('kpiTotalAnakSub');
       if (elTotal) elTotal.textContent = totalAnak.toLocaleString('id-ID');
@@ -9470,7 +9845,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
           : 'Total bayi & anak terdaftar';
       }
 
-      // Render Kartu Tambahan: Divaksin Bulan Ini
       const elBulanLabel = document.getElementById('kpiBulanIniLabel');
       const elBulanVal = document.getElementById('kpiBulanIniVal');
       const elBulanSub = document.getElementById('kpiBulanIniSub');
@@ -9478,7 +9852,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       if (elBulanVal) elBulanVal.textContent = countAnakBulanIni.toLocaleString('id-ID');
       if (elBulanSub) elBulanSub.textContent = `Total ${countDosisBulanIni.toLocaleString('id-ID')} dosis diberikan`;
 
-      // Render Kartu 2: Capaian IDL (Kohort 9-11 Bulan)
       const elIdl = document.getElementById('kpiIdlVal');
       const elIdlSub = document.getElementById('kpiIdlSub');
       const elIdlBar = document.getElementById('kpiIdlBar');
@@ -9486,14 +9859,13 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
       if (elIdlSub) elIdlSub.textContent = `${countIdl} dari ${kohortIdlDenom} bayi (Lengkap 6 antigen: ${countIdlStrict6})`;
       if (elIdlBar) elIdlBar.style.width = `${Math.min(100, Math.max(0, parseFloat(pctIdl)))}%`;
 
-      // Render Kartu 3: Capaian IBL (Kohort 18-23 Bulan)
       const elIbl = document.getElementById('kpiIblVal');
       const elIblSub = document.getElementById('kpiIblSub');
       const elIblBar = document.getElementById('kpiIblBar');
       if (elIbl) elIbl.textContent = `${pctIbl}%`;
       if (elIblSub) elIblSub.textContent = `${countIbl} dari ${kohortIblDenom} baduta (18–23 bln)`;
       if (elIblBar) elIblBar.style.width = `${Math.min(100, Math.max(0, parseFloat(pctIbl)))}%`;
-      // Render Kartu 4: Drop Out DPT-HB-Hib (DPT 1 -> DPT 3)
+
       const elDoDpt = document.getElementById('kpiDoDptVal');
       const elDoDptSub = document.getElementById('kpiDoDptSub');
       const elDoDptBadge = document.getElementById('kpiDoDptBadge');
@@ -9512,7 +9884,6 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
         }
       }
 
-      // Render Kartu 5: Drop Out Campak-Rubela / MR (DPT 1 -> MR 1)
       const elDoMr = document.getElementById('kpiDoMrVal');
       const elDoMrSub = document.getElementById('kpiDoMrSub');
       const elDoMrBadge = document.getElementById('kpiDoMrBadge');
@@ -9534,7 +9905,7 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
     window.updateInputAchievementCards = updateInputAchievementCards;
 
     // =========================================================================
-    // PENCARIAN SASARAN AWAL & TOMBOL TAMBAH SASARAN (SMOOTH SCROLL)
+    // PENCARIAN SASARAN AWAL & DETEKSI DUPLIKAT (TERISOLASI PER FASKES)
     // =========================================================================
     function setupLiveSearchAndDuplicateDetection() {
       refreshCacheGlobalData();
@@ -9559,6 +9930,8 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
         }
 
         const matches = cachedGlobalKohortData.filter(item => {
+          if (!isDocOwnedByActiveFaskesP3(item)) return false;
+          if (typeof isWilayahDiizinkan === 'function' && !isWilayahDiizinkan(item.desa)) return false;
           const nameMatch = item.nama_anak && item.nama_anak.toLowerCase().includes(query);
           const desaMatch = !desaSel || (item.desa && item.desa.toLowerCase() === desaSel.toLowerCase());
           return nameMatch && desaMatch;
@@ -9581,7 +9954,7 @@ function evaluateKemenkesIdlIbl(d, cutoffOrFilterFn = null) {
           if (notFoundBox) notFoundBox.style.display = 'flex';
         } else {
           if (notFoundBox) notFoundBox.style.display = 'none';
-        resultsDiv.innerHTML = matches.map(item => {
+          resultsDiv.innerHTML = matches.map(item => {
             const safeRegex = new RegExp(`(${rawQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
             const highlightedName = item.nama_anak.replace(safeRegex, '<span class="highlight-text">$1</span>');
             const encodedItem = encodeURIComponent(JSON.stringify(item));
@@ -9630,6 +10003,7 @@ window.selectFromLiveSearch = function(encodedJson) {
       if (nameVal.length < 2) return;
       const query = nameVal.toLowerCase();
       const duplicates = cachedGlobalKohortData.filter(item => {
+        if (!isDocOwnedByActiveFaskesP3(item)) return false;
         return item.nama_anak && item.nama_anak.toLowerCase().includes(query);
       });
       if (duplicates.length > 0) showCompareModal(duplicates, nameVal);
@@ -9918,6 +10292,8 @@ window.editDataSasaran = function(dataAnakJson) {
         if (cachedGlobalKohortData.length === 0) await refreshCacheGlobalData();
         const anakMap = new Map();
         cachedGlobalKohortData.forEach(data => {
+          if (!isDocOwnedByActiveFaskesP3(data)) return;
+          if (typeof isWilayahDiizinkan === 'function' && !isWilayahDiizinkan(data.desa)) return;
           if (!desaSel || (data.desa && data.desa.toLowerCase() === desaSel.toLowerCase())) {
             const key = `${data.nama_anak}_${data.tgl_lahir}`.toLowerCase();
             if (!anakMap.has(key)) anakMap.set(key, data);
@@ -9946,6 +10322,8 @@ window.editDataSasaran = function(dataAnakJson) {
         if (cachedGlobalKohortData.length === 0) await refreshCacheGlobalData();
         const anakMap = new Map();
         cachedGlobalKohortData.forEach(data => {
+          if (!isDocOwnedByActiveFaskesP3(data)) return;
+          if (typeof isWilayahDiizinkan === 'function' && !isWilayahDiizinkan(data.desa)) return;
           if (!desaSel || (data.desa && data.desa.toLowerCase() === desaSel.toLowerCase())) {
             const key = `${data.nama_anak}_${data.tgl_lahir}`.toLowerCase();
             if (!anakMap.has(key)) anakMap.set(key, data);
@@ -10175,29 +10553,42 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
     }, 800);
 
     function saveToOfflineQueue(data) {
-      const queue = JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]');
-      queue.push(data);
-      localStorage.setItem('pkm_offline_queue', JSON.stringify(queue));
+      const fId = getActiveFaskesIdP3();
+      const fName = getActiveFaskesNameP3();
+      const queue = getScopedOfflineListP3(fId);
+      queue.push({
+        ...data,
+        faskes_id: data.faskes_id || fId,
+        faskes_nama: data.faskes_nama || fName
+      });
+      localStorage.setItem(`pkm_offline_queue_${fId}`, JSON.stringify(queue));
     }
 
     async function syncOfflineQueueToCloud() {
-      const queue = JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]');
+      const fId = getActiveFaskesIdP3();
+      const queue = getScopedOfflineListP3(fId);
       if (queue.length === 0) return;
+      const remaining = [];
       for (const payload of queue) {
         try {
-          const docId = payload.id;
-          const cleanPayload = { ...payload };
+          const docId = payload.id || `${payload.desa}_${payload.nama_anak}_${payload.tgl_lahir}`.replace(/[\s\/]/g, '_').toLowerCase();
+          const cleanPayload = { ...payload, faskes_id: payload.faskes_id || fId };
           delete cleanPayload.id;
           await setDoc(doc(db, COL_KOHORT, docId), cleanPayload, { merge: true });
-        } catch (e) { console.error("Gagal sync item:", e); }
+        } catch (e) {
+          remaining.push(payload);
+          console.error("Gagal sync item:", e);
+        }
       }
-      localStorage.removeItem('pkm_offline_queue');
-      alert("✅ Online kembali! Data offline berhasil diunggah ke Cloud.");
-      refreshCacheGlobalData();
-      loadRecentTransactions();
+      localStorage.setItem(`pkm_offline_queue_${fId}`, JSON.stringify(remaining));
+      if (remaining.length === 0) {
+        alert("✅ Online kembali! Data offline berhasil diunggah ke Cloud.");
+        await refreshCacheGlobalData();
+        await loadRecentTransactions();
+      }
     }
 
-// =========================================================================
+    // =========================================================================
     // PENGHUBUNG CETAK STIKER LABEL THERMAL QR KE MODUL PARTISI 1
     // =========================================================================
     window.pasangToolbarUkuranLabelTabel = function () {
@@ -10264,9 +10655,10 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
     };
 
     // =========================================================================
-    // TABEL PREVIEW DATA KOHORT (DILENGKAPI TOMBOL CETAK QR & EDIT)
+    // TABEL PREVIEW DATA KOHORT (TERISOLASI PER FASKES)
     // =========================================================================
     async function loadRecentTransactions() {
+      const fId = getActiveFaskesIdP3();
       const cardPreview = document.getElementById('cardPreviewKohort');
       const tbodyAnak = document.querySelector('#tblRecentAnak tbody');
       const tbodyDewasa = document.querySelector('#tblRecentDewasa tbody');
@@ -10287,24 +10679,32 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
       tbodyDewasa.innerHTML = '<tr><td colspan="17" style="text-align:center;"><i class="fas fa-spinner fa-spin"></i> Memuat data...</td></tr>';
 
       try {
-        const docs = [];
+        const docsMap = new Map();
         if (navigator.onLine) {
           const snap = await getDocs(collection(db, COL_KOHORT));
           snap.forEach(d => {
-            const data = d.data();
-            if (data.desa && data.desa.toLowerCase() === currentInputDesa.toLowerCase()) {
-              docs.push({ id: d.id, ...data });
+            const data = { id: d.id, ...d.data() };
+            if (!isDocOwnedByActiveFaskesP3(data, fId)) return;
+            if (data.desa && data.desa.toLowerCase() === selectedDesa.toLowerCase()) {
+              docsMap.set(d.id, data);
             }
           });
         }
 
-        const offlineQueue = JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]');
+        const offlineQueue = getScopedOfflineListP3(fId);
         offlineQueue.forEach(item => {
-          if (item.desa && item.desa.toLowerCase() === currentInputDesa.toLowerCase()) {
-            docs.unshift({ id: item.id || 'offline', ...item, last_updated_by: `${item.last_updated_by} (Offline)` });
+          if (item.desa && item.desa.toLowerCase() === selectedDesa.toLowerCase()) {
+            const k = item.id || `offline_${item.nama_anak}_${item.tgl_lahir}`;
+            docsMap.set(k, {
+              ...(docsMap.get(k) || {}),
+              ...item,
+              id: k,
+              last_updated_by: `${item.last_updated_by || 'Petugas'} (Offline)`
+            });
           }
         });
 
+        const docs = Array.from(docsMap.values());
         tbodyAnak.innerHTML = '';
         tbodyDewasa.innerHTML = '';
         let countAnak = 0, countDewasa = 0;
@@ -10341,14 +10741,13 @@ function resolveVaccineFinalDate({ vaxName, isHighestDose, serviceDate, dobStrin
         if (typeof window.pasangToolbarUkuranLabelTabel === 'function') {
           window.pasangToolbarUkuranLabelTabel();
         }
-        if (countAnak === 0) tbodyAnak.innerHTML = `<tr><td colspan="32" style="text-align:center;">Belum ada sasaran bayi/anak terdaftar di Desa ${currentInputDesa}.</td></tr>`;
-        if (countDewasa === 0) tbodyDewasa.innerHTML = `<tr><td colspan="17" style="text-align:center;">Belum ada sasaran Catin/Ibu Hamil terdaftar di Desa ${currentInputDesa}.</td></tr>`;
+        if (countAnak === 0) tbodyAnak.innerHTML = `<tr><td colspan="32" style="text-align:center;">Belum ada sasaran bayi/anak terdaftar di Desa ${selectedDesa}.</td></tr>`;
+        if (countDewasa === 0) tbodyDewasa.innerHTML = `<tr><td colspan="17" style="text-align:center;">Belum ada sasaran Catin/Ibu Hamil terdaftar di Desa ${selectedDesa}.</td></tr>`;
       } catch (err) {
         tbodyAnak.innerHTML = `<tr><td colspan="32" style="color:red;">Error: ${err.message}</td></tr>`;
         tbodyDewasa.innerHTML = `<tr><td colspan="17" style="color:red;">Error: ${err.message}</td></tr>`;
       }
     }
-
 window.hapusTrans = async function(docId) {
       if (!activePetugasName) {
         document.getElementById('loginModal').style.display = 'flex';
@@ -10381,14 +10780,20 @@ window.hapusTrans = async function(docId) {
       if (!isCurrentUserAdmin()) {
         return alert("🔒 Hanya Admin / Superadmin yang berhak merubah Target Sasaran!");
       }
+      const fId = getActiveFaskesIdP3();
+      const fName = getActiveFaskesNameP3();
       const desa = document.getElementById('sas_desa').value;
       const tahun = document.getElementById('sas_tahun').value;
       const targetBayi = parseInt(document.getElementById('sas_target_bayi').value) || 0;
       const targetBaduta = parseInt(document.getElementById('sas_target_baduta').value) || 0;
       const targetBias = parseInt(document.getElementById('sas_target_bias').value) || 0;
-      const docId = `${tahun}_${desa}`.toLowerCase();
+      const docId = fId === 'pkm_melata'
+        ? `${tahun}_${desa}`.toLowerCase()
+        : `${fId}_${tahun}_${desa}`.toLowerCase();
       try {
         await setDoc(doc(db, COL_TARGET, docId), {
+          faskes_id: fId,
+          faskes_nama: fName,
           tahun,
           desa,
           target_bayi: targetBayi,
@@ -10397,7 +10802,8 @@ window.hapusTrans = async function(docId) {
           updated_by: activePetugasName,
           updated_at: new Date().toISOString()
         }, { merge: true });
-        alert(`✅ Target sasaran tahun ${tahun} untuk ${desa} diperbarui!`);
+        alert(`✅ Target sasaran tahun ${tahun} untuk ${desa} (${fName}) diperbarui!`);
+        capaianLoadedForPeriod = null;
         loadCapanTabContent();
       } catch (err) {
         alert("Error menyimpan target sasaran: " + err.message);
@@ -10560,6 +10966,11 @@ window.hapusTrans = async function(docId) {
     // =========================================================================
     window.catatLogAktivitas = async function(aksi, detail = '') {
       try {
+        const fId = getActiveFaskesIdP3();
+        const fName = getActiveFaskesNameP3();
+        const logCacheKey = `pkm_cached_user_logs_${fId}`;
+        const logDocId = fId === 'pkm_melata' ? 'CONFIG_LOG_PENGGUNA' : `CONFIG_LOG_PENGGUNA_${fId}`;
+
         const now = new Date();
         const waktuStr = now.toLocaleString('id-ID', {
           day: '2-digit', month: '2-digit', year: 'numeric',
@@ -10568,6 +10979,8 @@ window.hapusTrans = async function(docId) {
         const entry = {
           waktu: waktuStr,
           iso: now.toISOString(),
+          faskes_id: fId,
+          faskes_nama: fName,
           user: activePetugasName || 'Anonim',
           role: activeUserRole || 'petugas',
           wilayah: activeUserWilayah || 'SEMUA',
@@ -10579,11 +10992,12 @@ window.hapusTrans = async function(docId) {
         if (USER_ACTIVITY_LOGS.length > 150) {
           USER_ACTIVITY_LOGS = USER_ACTIVITY_LOGS.slice(0, 150);
         }
-        localStorage.setItem('pkm_cached_user_logs', JSON.stringify(USER_ACTIVITY_LOGS));
+        localStorage.setItem(logCacheKey, JSON.stringify(USER_ACTIVITY_LOGS));
         renderLogAktivitasTable();
 
         if (navigator.onLine) {
-          await setDoc(doc(db, COL_TARGET, 'CONFIG_LOG_PENGGUNA'), {
+          await setDoc(doc(db, COL_TARGET, logDocId), {
+            faskes_id: fId,
             logs: USER_ACTIVITY_LOGS,
             updated_at: entry.iso
           }, { merge: true });
@@ -10594,14 +11008,20 @@ window.hapusTrans = async function(docId) {
     };
 
     window.loadLogAktivitasFromCloud = async function() {
+      const fId = getActiveFaskesIdP3();
+      const logCacheKey = `pkm_cached_user_logs_${fId}`;
+      const logDocId = fId === 'pkm_melata' ? 'CONFIG_LOG_PENGGUNA' : `CONFIG_LOG_PENGGUNA_${fId}`;
+      USER_ACTIVITY_LOGS = [];
       try {
-        const cached = localStorage.getItem('pkm_cached_user_logs');
-        if (cached) USER_ACTIVITY_LOGS = JSON.parse(cached) || [];
+        const cached = localStorage.getItem(logCacheKey);
+        if (cached) {
+          USER_ACTIVITY_LOGS = (JSON.parse(cached) || []).filter(item => isDocOwnedByActiveFaskesP3(item, fId));
+        }
         if (navigator.onLine) {
-          const snap = await getDoc(doc(db, COL_TARGET, 'CONFIG_LOG_PENGGUNA'));
+          const snap = await getDoc(doc(db, COL_TARGET, logDocId));
           if (snap.exists() && Array.isArray(snap.data().logs)) {
-            USER_ACTIVITY_LOGS = snap.data().logs;
-            localStorage.setItem('pkm_cached_user_logs', JSON.stringify(USER_ACTIVITY_LOGS));
+            USER_ACTIVITY_LOGS = snap.data().logs.filter(item => isDocOwnedByActiveFaskesP3(item, fId));
+            localStorage.setItem(logCacheKey, JSON.stringify(USER_ACTIVITY_LOGS));
           }
         }
       } catch (err) {
@@ -10926,6 +11346,9 @@ window.hapusTrans = async function(docId) {
     };
 
     async function loadCapanTabContent() {
+      const fId = getActiveFaskesIdP3();
+      const fName = getActiveFaskesNameP3();
+      const fNameUpper = fName.toUpperCase();
       const thn = document.getElementById('cap_filter_tahun').value;
       const bln = document.getElementById('cap_filter_bulan').value;
       const cBayi = document.getElementById('containerCapaianBayiBaduta');
@@ -10942,24 +11365,27 @@ window.hapusTrans = async function(docId) {
         const targetMap = new Map();
         snapTarget.forEach(d => {
           const t = d.data();
+          if (!isDocOwnedByActiveFaskesP3(t, fId)) return;
           if (t.tahun === thn && t.desa) targetMap.set(t.desa.toLowerCase(), t);
         });
 
-        // Gabungkan data Cloud + Antrean Offline (selaras dengan kartu Tab Input)
         const combinedMap = new Map();
         const snapKohort = await getDocs(collection(db, COL_KOHORT));
         snapKohort.forEach(d => {
-          const dt = d.data();
+          const dt = { id: d.id, ...d.data() };
+          if (!isDocOwnedByActiveFaskesP3(dt, fId)) return;
           const key = d.id || `${dt.desa}_${dt.nama_anak}_${dt.tgl_lahir}`.toLowerCase();
           combinedMap.set(key, dt);
         });
-        const offlineQueue = JSON.parse(localStorage.getItem('pkm_offline_queue') || '[]');
+
+        const offlineQueue = getScopedOfflineListP3(fId);
         offlineQueue.forEach(item => {
           const key = item.id || `${item.desa}_${item.nama_anak}_${item.tgl_lahir}`.toLowerCase();
           combinedMap.set(key, { ...(combinedMap.get(key) || {}), ...item });
         });
 
         const kohortDocs = Array.from(combinedMap.values()).filter(d => {
+          if (!isDocOwnedByActiveFaskesP3(d, fId)) return false;
           if (d.peran === 'Catin' || d.peran === 'Bumil') return false;
           if (typeof isWilayahDiizinkan === 'function' && !isWilayahDiizinkan(d.desa)) return false;
           return true;
@@ -11004,7 +11430,7 @@ window.hapusTrans = async function(docId) {
         htmlBayi += `</tbody></table>`;
         if (cBayi) cBayi.innerHTML = htmlBayi;
 
-        // 2 & 3. REKAP IDL, IBL & IDL KEJAR (LINTAS TAHUN & KOHORT SURVIVING INFANT)
+        // 2 & 3. REKAP IDL, IBL & IDL KEJAR
         const idlDesaMap = {};
         const iblDesaMap = {};
         ALL_DESA_LIST.forEach(d => {
@@ -11021,10 +11447,8 @@ window.hapusTrans = async function(docId) {
           const ageAtRef = d.tgl_lahir ? getAgeInMonthsAtDate(d.tgl_lahir, refDateStr) : null;
           const ageAtYearStart = (d.tgl_lahir && startOfYearStr) ? getAgeInMonthsAtDate(d.tgl_lahir, startOfYearStr) : null;
 
-          // Evaluasi riwayat vaksin anak secara utuh sampai dengan tanggal akhir periode laporan (refDateStr)
           const evalRes = evaluateKemenkesIdlIbl(d, refDateStr);
 
-          // A. KOHORT & CAPAIAN IDL (< 12 BULAN) & IDL KEJAR (>= 12 BULAN)
           const isIdlInSelectedYear = String(evalRes.idlCompletionDate || '').startsWith(String(thn));
           const completedIdlInSelectedPeriod = evalRes.isIdlValid &&
             isIdlInSelectedYear &&
@@ -11034,9 +11458,6 @@ window.hapusTrans = async function(docId) {
             isIdlInSelectedYear &&
             isVaccineGivenUpToMonth(evalRes.idlCompletionDate, thn, bln);
 
-          // Kohort IDL PWS kumulatif s/d akhir bulan/tahun terpilih:
-          // Bayi yang sudah mencapai usia >= 9 bulan pada akhir periode terpilih (ageAtRef >= 9)
-          // dan pada awal tahun (1 Jan) usianya masih < 12 bulan, atau menyelesaikan IDL di periode terpilih
           const isInIdlCohort = (
             ageAtRef !== null &&
             ageAtRef >= 9 &&
@@ -11055,7 +11476,6 @@ window.hapusTrans = async function(docId) {
             idlDesaMap[desaKey].countCatchUp++;
           }
 
-          // C. KOHORT & CAPAIAN IBL (< 24 BULAN)
           const completedIblInSelectedPeriod = evalRes.isIblValid &&
             isVaccineGivenUpToMonth(evalRes.iblCompletionDate, thn, bln);
 
@@ -11075,12 +11495,18 @@ window.hapusTrans = async function(docId) {
           }
         });
 
-        // RENDER TABEL 2: IDL (Keluarkan PT. TSA & PT. SHS dari pembagi capaian Puskesmas)
+        const jmlDesaDalam = DESA_DALAM_WILAYAH.length;
+        const hasLuarWilayah = DESA_LUAR_WILAYAH.length > 0;
+        const luarNoteHtml = hasLuarWilayah
+          ? ` Wilayah luar sasaran tetap (<strong>${DESA_LUAR_WILAYAH.join(', ')}</strong>) <u>dikeluarkan dari pembagi</u> capaian ${fName}.`
+          : '';
+
+        // RENDER TABEL 2: IDL
         let totalDalamIDL_L = 0, totalDalamIDL_P = 0, totalDalamKohortIDL = 0, totalDalamTarget = 0, totalDalamCatchUp = 0;
         let totalLuarIDL_L = 0, totalLuarIDL_P = 0, totalLuarKohortIDL = 0, totalLuarCatchUp = 0;
 
         let htmlIDL = `<div style="padding:8px 12px; background:#F0FDF4; border-bottom:1px solid #BBF7D0; font-size:0.78rem; color:#065F46;">
-          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung bayi kohort usia <strong>9&ndash;11 bulan</strong> yang lengkap antigen dasar sebelum usia 12 bulan. Perusahaan luar wilayah (<strong>PT. TSA &amp; PT. SHS</strong>) <u>dikeluarkan dari pembagi</u> capaian Puskesmas karena di luar target yang ditetapkan.
+          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung bayi kohort usia <strong>9&ndash;11 bulan</strong> yang lengkap antigen dasar sebelum usia 12 bulan.${luarNoteHtml}
         </div>
         <table class="kohort-table"><thead>
           <tr>
@@ -11095,7 +11521,7 @@ window.hapusTrans = async function(docId) {
           </tr>
           <tr><th>L</th><th>P</th><th>Total</th></tr>
         </thead><tbody>
-        <tr style="background:#E0F2FE; font-weight:700;"><td colspan="10" style="text-align:left; color:var(--accent);">A. DALAM WILAYAH (11 DESA SASARAN TETAP PUSKESMAS MELATA)</td></tr>`;
+        <tr style="background:#E0F2FE; font-weight:700;"><td colspan="10" style="text-align:left; color:var(--accent);">A. DALAM WILAYAH (${jmlDesaDalam} DESA SASARAN TETAP ${fNameUpper})</td></tr>`;
 
         const idlRowsDalam = [];
         DESA_DALAM_WILAYAH.forEach(dName => {
@@ -11150,65 +11576,67 @@ window.hapusTrans = async function(docId) {
           <td style="color:var(--primary); font-size:0.92rem;">${persenDalamKohort}%</td>
           <td style="color:var(--accent);">${totalDalamTarget > 0 ? persenDalamTarget + '%' : '-'}</td>
           <td style="color:#D97706;">${totalDalamCatchUp}</td>
-        </tr>
-        <tr style="background:#FEF3C7; font-weight:700;"><td colspan="10" style="text-align:left; color:#92400E;">B. LUAR WILAYAH (PERUSAHAAN — DIKELUARKAN DARI PEMBAGI &amp; TARGET PUSKESMAS)</td></tr>`;
+        </tr>`;
 
         const idlRowsLuar = [];
-        DESA_LUAR_WILAYAH.forEach(dName => {
-          const item = idlDesaMap[dName.toLowerCase()];
-          const kohortBayi = item ? item.kohortIDL : 0;
-          const countIDL_L = item ? item.countIDL_L : 0;
-          const countIDL_P = item ? item.countIDL_P : 0;
-          const countCatchUp = item ? item.countCatchUp : 0;
-          const countIDL_Total = countIDL_L + countIDL_P;
+        if (hasLuarWilayah) {
+          htmlIDL += `<tr style="background:#FEF3C7; font-weight:700;"><td colspan="10" style="text-align:left; color:#92400E;">B. LUAR WILAYAH (DIKELUARKAN DARI PEMBAGI &amp; TARGET ${fNameUpper})</td></tr>`;
+          DESA_LUAR_WILAYAH.forEach(dName => {
+            const item = idlDesaMap[dName.toLowerCase()];
+            const kohortBayi = item ? item.kohortIDL : 0;
+            const countIDL_L = item ? item.countIDL_L : 0;
+            const countIDL_P = item ? item.countIDL_P : 0;
+            const countCatchUp = item ? item.countCatchUp : 0;
+            const countIDL_Total = countIDL_L + countIDL_P;
 
-          totalLuarIDL_L += countIDL_L;
-          totalLuarIDL_P += countIDL_P;
-          totalLuarKohortIDL += kohortBayi;
-          totalLuarCatchUp += countCatchUp;
+            totalLuarIDL_L += countIDL_L;
+            totalLuarIDL_P += countIDL_P;
+            totalLuarKohortIDL += kohortBayi;
+            totalLuarCatchUp += countCatchUp;
 
-          idlRowsLuar.push({
-            desa: dName, targetBayi: 0, kohortBayi, countIDL_L, countIDL_P, countIDL_Total, countCatchUp
+            idlRowsLuar.push({
+              desa: dName, targetBayi: 0, kohortBayi, countIDL_L, countIDL_P, countIDL_Total, countCatchUp
+            });
+
+            htmlIDL += `<tr>
+              <td>Luar Wilayah</td>
+              <td style="text-align:left; font-weight:700;">${dName}</td>
+              <td style="color:#94A3B8; font-style:italic;">Di luar target</td>
+              <td style="color:#64748B;">${kohortBayi}</td>
+              <td>${countIDL_L}</td>
+              <td>${countIDL_P}</td>
+              <td style="font-weight:800; color:var(--success);">${countIDL_Total}</td>
+              <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
+              <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
+              <td style="font-weight:700; color:#D97706;">${countCatchUp}</td>
+            </tr>`;
           });
 
-          htmlIDL += `<tr>
-            <td>Luar Wilayah</td>
-            <td style="text-align:left; font-weight:700;">${dName}</td>
-            <td style="color:#94A3B8; font-style:italic;">Di luar target</td>
-            <td style="color:#64748B;">${kohortBayi}</td>
-            <td>${countIDL_L}</td>
-            <td>${countIDL_P}</td>
-            <td style="font-weight:800; color:var(--success);">${countIDL_Total}</td>
-            <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
-            <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
-            <td style="font-weight:700; color:#D97706;">${countCatchUp}</td>
+          const sumLuarIDL = totalLuarIDL_L + totalLuarIDL_P;
+          htmlIDL += `<tr style="background:#F1F5F9; font-weight:bold;">
+            <td colspan="2" style="text-align:left; color:#92400E;">SUBTOTAL LUAR WILAYAH (NON-PEMBAGI):</td>
+            <td style="color:#94A3B8;">0</td>
+            <td style="color:#64748B;">${totalLuarKohortIDL}</td>
+            <td>${totalLuarIDL_L}</td>
+            <td>${totalLuarIDL_P}</td>
+            <td style="color:var(--success); font-size:0.9rem;">${sumLuarIDL}</td>
+            <td style="color:#94A3B8; font-style:italic;">-</td>
+            <td style="color:#94A3B8; font-style:italic;">-</td>
+            <td style="color:#D97706;">${totalLuarCatchUp}</td>
           </tr>`;
-        });
+        }
 
         const sumLuarIDL = totalLuarIDL_L + totalLuarIDL_P;
         const grandTotalIDL_L = totalDalamIDL_L + totalLuarIDL_L;
         const grandTotalIDL_P = totalDalamIDL_P + totalLuarIDL_P;
         const grandTotalIDL = sumDalamIDL + sumLuarIDL;
         const grandTotalCatchUp = totalDalamCatchUp + totalLuarCatchUp;
-
-        // Pembagi Puskesmas HANYA Dalam Wilayah (PT. TSA & PT. SHS dikeluarkan!)
         const grandPersenKohortPuskesmas = totalDalamKohortIDL > 0 ? ((sumDalamIDL / totalDalamKohortIDL) * 100).toFixed(1) : "0.0";
         const grandPersenTargetPuskesmas = totalDalamTarget > 0 ? ((sumDalamIDL / totalDalamTarget) * 100).toFixed(1) : "0.0";
 
-        htmlIDL += `<tr style="background:#F1F5F9; font-weight:bold;">
-          <td colspan="2" style="text-align:left; color:#92400E;">SUBTOTAL LUAR WILAYAH (NON-PEMBAGI):</td>
-          <td style="color:#94A3B8;">0</td>
-          <td style="color:#64748B;">${totalLuarKohortIDL}</td>
-          <td>${totalLuarIDL_L}</td>
-          <td>${totalLuarIDL_P}</td>
-          <td style="color:var(--success); font-size:0.9rem;">${sumLuarIDL}</td>
-          <td style="color:#94A3B8; font-style:italic;">-</td>
-          <td style="color:#94A3B8; font-style:italic;">-</td>
-          <td style="color:#D97706;">${totalLuarCatchUp}</td>
-        </tr></tbody>
-        <tfoot>
+        htmlIDL += `</tbody><tfoot>
           <tr style="background:#E2E8F0; font-weight:bold;">
-            <td colspan="2" style="text-align:left; color:var(--accent);">CAPAIAN PUSKESMAS (PEMBAGI: DALAM WILAYAH):</td>
+            <td colspan="2" style="text-align:left; color:var(--accent);">CAPAIAN ${fNameUpper} (PEMBAGI: DALAM WILAYAH):</td>
             <td>${totalDalamTarget}</td>
             <td style="color:#1D4ED8;">${totalDalamKohortIDL}</td>
             <td>${grandTotalIDL_L}</td>
@@ -11221,14 +11649,14 @@ window.hapusTrans = async function(docId) {
         </tfoot></table>`;
         if (cIDL) cIDL.innerHTML = htmlIDL;
 
-        // RENDER TABEL 3: IBL (KOHORT 18-23 BLN, SELESAI <24 BLN, PEMBAGI DALAM WILAYAH)
+        // RENDER TABEL 3: IBL
         let totalDalamIBL_L = 0, totalDalamIBL_P = 0, totalDalamKohortIBL = 0, totalDalamTargetBaduta = 0;
         let totalLuarIBL_L = 0, totalLuarIBL_P = 0, totalLuarKohortIBL = 0;
         const iblRowsDalam = [];
         const iblRowsLuar = [];
 
         let htmlIBL = `<div style="padding:8px 12px; background:#F0FDFA; border-bottom:1px solid #99F6E4; font-size:0.78rem; color:#115E59;">
-          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung baduta kohort usia <strong>18&ndash;23 bulan</strong> yang lengkap IDL + DPT-HB-Hib4 + MR2 sebelum usia 24 bulan (selaras dengan kartu Tab Input). Pembagi Puskesmas hanya menghitung 11 desa dalam wilayah.
+          <i class="fas fa-info-circle"></i> <strong>Standar Kemenkes:</strong> Menghitung baduta kohort usia <strong>18&ndash;23 bulan</strong> yang lengkap IDL + DPT-HB-Hib4 + MR2 sebelum usia 24 bulan (selaras dengan kartu Tab Input). Pembagi hanya menghitung ${jmlDesaDalam} desa dalam wilayah.
         </div>
         <table class="kohort-table"><thead>
           <tr>
@@ -11242,7 +11670,7 @@ window.hapusTrans = async function(docId) {
           </tr>
           <tr><th>L</th><th>P</th><th>Total</th></tr>
         </thead><tbody>
-        <tr style="background:#CCFBF1; font-weight:700;"><td colspan="9" style="text-align:left; color:#0F766E;">A. DALAM WILAYAH (11 DESA SASARAN TETAP PUSKESMAS MELATA)</td></tr>`;
+        <tr style="background:#CCFBF1; font-weight:700;"><td colspan="9" style="text-align:left; color:#0F766E;">A. DALAM WILAYAH (${jmlDesaDalam} DESA SASARAN TETAP ${fNameUpper})</td></tr>`;
 
         DESA_DALAM_WILAYAH.forEach(dName => {
           const item = iblDesaMap[dName.toLowerCase()];
@@ -11291,36 +11719,50 @@ window.hapusTrans = async function(docId) {
           <td style="color:#0D9488; font-size:0.9rem;">${sumDalamIBL}</td>
           <td style="color:var(--primary); font-size:0.92rem;">${persenDalamKohortIBL}%</td>
           <td style="color:var(--accent);">${totalDalamTargetBaduta > 0 ? persenDalamTargetIBL + '%' : '-'}</td>
-        </tr>
-        <tr style="background:#FEF3C7; font-weight:700;"><td colspan="9" style="text-align:left; color:#92400E;">B. LUAR WILAYAH (PERUSAHAAN — DIKELUARKAN DARI PEMBAGI &amp; TARGET PUSKESMAS)</td></tr>`;
+        </tr>`;
 
-        DESA_LUAR_WILAYAH.forEach(dName => {
-          const item = iblDesaMap[dName.toLowerCase()];
-          const kohortBaduta = item ? item.kohortIBL : 0;
-          const countIBL_L = item ? item.countIBL_L : 0;
-          const countIBL_P = item ? item.countIBL_P : 0;
-          const countIBL_Total = countIBL_L + countIBL_P;
+        if (hasLuarWilayah) {
+          htmlIBL += `<tr style="background:#FEF3C7; font-weight:700;"><td colspan="9" style="text-align:left; color:#92400E;">B. LUAR WILAYAH (DIKELUARKAN DARI PEMBAGI &amp; TARGET ${fNameUpper})</td></tr>`;
+          DESA_LUAR_WILAYAH.forEach(dName => {
+            const item = iblDesaMap[dName.toLowerCase()];
+            const kohortBaduta = item ? item.kohortIBL : 0;
+            const countIBL_L = item ? item.countIBL_L : 0;
+            const countIBL_P = item ? item.countIBL_P : 0;
+            const countIBL_Total = countIBL_L + countIBL_P;
 
-          totalLuarIBL_L += countIBL_L;
-          totalLuarIBL_P += countIBL_P;
-          totalLuarKohortIBL += kohortBaduta;
+            totalLuarIBL_L += countIBL_L;
+            totalLuarIBL_P += countIBL_P;
+            totalLuarKohortIBL += kohortBaduta;
 
-          iblRowsLuar.push({
-            desa: dName, targetBaduta: 0, kohortBaduta, countIBL_L, countIBL_P, countIBL_Total
+            iblRowsLuar.push({
+              desa: dName, targetBaduta: 0, kohortBaduta, countIBL_L, countIBL_P, countIBL_Total
+            });
+
+            htmlIBL += `<tr>
+              <td>Luar Wilayah</td>
+              <td style="text-align:left; font-weight:700;">${dName}</td>
+              <td style="color:#94A3B8; font-style:italic;">Di luar target</td>
+              <td style="color:#64748B;">${kohortBaduta}</td>
+              <td>${countIBL_L}</td>
+              <td>${countIBL_P}</td>
+              <td style="font-weight:800; color:#0D9488;">${countIBL_Total}</td>
+              <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
+              <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
+            </tr>`;
           });
 
-          htmlIBL += `<tr>
-            <td>Luar Wilayah</td>
-            <td style="text-align:left; font-weight:700;">${dName}</td>
-            <td style="color:#94A3B8; font-style:italic;">Di luar target</td>
-            <td style="color:#64748B;">${kohortBaduta}</td>
-            <td>${countIBL_L}</td>
-            <td>${countIBL_P}</td>
-            <td style="font-weight:800; color:#0D9488;">${countIBL_Total}</td>
-            <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
-            <td style="color:#94A3B8; font-style:italic;">Di luar pembagi</td>
+          const sumLuarIBL = totalLuarIBL_L + totalLuarIBL_P;
+          htmlIBL += `<tr style="background:#F1F5F9; font-weight:bold;">
+            <td colspan="2" style="text-align:left; color:#92400E;">SUBTOTAL LUAR WILAYAH (NON-PEMBAGI):</td>
+            <td style="color:#94A3B8;">0</td>
+            <td style="color:#64748B;">${totalLuarKohortIBL}</td>
+            <td>${totalLuarIBL_L}</td>
+            <td>${totalLuarIBL_P}</td>
+            <td style="color:#0D9488; font-size:0.9rem;">${sumLuarIBL}</td>
+            <td style="color:#94A3B8; font-style:italic;">-</td>
+            <td style="color:#94A3B8; font-style:italic;">-</td>
           </tr>`;
-        });
+        }
 
         const sumLuarIBL = totalLuarIBL_L + totalLuarIBL_P;
         const grandTotalIBL_L = totalDalamIBL_L + totalLuarIBL_L;
@@ -11329,19 +11771,9 @@ window.hapusTrans = async function(docId) {
         const grandPersenKohortIBL = totalDalamKohortIBL > 0 ? ((sumDalamIBL / totalDalamKohortIBL) * 100).toFixed(1) : "0.0";
         const grandPersenTargetIBL = totalDalamTargetBaduta > 0 ? ((sumDalamIBL / totalDalamTargetBaduta) * 100).toFixed(1) : "0.0";
 
-        htmlIBL += `<tr style="background:#F1F5F9; font-weight:bold;">
-          <td colspan="2" style="text-align:left; color:#92400E;">SUBTOTAL LUAR WILAYAH (NON-PEMBAGI):</td>
-          <td style="color:#94A3B8;">0</td>
-          <td style="color:#64748B;">${totalLuarKohortIBL}</td>
-          <td>${totalLuarIBL_L}</td>
-          <td>${totalLuarIBL_P}</td>
-          <td style="color:#0D9488; font-size:0.9rem;">${sumLuarIBL}</td>
-          <td style="color:#94A3B8; font-style:italic;">-</td>
-          <td style="color:#94A3B8; font-style:italic;">-</td>
-        </tr></tbody>
-        <tfoot>
+        htmlIBL += `</tbody><tfoot>
           <tr style="background:#E2E8F0; font-weight:bold;">
-            <td colspan="2" style="text-align:left; color:var(--accent);">CAPAIAN PUSKESMAS (PEMBAGI: DALAM WILAYAH):</td>
+            <td colspan="2" style="text-align:left; color:var(--accent);">CAPAIAN ${fNameUpper} (PEMBAGI: DALAM WILAYAH):</td>
             <td>${totalDalamTargetBaduta}</td>
             <td style="color:#0F766E;">${totalDalamKohortIBL}</td>
             <td>${grandTotalIBL_L}</td>
@@ -11353,7 +11785,7 @@ window.hapusTrans = async function(docId) {
         </tfoot></table>`;
         if (cIBL) cIBL.innerHTML = htmlIBL;
 
-        // 4. TABEL BIAS DENGAN PERSENTASE (%)
+        // 4. TABEL BIAS (TERISOLASI PER FASKES)
         const snapBias = await getDocs(collection(db, COL_BIAS));
         const biasSummary = {
           MR: { sasL: 0, sasP: 0, exL: 0, exP: 0, kumL: 0, kumP: 0, doVal: 0 },
@@ -11362,9 +11794,11 @@ window.hapusTrans = async function(docId) {
           HPV: { sasL: 0, sasP: 0, exL: 0, exP: 0, kumL: 0, kumP: 0, doVal: 0 }
         };
         const biasSchoolRows = [];
+        const scopedSchools = typeof getScopedSekolahList === 'function' ? getScopedSekolahList() : FASKES_SEKOLAH_LIST;
 
         snapBias.forEach(docSnap => {
           const b = docSnap.data();
+          if (!isDocOwnedByActiveFaskesP3(b, fId)) return;
           const vk = b.jenis_vaksin;
           if (!biasSummary[vk]) return;
 
@@ -11386,10 +11820,14 @@ window.hapusTrans = async function(docId) {
             biasSummary[vk].kumP += capP;
             biasSummary[vk].doVal += doVal;
 
+            const schObj = Array.isArray(scopedSchools)
+              ? scopedSchools.find(s => (s.nama || s.nama_sekolah || '').toLowerCase() === String(b.sekolah || '').toLowerCase())
+              : null;
+
             biasSchoolRows.push({
               sekolah: b.sekolah || '-',
-              jenjang: SCHOOL_DATA[b.sekolah] || 'SD',
-              desa: SCHOOL_DESA_MAP[b.sekolah] || 'Melata',
+              jenjang: b.jenjang || (schObj ? schObj.jenjang : '') || (fId === 'pkm_melata' ? (SCHOOL_DATA[b.sekolah] || 'SD') : 'SD'),
+              desa: b.desa || (schObj ? schObj.desa : '') || (fId === 'pkm_melata' ? (SCHOOL_DESA_MAP[b.sekolah] || 'Melata') : '-'),
               kelas: b.kelas || '-',
               jenis_vaksin: vk,
               tanggal: b.tanggal || '-',
@@ -11478,8 +11916,10 @@ window.hapusTrans = async function(docId) {
         </tfoot></table>`;
         if (cBIAS) cBIAS.innerHTML = htmlBIAS;
 
-        // Simpan snapshot hasil hitung agar siap langsung diunduh ke Excel multi-sheet
         lastCapaianReportSnapshot = {
+          faskesName: fName,
+          jmlDesaDalam,
+          luarNames: DESA_LUAR_WILAYAH.join(', '),
           thn,
           bln,
           monthLabel,
@@ -11494,7 +11934,7 @@ window.hapusTrans = async function(docId) {
           biasSchoolRows
         };
 
-        capaianLoadedForPeriod = `${thn}_${bln}`;
+        capaianLoadedForPeriod = `${fId}_${thn}_${bln}`;
         const totalDosisBayiBaduta = VAKSIN_ANAK_KEYS.reduce((acc, vk) => acc + (kumulatifCounts[vk]?.Total || 0), 0);
 
         const badgeMap = [
@@ -11517,7 +11957,7 @@ window.hapusTrans = async function(docId) {
     }
 
     // =========================================================================
-    // DOWNLOAD LAPORAN CAPAIAN (.XLSX MULTI-SHEET SELARAS TEMPLATE KUMULATIF)
+    // DOWNLOAD LAPORAN CAPAIAN (.XLSX MULTI-SHEET DINAMIS PER FASKES)
     // =========================================================================
     window.downloadCapaianExcel = async function() {
       const btn = document.getElementById('btnDownloadCapaianExcel');
@@ -11528,9 +11968,10 @@ window.hapusTrans = async function(docId) {
       }
 
       try {
+        const fId = getActiveFaskesIdP3();
         const thn = document.getElementById('cap_filter_tahun').value;
         const bln = document.getElementById('cap_filter_bulan').value;
-        if (!lastCapaianReportSnapshot || capaianLoadedForPeriod !== `${thn}_${bln}`) {
+        if (!lastCapaianReportSnapshot || capaianLoadedForPeriod !== `${fId}_${thn}_${bln}`) {
           await loadCapanTabContent();
         }
         const snap = lastCapaianReportSnapshot;
@@ -11538,9 +11979,13 @@ window.hapusTrans = async function(docId) {
 
         const ExcelJSLib = await ensureExcelJSReady();
         const workbook = new ExcelJSLib.Workbook();
-        const faskesTitleUpper = (activeFaskesName || 'PUSKESMAS MELATA').toUpperCase();
-        const faskesFileSlug = (activeFaskesName || 'Puskesmas_Melata').replace(/[^a-zA-Z0-9]+/g, '_');
-        workbook.creator = `Sistem Register Imunisasi ${activeFaskesName || 'Puskesmas Melata'}`;
+        const faskesNameSafe = snap.faskesName || getActiveFaskesNameP3();
+        const faskesTitleUpper = faskesNameSafe.toUpperCase();
+        const faskesFileSlug = faskesNameSafe.replace(/[^a-zA-Z0-9]+/g, '_');
+        const jmlDesaDalam = snap.jmlDesaDalam || DESA_DALAM_WILAYAH.length;
+        const luarNoteExcel = snap.luarNames ? ` | Catatan: ${snap.luarNames} di luar target & pembagi ${faskesNameSafe}` : '';
+
+        workbook.creator = `Sistem Register Imunisasi ${faskesNameSafe}`;
         workbook.created = new Date();
 
         const thinBorder = {
@@ -11583,9 +12028,7 @@ window.hapusTrans = async function(docId) {
           });
         };
 
-        // =====================================================================
         // SHEET 1: CAPAIAN ANTIGEN BAYI & BADUTA
-        // =====================================================================
         const ws1 = workbook.addWorksheet('Capaian Antigen Bayi-Baduta', {
           views: [{ state: 'frozen', xSplit: 3, ySplit: 5 }]
         });
@@ -11706,18 +12149,15 @@ window.hapusTrans = async function(docId) {
           if (c >= 5) cell.numFmt = '#,##0';
         }
         autoFitColumns(ws1);
- 
 
-        // =====================================================================
-        // SHEET 2: CAPAIAN IDL (KOHORT 9-11 BLN, SELESAI <12 BLN, NON-PEMBAGI LUAR WILAYAH)
-        // =====================================================================
+        // SHEET 2: CAPAIAN IDL
         const ws2 = workbook.addWorksheet('Capaian IDL (<12 Bln)', {
           views: [{ state: 'frozen', xSplit: 3, ySplit: 5 }]
         });
         styleTitleBlock(
           ws2, 'K',
           `CAPAIAN IMUNISASI DASAR LENGKAP (IDL — STANDAR KEMENKES) — ${faskesTitleUpper}`,
-          `Periode: s/d ${snap.monthLabel} ${snap.thn} | Kohort Bayi 9-11 Bln (Selesai <12 Bln) | Catatan: PT. TSA & PT. SHS di luar target & pembagi Puskesmas`
+          `Periode: s/d ${snap.monthLabel} ${snap.thn} | Kohort Bayi 9-11 Bln (Selesai <12 Bln)${luarNoteExcel}`
         );
 
         const r4_2 = ws2.getRow(4);
@@ -11728,7 +12168,7 @@ window.hapusTrans = async function(docId) {
         [
           { col: 'A', text: 'No.' },
           { col: 'B', text: 'Kategori Wilayah' },
-          { col: 'C', text: 'Desa / Perusahaan' },
+          { col: 'C', text: 'Desa / Wilayah' },
           { col: 'D', text: 'Target Ditetapkan' },
           { col: 'E', text: 'Kohort Bayi (9-11 Bln)' }
         ].forEach((h, i) => {
@@ -11778,11 +12218,10 @@ window.hapusTrans = async function(docId) {
         });
 
         let curR2 = 6;
-        // Subheader A. Dalam Wilayah
         ws2.mergeCells(`A${curR2}:K${curR2}`);
         for (let c = 1; c <= 11; c++) {
           const cell = ws2.getRow(curR2).getCell(c);
-          cell.value = 'A. DALAM WILAYAH (11 DESA SASARAN TETAP PUSKESMAS MELATA)';
+          cell.value = `A. DALAM WILAYAH (${jmlDesaDalam} DESA SASARAN TETAP ${faskesTitleUpper})`;
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
           cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF002B5B' } };
           cell.border = thinBorder;
@@ -11824,13 +12263,12 @@ window.hapusTrans = async function(docId) {
           });
           curR2++;
         });
-        const endDalamIdlRow = curR2 - 1;
+        const endDalamIdlRow = Math.max(startDalamIdlRow, curR2 - 1);
 
-        // Subtotal Dalam Wilayah
         const subDalamIdlRow = curR2;
         ws2.getRow(subDalamIdlRow).height = 21;
         ws2.mergeCells(`A${subDalamIdlRow}:C${subDalamIdlRow}`);
-        ws2.getRow(subDalamIdlRow).getCell(1).value = 'SUBTOTAL DALAM WILAYAH (PEMBAGI RESMI PUSKESMAS)';
+        ws2.getRow(subDalamIdlRow).getCell(1).value = `SUBTOTAL DALAM WILAYAH (PEMBAGI RESMI ${faskesTitleUpper})`;
         ws2.getRow(subDalamIdlRow).getCell(4).value = { formula: `SUM(D${startDalamIdlRow}:D${endDalamIdlRow})` };
         ws2.getRow(subDalamIdlRow).getCell(5).value = { formula: `SUM(E${startDalamIdlRow}:E${endDalamIdlRow})` };
         ws2.getRow(subDalamIdlRow).getCell(6).value = { formula: `SUM(F${startDalamIdlRow}:F${endDalamIdlRow})` };
@@ -11850,83 +12288,83 @@ window.hapusTrans = async function(docId) {
         }
         curR2++;
 
-        // Subheader B. Luar Wilayah
-        ws2.mergeCells(`A${curR2}:K${curR2}`);
-        for (let c = 1; c <= 11; c++) {
-          const cell = ws2.getRow(curR2).getCell(c);
-          cell.value = 'B. LUAR WILAYAH (PERUSAHAAN — DIKELUARKAN DARI TARGET & PEMBAGI PUSKESMAS)';
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
-          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
-          cell.border = thinBorder;
-        }
-        curR2++;
-
-        const startLuarIdlRow = curR2;
-        snap.idlRowsLuar.forEach((r, idx) => {
-          const row = ws2.getRow(curR2);
-          row.height = 19;
-          const vals = [
-            idx + 1,
-            'Luar Wilayah',
-            r.desa,
-            0,
-            r.kohortBayi,
-            r.countIDL_L,
-            r.countIDL_P,
-            { formula: `SUM(F${curR2}:G${curR2})` },
-            'Di luar pembagi',
-            'Di luar target',
-            r.countCatchUp
-          ];
-          vals.forEach((v, cIdx) => {
-            const cell = row.getCell(cIdx + 1);
-            cell.value = v;
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
-            cell.font = { name: 'Calibri', size: 10, bold: cIdx === 2, italic: (cIdx === 8 || cIdx === 9), color: { argb: (cIdx === 8 || cIdx === 9) ? 'FF64748B' : 'FF1E293B' } };
-            cell.alignment = { horizontal: (cIdx === 1 || cIdx === 2) ? 'left' : 'center', vertical: 'middle' };
+        let subLuarIdlRow = null;
+        if (snap.idlRowsLuar.length > 0) {
+          ws2.mergeCells(`A${curR2}:K${curR2}`);
+          for (let c = 1; c <= 11; c++) {
+            const cell = ws2.getRow(curR2).getCell(c);
+            cell.value = `B. LUAR WILAYAH (DIKELUARKAN DARI TARGET & PEMBAGI ${faskesTitleUpper})`;
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
             cell.border = thinBorder;
-            if (cIdx >= 3 && cIdx <= 7) cell.numFmt = '#,##0';
-            if (cIdx === 10) cell.numFmt = '#,##0';
-          });
+          }
           curR2++;
-        });
-        const endLuarIdlRow = curR2 - 1;
 
-        // Subtotal Luar Wilayah
-        const subLuarIdlRow = curR2;
-        ws2.getRow(subLuarIdlRow).height = 20;
-        ws2.mergeCells(`A${subLuarIdlRow}:C${subLuarIdlRow}`);
-        ws2.getRow(subLuarIdlRow).getCell(1).value = 'SUBTOTAL LUAR WILAYAH (NON-PEMBAGI)';
-        ws2.getRow(subLuarIdlRow).getCell(4).value = 0;
-        ws2.getRow(subLuarIdlRow).getCell(5).value = { formula: `SUM(E${startLuarIdlRow}:E${endLuarIdlRow})` };
-        ws2.getRow(subLuarIdlRow).getCell(6).value = { formula: `SUM(F${startLuarIdlRow}:F${endLuarIdlRow})` };
-        ws2.getRow(subLuarIdlRow).getCell(7).value = { formula: `SUM(G${startLuarIdlRow}:G${endLuarIdlRow})` };
-        ws2.getRow(subLuarIdlRow).getCell(8).value = { formula: `SUM(H${startLuarIdlRow}:H${endLuarIdlRow})` };
-        ws2.getRow(subLuarIdlRow).getCell(9).value = '-';
-        ws2.getRow(subLuarIdlRow).getCell(10).value = '-';
-        ws2.getRow(subLuarIdlRow).getCell(11).value = { formula: `SUM(K${startLuarIdlRow}:K${endLuarIdlRow})` };
-        for (let c = 1; c <= 11; c++) {
-          const cell = ws2.getRow(subLuarIdlRow).getCell(c);
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
-          cell.alignment = { horizontal: c <= 3 ? 'left' : 'center', vertical: 'middle' };
-          cell.border = thinBorder;
+          const startLuarIdlRow = curR2;
+          snap.idlRowsLuar.forEach((r, idx) => {
+            const row = ws2.getRow(curR2);
+            row.height = 19;
+            const vals = [
+              idx + 1,
+              'Luar Wilayah',
+              r.desa,
+              0,
+              r.kohortBayi,
+              r.countIDL_L,
+              r.countIDL_P,
+              { formula: `SUM(F${curR2}:G${curR2})` },
+              'Di luar pembagi',
+              'Di luar target',
+              r.countCatchUp
+            ];
+            vals.forEach((v, cIdx) => {
+              const cell = row.getCell(cIdx + 1);
+              cell.value = v;
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+              cell.font = { name: 'Calibri', size: 10, bold: cIdx === 2, italic: (cIdx === 8 || cIdx === 9), color: { argb: (cIdx === 8 || cIdx === 9) ? 'FF64748B' : 'FF1E293B' } };
+              cell.alignment = { horizontal: (cIdx === 1 || cIdx === 2) ? 'left' : 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+              if (cIdx >= 3 && cIdx <= 7) cell.numFmt = '#,##0';
+              if (cIdx === 10) cell.numFmt = '#,##0';
+            });
+            curR2++;
+          });
+          const endLuarIdlRow = curR2 - 1;
+
+          subLuarIdlRow = curR2;
+          ws2.getRow(subLuarIdlRow).height = 20;
+          ws2.mergeCells(`A${subLuarIdlRow}:C${subLuarIdlRow}`);
+          ws2.getRow(subLuarIdlRow).getCell(1).value = 'SUBTOTAL LUAR WILAYAH (NON-PEMBAGI)';
+          ws2.getRow(subLuarIdlRow).getCell(4).value = 0;
+          ws2.getRow(subLuarIdlRow).getCell(5).value = { formula: `SUM(E${startLuarIdlRow}:E${endLuarIdlRow})` };
+          ws2.getRow(subLuarIdlRow).getCell(6).value = { formula: `SUM(F${startLuarIdlRow}:F${endLuarIdlRow})` };
+          ws2.getRow(subLuarIdlRow).getCell(7).value = { formula: `SUM(G${startLuarIdlRow}:G${endLuarIdlRow})` };
+          ws2.getRow(subLuarIdlRow).getCell(8).value = { formula: `SUM(H${startLuarIdlRow}:H${endLuarIdlRow})` };
+          ws2.getRow(subLuarIdlRow).getCell(9).value = '-';
+          ws2.getRow(subLuarIdlRow).getCell(10).value = '-';
+          ws2.getRow(subLuarIdlRow).getCell(11).value = { formula: `SUM(K${startLuarIdlRow}:K${endLuarIdlRow})` };
+          for (let c = 1; c <= 11; c++) {
+            const cell = ws2.getRow(subLuarIdlRow).getCell(c);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
+            cell.alignment = { horizontal: c <= 3 ? 'left' : 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+          curR2++;
         }
-        curR2++;
 
-        // Grand Total Puskesmas (Pembagi HANYA Dalam Wilayah: H_subDalam / E_subDalam)
         const grandIdlRow = curR2;
         ws2.getRow(grandIdlRow).height = 23;
         ws2.mergeCells(`A${grandIdlRow}:C${grandIdlRow}`);
-        ws2.getRow(grandIdlRow).getCell(1).value = 'CAPAIAN AKHIR PUSKESMAS (PEMBAGI: HANYA DALAM WILAYAH)';
+        ws2.getRow(grandIdlRow).getCell(1).value = `CAPAIAN AKHIR ${faskesTitleUpper} (PEMBAGI: HANYA DALAM WILAYAH)`;
         ws2.getRow(grandIdlRow).getCell(4).value = { formula: `D${subDalamIdlRow}` };
         ws2.getRow(grandIdlRow).getCell(5).value = { formula: `E${subDalamIdlRow}` };
-        ws2.getRow(grandIdlRow).getCell(6).value = { formula: `F${subDalamIdlRow}+F${subLuarIdlRow}` };
-        ws2.getRow(grandIdlRow).getCell(7).value = { formula: `G${subDalamIdlRow}+G${subLuarIdlRow}` };
-        ws2.getRow(grandIdlRow).getCell(8).value = { formula: `H${subDalamIdlRow}+H${subLuarIdlRow}` };
+        ws2.getRow(grandIdlRow).getCell(6).value = subLuarIdlRow ? { formula: `F${subDalamIdlRow}+F${subLuarIdlRow}` } : { formula: `F${subDalamIdlRow}` };
+        ws2.getRow(grandIdlRow).getCell(7).value = subLuarIdlRow ? { formula: `G${subDalamIdlRow}+G${subLuarIdlRow}` } : { formula: `G${subDalamIdlRow}` };
+        ws2.getRow(grandIdlRow).getCell(8).value = subLuarIdlRow ? { formula: `H${subDalamIdlRow}+H${subLuarIdlRow}` } : { formula: `H${subDalamIdlRow}` };
         ws2.getRow(grandIdlRow).getCell(9).value = { formula: `IFERROR(H${subDalamIdlRow}/E${subDalamIdlRow},0)` };
         ws2.getRow(grandIdlRow).getCell(10).value = { formula: `IFERROR(H${subDalamIdlRow}/D${subDalamIdlRow},0)` };
-        ws2.getRow(grandIdlRow).getCell(11).value = { formula: `K${subDalamIdlRow}+K${subLuarIdlRow}` };
+        ws2.getRow(grandIdlRow).getCell(11).value = subLuarIdlRow ? { formula: `K${subDalamIdlRow}+K${subLuarIdlRow}` } : { formula: `K${subDalamIdlRow}` };
         for (let c = 1; c <= 11; c++) {
           const cell = ws2.getRow(grandIdlRow).getCell(c);
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
@@ -11938,16 +12376,14 @@ window.hapusTrans = async function(docId) {
         }
         autoFitColumns(ws2);
 
-        // =====================================================================
-        // SHEET 3: CAPAIAN IBL BADUTA (KOHORT 18-23 BLN, SELESAI <24 BLN)
-        // =====================================================================
+        // SHEET 3: CAPAIAN IBL BADUTA
         const ws3 = workbook.addWorksheet('Capaian IBL (Baduta)', {
           views: [{ state: 'frozen', xSplit: 3, ySplit: 5 }]
         });
         styleTitleBlock(
           ws3, 'J',
           `CAPAIAN IMUNISASI BADUTA LENGKAP (IBL — STANDAR KEMENKES) — ${faskesTitleUpper}`,
-          `Periode: s/d ${snap.monthLabel} ${snap.thn} | Kohort Baduta 18-23 Bln (Selesai <24 Bln) | Pembagi Puskesmas hanya 11 desa dalam wilayah`
+          `Periode: s/d ${snap.monthLabel} ${snap.thn} | Kohort Baduta 18-23 Bln (Selesai <24 Bln) | Pembagi hanya ${jmlDesaDalam} desa dalam wilayah`
         );
 
         const r4_3 = ws3.getRow(4);
@@ -11958,7 +12394,7 @@ window.hapusTrans = async function(docId) {
         [
           { col: 'A', text: 'No.' },
           { col: 'B', text: 'Kategori Wilayah' },
-          { col: 'C', text: 'Desa / Perusahaan' },
+          { col: 'C', text: 'Desa / Wilayah' },
           { col: 'D', text: 'Target Baduta' },
           { col: 'E', text: 'Kohort Baduta (18-23 Bln)' }
         ].forEach((h, i) => {
@@ -12010,7 +12446,7 @@ window.hapusTrans = async function(docId) {
         ws3.mergeCells(`A${curR3}:J${curR3}`);
         for (let c = 1; c <= 10; c++) {
           const cell = ws3.getRow(curR3).getCell(c);
-          cell.value = 'A. DALAM WILAYAH (11 DESA SASARAN TETAP PUSKESMAS MELATA)';
+          cell.value = `A. DALAM WILAYAH (${jmlDesaDalam} DESA SASARAN TETAP ${faskesTitleUpper})`;
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCCFBF1' } };
           cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF0F766E' } };
           cell.border = thinBorder;
@@ -12051,12 +12487,12 @@ window.hapusTrans = async function(docId) {
           });
           curR3++;
         });
-        const endDalamIblRow = curR3 - 1;
+        const endDalamIblRow = Math.max(startDalamIblRow, curR3 - 1);
 
         const subDalamIblRow = curR3;
         ws3.getRow(subDalamIblRow).height = 21;
         ws3.mergeCells(`A${subDalamIblRow}:C${subDalamIblRow}`);
-        ws3.getRow(subDalamIblRow).getCell(1).value = 'SUBTOTAL DALAM WILAYAH (PEMBAGI RESMI PUSKESMAS)';
+        ws3.getRow(subDalamIblRow).getCell(1).value = `SUBTOTAL DALAM WILAYAH (PEMBAGI RESMI ${faskesTitleUpper})`;
         ws3.getRow(subDalamIblRow).getCell(4).value = { formula: `SUM(D${startDalamIblRow}:D${endDalamIblRow})` };
         ws3.getRow(subDalamIblRow).getCell(5).value = { formula: `SUM(E${startDalamIblRow}:E${endDalamIblRow})` };
         ws3.getRow(subDalamIblRow).getCell(6).value = { formula: `SUM(F${startDalamIblRow}:F${endDalamIblRow})` };
@@ -12075,74 +12511,77 @@ window.hapusTrans = async function(docId) {
         }
         curR3++;
 
-        ws3.mergeCells(`A${curR3}:J${curR3}`);
-        for (let c = 1; c <= 10; c++) {
-          const cell = ws3.getRow(curR3).getCell(c);
-          cell.value = 'B. LUAR WILAYAH (PERUSAHAAN — DIKELUARKAN DARI TARGET & PEMBAGI PUSKESMAS)';
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
-          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
-          cell.border = thinBorder;
-        }
-        curR3++;
-
-        const startLuarIblRow = curR3;
-        snap.iblRowsLuar.forEach((r, idx) => {
-          const row = ws3.getRow(curR3);
-          row.height = 19;
-          const vals = [
-            idx + 1,
-            'Luar Wilayah',
-            r.desa,
-            0,
-            r.kohortBaduta,
-            r.countIBL_L,
-            r.countIBL_P,
-            { formula: `SUM(F${curR3}:G${curR3})` },
-            'Di luar pembagi',
-            'Di luar target'
-          ];
-          vals.forEach((v, cIdx) => {
-            const cell = row.getCell(cIdx + 1);
-            cell.value = v;
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
-            cell.font = { name: 'Calibri', size: 10, bold: cIdx === 2, italic: (cIdx === 8 || cIdx === 9), color: { argb: (cIdx === 8 || cIdx === 9) ? 'FF64748B' : 'FF1E293B' } };
-            cell.alignment = { horizontal: (cIdx === 1 || cIdx === 2) ? 'left' : 'center', vertical: 'middle' };
+        let subLuarIblRow = null;
+        if (snap.iblRowsLuar.length > 0) {
+          ws3.mergeCells(`A${curR3}:J${curR3}`);
+          for (let c = 1; c <= 10; c++) {
+            const cell = ws3.getRow(curR3).getCell(c);
+            cell.value = `B. LUAR WILAYAH (DIKELUARKAN DARI TARGET & PEMBAGI ${faskesTitleUpper})`;
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
             cell.border = thinBorder;
-            if (cIdx >= 3 && cIdx <= 7) cell.numFmt = '#,##0';
-          });
+          }
           curR3++;
-        });
-        const endLuarIblRow = curR3 - 1;
 
-        const subLuarIblRow = curR3;
-        ws3.getRow(subLuarIblRow).height = 20;
-        ws3.mergeCells(`A${subLuarIblRow}:C${subLuarIblRow}`);
-        ws3.getRow(subLuarIblRow).getCell(1).value = 'SUBTOTAL LUAR WILAYAH (NON-PEMBAGI)';
-        ws3.getRow(subLuarIblRow).getCell(4).value = 0;
-        ws3.getRow(subLuarIblRow).getCell(5).value = { formula: `SUM(E${startLuarIblRow}:E${endLuarIblRow})` };
-        ws3.getRow(subLuarIblRow).getCell(6).value = { formula: `SUM(F${startLuarIblRow}:F${endLuarIblRow})` };
-        ws3.getRow(subLuarIblRow).getCell(7).value = { formula: `SUM(G${startLuarIblRow}:G${endLuarIblRow})` };
-        ws3.getRow(subLuarIblRow).getCell(8).value = { formula: `SUM(H${startLuarIblRow}:H${endLuarIblRow})` };
-        ws3.getRow(subLuarIblRow).getCell(9).value = '-';
-        ws3.getRow(subLuarIblRow).getCell(10).value = '-';
-        for (let c = 1; c <= 10; c++) {
-          const cell = ws3.getRow(subLuarIblRow).getCell(c);
-          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
-          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
-          cell.alignment = { horizontal: c <= 3 ? 'left' : 'center', vertical: 'middle' };
-          cell.border = thinBorder;
+          const startLuarIblRow = curR3;
+          snap.iblRowsLuar.forEach((r, idx) => {
+            const row = ws3.getRow(curR3);
+            row.height = 19;
+            const vals = [
+              idx + 1,
+              'Luar Wilayah',
+              r.desa,
+              0,
+              r.kohortBaduta,
+              r.countIBL_L,
+              r.countIBL_P,
+              { formula: `SUM(F${curR3}:G${curR3})` },
+              'Di luar pembagi',
+              'Di luar target'
+            ];
+            vals.forEach((v, cIdx) => {
+              const cell = row.getCell(cIdx + 1);
+              cell.value = v;
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+              cell.font = { name: 'Calibri', size: 10, bold: cIdx === 2, italic: (cIdx === 8 || cIdx === 9), color: { argb: (cIdx === 8 || cIdx === 9) ? 'FF64748B' : 'FF1E293B' } };
+              cell.alignment = { horizontal: (cIdx === 1 || cIdx === 2) ? 'left' : 'center', vertical: 'middle' };
+              cell.border = thinBorder;
+              if (cIdx >= 3 && cIdx <= 7) cell.numFmt = '#,##0';
+            });
+            curR3++;
+          });
+          const endLuarIblRow = curR3 - 1;
+
+          subLuarIblRow = curR3;
+          ws3.getRow(subLuarIblRow).height = 20;
+          ws3.mergeCells(`A${subLuarIblRow}:C${subLuarIblRow}`);
+          ws3.getRow(subLuarIblRow).getCell(1).value = 'SUBTOTAL LUAR WILAYAH (NON-PEMBAGI)';
+          ws3.getRow(subLuarIblRow).getCell(4).value = 0;
+          ws3.getRow(subLuarIblRow).getCell(5).value = { formula: `SUM(E${startLuarIblRow}:E${endLuarIblRow})` };
+          ws3.getRow(subLuarIblRow).getCell(6).value = { formula: `SUM(F${startLuarIblRow}:F${endLuarIblRow})` };
+          ws3.getRow(subLuarIblRow).getCell(7).value = { formula: `SUM(G${startLuarIblRow}:G${endLuarIblRow})` };
+          ws3.getRow(subLuarIblRow).getCell(8).value = { formula: `SUM(H${startLuarIblRow}:H${endLuarIblRow})` };
+          ws3.getRow(subLuarIblRow).getCell(9).value = '-';
+          ws3.getRow(subLuarIblRow).getCell(10).value = '-';
+          for (let c = 1; c <= 10; c++) {
+            const cell = ws3.getRow(subLuarIblRow).getCell(c);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+            cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF92400E' } };
+            cell.alignment = { horizontal: c <= 3 ? 'left' : 'center', vertical: 'middle' };
+            cell.border = thinBorder;
+          }
+          curR3++;
         }
-        curR3++;
 
         const grandIblRow = curR3;
         ws3.getRow(grandIblRow).height = 23;
         ws3.mergeCells(`A${grandIblRow}:C${grandIblRow}`);
-        ws3.getRow(grandIblRow).getCell(1).value = 'CAPAIAN AKHIR PUSKESMAS (PEMBAGI: HANYA DALAM WILAYAH)';
+        ws3.getRow(grandIblRow).getCell(1).value = `CAPAIAN AKHIR ${faskesTitleUpper} (PEMBAGI: HANYA DALAM WILAYAH)`;
         ws3.getRow(grandIblRow).getCell(4).value = { formula: `D${subDalamIblRow}` };
         ws3.getRow(grandIblRow).getCell(5).value = { formula: `E${subDalamIblRow}` };
-        ws3.getRow(grandIblRow).getCell(6).value = { formula: `F${subDalamIblRow}+F${subLuarIblRow}` };
-        ws3.getRow(grandIblRow).getCell(7).value = { formula: `G${subDalamIblRow}+G${subLuarIblRow}` };
-        ws3.getRow(grandIblRow).getCell(8).value = { formula: `H${subDalamIblRow}+H${subLuarIblRow}` };
+        ws3.getRow(grandIblRow).getCell(6).value = subLuarIblRow ? { formula: `F${subDalamIblRow}+F${subLuarIblRow}` } : { formula: `F${subDalamIblRow}` };
+        ws3.getRow(grandIblRow).getCell(7).value = subLuarIblRow ? { formula: `G${subDalamIblRow}+G${subLuarIblRow}` } : { formula: `G${subDalamIblRow}` };
+        ws3.getRow(grandIblRow).getCell(8).value = subLuarIblRow ? { formula: `H${subDalamIblRow}+H${subLuarIblRow}` } : { formula: `H${subDalamIblRow}` };
         ws3.getRow(grandIblRow).getCell(9).value = { formula: `IFERROR(H${subDalamIblRow}/E${subDalamIblRow},0)` };
         ws3.getRow(grandIblRow).getCell(10).value = { formula: `IFERROR(H${subDalamIblRow}/D${subDalamIblRow},0)` };
         for (let c = 1; c <= 10; c++) {
@@ -12156,9 +12595,7 @@ window.hapusTrans = async function(docId) {
         }
         autoFitColumns(ws3);
 
-        // =====================================================================
-        // SHEET 4: CAPAIAN BIAS (REKAP ANTIGEN + PERSENTASE & RINCIAN SEKOLAH)
-        // =====================================================================
+        // SHEET 4: CAPAIAN BIAS
         const ws4 = workbook.addWorksheet('Capaian BIAS', {
           views: [{ state: 'frozen', xSplit: 2, ySplit: 5 }]
         });
@@ -12303,7 +12740,6 @@ window.hapusTrans = async function(docId) {
           else if (c >= 3) cell.numFmt = '#,##0';
         }
 
-        // Tabel Rincian Per Sekolah di bawah Rekap BIAS (mulai baris 13)
         if (snap.biasSchoolRows.length > 0) {
           ws4.mergeCells('A13:N13');
           ws4.getCell('A13').value = `RINCIAN CAPAIAN BIAS PER SEKOLAH & KELAS (S/D ${snap.monthLabel.toUpperCase()} ${snap.thn})`;
@@ -12368,6 +12804,64 @@ window.hapusTrans = async function(docId) {
     };
    
     // =========================================================================
+    // HELPER ISOLASI DATA & IDENTITAS FASKES AKTIF (PARTISI 4)
+    // =========================================================================
+    function getP4FaskesId() {
+      if (typeof getScopedFaskesId === 'function') return getScopedFaskesId();
+      return String(
+        window.activeFaskesId ||
+        localStorage.getItem('pkm_active_faskes_id') ||
+        'pkm_melata'
+      ).trim();
+    }
+
+    function getP4FaskesName() {
+      if (typeof getScopedFaskesName === 'function') return getScopedFaskesName();
+      return String(
+        (window.WL_Sub && window.WL_Sub.state && window.WL_Sub.state.faskesName) ||
+        window.activeFaskesName ||
+        localStorage.getItem('pkm_active_faskes_name') ||
+        'Fasilitas Kesehatan'
+      ).trim();
+    }
+
+    function isP4Superadmin() {
+      if (typeof isCurrentUserSuperadmin === 'function') return isCurrentUserSuperadmin();
+      const role = String(
+        (typeof activeUserRole !== 'undefined' && activeUserRole) ||
+        (typeof currentUserRole !== 'undefined' && currentUserRole) ||
+        localStorage.getItem('pkm_app_role') ||
+        ''
+      ).toLowerCase();
+      return role.includes('superadmin');
+    }
+
+    function matchP4Faskes(docData, targetFaskesId = null) {
+      const fId = String(targetFaskesId || getP4FaskesId()).trim();
+      if (!fId || isP4Superadmin()) return true;
+      const raw = String(
+        (docData && (docData.faskes_id || docData.faskesId || docData.kode_faskes)) || ''
+      ).trim();
+      if (raw) return raw === fId;
+      return fId === 'pkm_melata';
+    }
+
+    function getP4DesaList() {
+      if (typeof getScopedDesaList === 'function') {
+        const list = getScopedDesaList();
+        if (Array.isArray(list) && list.length > 0) return list;
+      }
+      return (typeof ALL_DESA_LIST !== 'undefined' && Array.isArray(ALL_DESA_LIST)) ? ALL_DESA_LIST : [];
+    }
+
+    function getP4DalamWilayahList() {
+      if (typeof DESA_DALAM_WILAYAH !== 'undefined' && Array.isArray(DESA_DALAM_WILAYAH)) {
+        return DESA_DALAM_WILAYAH;
+      }
+      return getP4DesaList();
+    }
+
+    // =========================================================================
     // TAB 3: ANALISIS CATCH UP & DOWNLOAD EXCEL CATCH UP
     // =========================================================================
     function getDropoutColorBadge(delayMonths) {
@@ -12376,7 +12870,7 @@ window.hapusTrans = async function(docId) {
       if (delayMonths === 3) return { style: "background-color: #FB923C; color: #FFFFFF; font-weight: 800; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem;", label: "Telat 3 Bln (Tinggi)" };
       return { style: "background-color: #EF4444; color: #FFFFFF; font-weight: 800; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem;", label: `Telat ${delayMonths} Bln (Drop Out Heavy)` };
     }
-let catchUpDataLoadedForDesa = null;
+    let catchUpDataLoadedForDesa = null;
 
     window.toggleCatchupCard = async function(cardNum, forceState = null) {
       const card = document.getElementById(`cardCatchup${cardNum}`);
@@ -12388,7 +12882,8 @@ let catchUpDataLoadedForDesa = null;
 
       if (shouldShow) {
         const desaSel = document.getElementById('catchup_filter_desa')?.value || 'ALL';
-        if (catchUpDataLoadedForDesa !== desaSel) {
+        const scopedCuKey = `${getP4FaskesId()}::${desaSel}`;
+        if (catchUpDataLoadedForDesa !== scopedCuKey) {
           await loadCatchUpAnalysis();
         }
         card.style.display = 'block';
@@ -12421,11 +12916,13 @@ let catchUpDataLoadedForDesa = null;
       });
 
       try {
+        const activeFId = getP4FaskesId();
         const snap = await getDocs(collection(db, COL_KOHORT));
         const listBayi = [], listBerkesinambungan = [], listBaduta = [], listDewasa = [];
 
         snap.forEach(docSnap => {
           const d = docSnap.data();
+          if (!matchP4Faskes(d, activeFId)) return;
           const matchDesa = (desaSel === 'ALL' || (d.desa && d.desa.toLowerCase() === desaSel.toLowerCase()));
           if (!matchDesa) return;
 
@@ -12540,7 +13037,7 @@ let catchUpDataLoadedForDesa = null;
         p3.innerHTML = listBaduta.length === 0 ? '<p class="muted" style="text-align:center;">Seluruh anak telah menerima DPT4 &amp; MR2 tepat waktu.</p>' : `<table class="kohort-table"><thead><tr><th class="sticky-col-0">No</th><th>Nama Sasaran</th><th>Usia</th><th>Desa</th><th>Orang Tua</th><th>Target Booster</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${listBaduta.map((b, i) => `<tr><td class="sticky-col-0">${i + 1}</td><td style="font-weight:700;">${b.nama_anak}</td><td>${b.ageMonths} Bln</td><td>${b.desa}</td><td>${b.nama_ibu}</td><td style="font-weight:700; color:var(--accent);">${b.needs}</td><td><span class="${b.urgent.includes('Mendesak') ? 'badge-urgent' : 'badge-warning-custom'}">${b.urgent}</span></td><td><button class="btn btn-warning" onclick="goToEdit('${encodeURIComponent(JSON.stringify(b))}')" style="padding:4px 8px; font-size:0.75rem;"><i class="fas fa-edit"></i> Edit</button></td></tr>`).join('')}</tbody></table>`;
         p4.innerHTML = listDewasa.length === 0 ? '<p class="muted" style="text-align:center;">Semua Catin &amp; Ibu Hamil berstatus Td Lengkap.</p>' : `<table class="kohort-table"><thead><tr><th class="sticky-col-0">No</th><th>Nama Sasaran</th><th>Kategori</th><th>Desa</th><th>Alamat</th><th>Pasangan</th><th>Status Td</th><th>Aksi</th></tr></thead><tbody>${listDewasa.map((b, i) => `<tr><td class="sticky-col-0">${i + 1}</td><td style="font-weight:700;">${b.nama_anak}</td><td>${b.kategori}</td><td>${b.desa}</td><td>${b.alamat_rt}</td><td>${b.nama_ibu}</td><td style="color:var(--danger); font-weight:700;">${b.statusTd}</td><td><button class="btn btn-warning" onclick="goToEdit('${encodeURIComponent(JSON.stringify(b))}')" style="padding:4px 8px; font-size:0.75rem;"><i class="fas fa-edit"></i> Edit</button></td></tr>`).join('')}</tbody></table>`;
 
-        catchUpDataLoadedForDesa = desaSel;
+        catchUpDataLoadedForDesa = `${activeFId}::${desaSel}`;
         const counts = [listBayi.length, listBerkesinambungan.length, listBaduta.length, listDewasa.length];
         counts.forEach((cnt, idx) => {
           const badge = document.getElementById(`badgeCatchupCount${idx + 1}`);
@@ -12555,6 +13052,7 @@ let catchUpDataLoadedForDesa = null;
       }
     }
     async function downloadCatchUpExcel() {
+      const activeFId = getP4FaskesId();
       const desaSel = document.getElementById('catchup_filter_desa').value;
       const today = new Date();
       try {
@@ -12564,6 +13062,7 @@ let catchUpDataLoadedForDesa = null;
 
         snap.forEach(docSnap => {
           const d = docSnap.data();
+          if (!matchP4Faskes(d, activeFId)) return;
           const matchDesa = (desaSel === 'ALL' || (d.desa && d.desa.toLowerCase() === desaSel.toLowerCase()));
           if (!matchDesa) return;
           const ageMonths = getAgeInMonths(d.tgl_lahir);
@@ -12611,7 +13110,7 @@ let catchUpDataLoadedForDesa = null;
           });
           return { wch: maxLen + 3 };
         });
-        const faskesCatchUpSlug = (typeof activeFaskesName !== 'undefined' && activeFaskesName ? activeFaskesName : 'Puskesmas_Melata').replace(/[^a-zA-Z0-9]+/g, '_');
+        const faskesCatchUpSlug = getP4FaskesName().replace(/[^a-zA-Z0-9]+/g, '_');
         XLSX.utils.book_append_sheet(wb, ws, "Laporan Catch Up");
         XLSX.writeFile(wb, `Laporan_CatchUp_${faskesCatchUpSlug}_${desaSel}_${new Date().toISOString().slice(0, 10)}.xlsx`);
       } catch (err) {
@@ -12626,6 +13125,7 @@ let catchUpDataLoadedForDesa = null;
 
     function getKumulatifFilterKey() {
       return [
+        getP4FaskesId(),
         document.getElementById('filter_tahun')?.value || '',
         document.getElementById('filter_bulan')?.value || '',
         document.getElementById('filter_desa')?.value || '',
@@ -12678,15 +13178,18 @@ let catchUpDataLoadedForDesa = null;
       const container = document.getElementById('reviewContainer');
       container.innerHTML = '<p class="muted" style="text-align:center; padding:15px;"><i class="fas fa-spinner fa-spin"></i> Memuat rekapitulasi terfilter...</p>';
 
+      const activeFId = getP4FaskesId();
+      const defaultDesaFallback = getP4DesaList()[0] || getP4FaskesName();
       try {
-if (katSel === 'BIAS') {
+        if (katSel === 'BIAS') {
           const snapBias = await getDocs(collection(db, COL_BIAS));
           const biasRows = [];
           snapBias.forEach(docSnap => {
             const d = docSnap.data();
+            if (!matchP4Faskes(d, activeFId)) return;
             const schKeyUpper = String(d.sekolah || '').trim().toUpperCase();
             const matchedSchName = Object.keys(SCHOOL_DESA_MAP).find(k => k.toUpperCase() === schKeyUpper) || d.sekolah;
-            const schoolDesa = d.desa || SCHOOL_DESA_MAP[matchedSchName] || 'Melata';
+            const schoolDesa = d.desa || SCHOOL_DESA_MAP[matchedSchName] || defaultDesaFallback;
             const matchDesa = (desaSel === 'ALL' || schoolDesa.toLowerCase() === desaSel.toLowerCase());
             const vNorm = String(d.jenis_vaksin || '').toUpperCase();
             const matchAntigen = (filterAntigen === 'ALL' || vNorm === filterAntigen.toUpperCase() || (filterAntigen === 'HPV' && vNorm.startsWith('HPV')));
@@ -12704,7 +13207,7 @@ if (katSel === 'BIAS') {
 
           // Hitung Ringkasan 6 Kartu KPI BIAS sesuai filter
           const allTargetSchools = Object.keys(SCHOOL_DATA).filter(sch => {
-            const sDesa = SCHOOL_DESA_MAP[sch] || 'Melata';
+            const sDesa = SCHOOL_DESA_MAP[sch] || defaultDesaFallback;
             return desaSel === 'ALL' || sDesa.toLowerCase() === desaSel.toLowerCase();
           });
           const reportedSet = new Set(biasRows.map(r => String(r.sekolah || '').trim().toUpperCase()));
@@ -12797,6 +13300,7 @@ if (katSel === 'BIAS') {
 
         snap.forEach(docSnap => {
           const d = docSnap.data();
+          if (!matchP4Faskes(d, activeFId)) return;
           const matchDesa = (desaSel === 'ALL' || (d.desa && d.desa.toLowerCase() === desaSel.toLowerCase()));
           let hasMatchingVaccineInKat = false;
           activeVaccineKeys.forEach(vKey => {
@@ -12868,15 +13372,17 @@ if (katSel === 'BIAS') {
     // EKSPOR EXCEL KHUSUS BIAS (SERAGAM TEMA XLS + RINGKASAN KARTU KPI BIAS)
     // =========================================================================
     async function exportBiasKumulatifExcel({ thn, bln, desaSel, antigenSel }) {
+      const activeFId = getP4FaskesId();
+      const faskesBiasLabel = getP4FaskesName();
+      const defaultDesaFallback = getP4DesaList()[0] || faskesBiasLabel;
       const monthNameStr = BULAN_NAME_MAP[bln] || bln;
       const yearLabelStr = thn === 'ALL' ? 'Semua Tahun' : thn;
-      const desaLabelStr = desaSel === 'ALL' ? 'Semua Desa (13 Wilayah)' : `Desa ${desaSel}`;
+      const desaLabelStr = desaSel === 'ALL' ? 'Semua Desa' : `Desa ${desaSel}`;
       const antigenLabelStr = antigenSel === 'ALL' ? 'Semua Antigen BIAS (MR, DT, Td, HPV)' : `BIAS ${antigenSel}`;
 
       try {
         const ExcelJSLib = await ensureExcelJSReady();
         const workbook = new ExcelJSLib.Workbook();
-        const faskesBiasLabel = (typeof activeFaskesName !== 'undefined' && activeFaskesName) ? activeFaskesName : 'Puskesmas Melata';
         const faskesBiasUpper = faskesBiasLabel.toUpperCase();
         const faskesBiasSlug = faskesBiasLabel.replace(/[^a-zA-Z0-9]+/g, '_');
         workbook.creator = `Sistem Register Imunisasi ${faskesBiasLabel}`;
@@ -12886,9 +13392,10 @@ if (katSel === 'BIAS') {
         const filteredBiasDocs = [];
         snapBias.forEach(docSnap => {
           const d = docSnap.data();
+          if (!matchP4Faskes(d, activeFId)) return;
           const schKeyUpper = String(d.sekolah || '').trim().toUpperCase();
           const matchedSchName = Object.keys(SCHOOL_DESA_MAP).find(k => k.toUpperCase() === schKeyUpper) || d.sekolah;
-          const schoolDesa = d.desa || SCHOOL_DESA_MAP[matchedSchName] || 'Melata';
+          const schoolDesa = d.desa || SCHOOL_DESA_MAP[matchedSchName] || defaultDesaFallback;
           const matchDesa = (desaSel === 'ALL' || schoolDesa.toLowerCase() === desaSel.toLowerCase());
           const vNorm = String(d.jenis_vaksin || '').toUpperCase();
           const matchAntigen = (antigenSel === 'ALL' || vNorm === antigenSel.toUpperCase() || (antigenSel === 'HPV' && vNorm.startsWith('HPV')));
@@ -12938,7 +13445,7 @@ if (katSel === 'BIAS') {
 
         const schoolSet = new Set();
         Object.keys(SCHOOL_DATA).forEach(sch => {
-          const schDesa = SCHOOL_DESA_MAP[sch] || 'Melata';
+          const schDesa = SCHOOL_DESA_MAP[sch] || defaultDesaFallback;
           if (desaSel === 'ALL' || schDesa.toLowerCase() === desaSel.toLowerCase()) {
             schoolSet.add(sch);
           }
@@ -13227,7 +13734,7 @@ if (katSel === 'BIAS') {
           row.height = 20;
           const zebraArgb = (rNum % 2 === 0) ? 'FFF8FAFC' : 'FFFFFFFF';
           const jenjang = SCHOOL_DATA[schName] || 'SD';
-          const desaSch = SCHOOL_DESA_MAP[schName] || 'Melata';
+          const desaSch = SCHOOL_DESA_MAP[schName] || defaultDesaFallback;
 
           [idx + 1, schName, jenjang, desaSch].forEach((val, bIdx) => {
             const cell = row.getCell(bIdx + 1);
@@ -13574,13 +14081,15 @@ if (katSel === 'BIAS') {
           cell5.border = thinBorder;
         });
 
-        const desaListS3 = desaSel === 'ALL' ? ALL_DESA_LIST : [desaSel];
+        const scopedDesaS3 = getP4DesaList();
+        const scopedDalamS3 = getP4DalamWilayahList();
+        const desaListS3 = desaSel === 'ALL' ? scopedDesaS3 : [desaSel];
         desaListS3.forEach((dName, idx) => {
           const rNum = 6 + idx;
           const row = ws3.getRow(rNum);
           row.height = 20;
           const zebraArgb = (rNum % 2 === 0) ? 'FFF8FAFC' : 'FFFFFFFF';
-          const katWil = DESA_DALAM_WILAYAH.includes(dName) ? 'Dalam Wilayah' : 'Luar Wilayah';
+          const katWil = scopedDalamS3.includes(dName) ? 'Dalam Wilayah' : 'Luar Wilayah';
 
           [idx + 1, dName, katWil].forEach((val, bIdx) => {
             const cell = row.getCell(bIdx + 1);
@@ -13729,9 +14238,10 @@ if (katSel === 'BIAS') {
         : (katSel !== 'ALL' && katSel !== 'BIAS' ? getActiveVaccineKeysByCategory(katSel) : ALL_VAKSIN_KEYS);
 
       try {
+        const activeFId = getP4FaskesId();
         const ExcelJSLib = await ensureExcelJSReady();
         const workbook = new ExcelJSLib.Workbook();
-        const faskesKumLabel = (typeof activeFaskesName !== 'undefined' && activeFaskesName) ? activeFaskesName : 'Puskesmas Melata';
+        const faskesKumLabel = getP4FaskesName();
         const faskesKumUpper = faskesKumLabel.toUpperCase();
         const faskesKumSlug = faskesKumLabel.replace(/[^a-zA-Z0-9]+/g, '_');
         workbook.creator = `Sistem Register Imunisasi ${faskesKumLabel}`;
@@ -13739,7 +14249,10 @@ if (katSel === 'BIAS') {
 
         const snap = await getDocs(collection(db, COL_KOHORT));
         const allDocsInDb = [];
-        snap.forEach(docSnap => allDocsInDb.push(docSnap.data()));
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          if (matchP4Faskes(d, activeFId)) allDocsInDb.push(d);
+        });
 
         // Urutkan data berdasarkan Desa lalu Nama Sasaran agar rapi
         allDocsInDb.sort((a, b) => {
@@ -13748,11 +14261,12 @@ if (katSel === 'BIAS') {
           return String(a.nama_anak || '').localeCompare(String(b.nama_anak || ''));
         });
 
-        // Ambil target sasaran riil dari Firestore
+        // Ambil target sasaran riil dari Firestore sesuai faskes aktif
         const snapTarget = await getDocs(collection(db, COL_TARGET));
         const targetMap = new Map();
         snapTarget.forEach(d => {
           const t = d.data();
+          if (!matchP4Faskes(t, activeFId)) return;
           if ((thn === 'ALL' || t.tahun === thn) && t.desa) {
             targetMap.set(t.desa.toLowerCase(), t);
           }
@@ -14037,7 +14551,7 @@ if (katSel === 'BIAS') {
         styleTitleRow(
           ws3,
           `REKAPITULASI JUMLAH PENERIMA VAKSIN TERFILTER - ${faskesKumUpper}`,
-          `Periode: ${monthNameStr} ${yearLabelStr} | Wilayah: ${desaSel === 'ALL' ? 'Semua Desa (13 Desa)' : desaSel}`,
+          `Periode: ${monthNameStr} ${yearLabelStr} | Wilayah: ${desaSel === 'ALL' ? 'Semua Desa' : desaSel}`,
           'O'
         );
 
@@ -14098,9 +14612,11 @@ if (katSel === 'BIAS') {
           r5s3.getCell(colNum).border = thinBorder;
         });
 
+        const scopedDesaAll = getP4DesaList();
+        const scopedDalamAll = getP4DalamWilayahList();
         const desaToLoop = desaSel === 'ALL'
-          ? ALL_DESA_LIST
-          : ALL_DESA_LIST.filter(dn => dn.toLowerCase() === desaSel.toLowerCase());
+          ? scopedDesaAll
+          : scopedDesaAll.filter(dn => dn.toLowerCase() === desaSel.toLowerCase());
 
         const grandTotalsS3 = new Array(activeAntigenList.length * 3).fill(0);
         let grandTargetS3 = 0;
@@ -14410,6 +14926,8 @@ if (katSel === 'BIAS') {
         document.getElementById('loginModal').style.display = 'flex';
         return alert("Silakan login terlebih dahulu!");
       }
+      const activeFId = getP4FaskesId();
+      const activeFName = getP4FaskesName();
       const sekolah = document.getElementById('sekolah').value;
       const classBlocks = document.querySelectorAll('#biasClassReportsContainer .card');
       if (!sekolah || classBlocks.length === 0) return alert("Pilih sekolah dan minimal 1 data kelas.");
@@ -14424,8 +14942,11 @@ if (katSel === 'BIAS') {
           const capL = parseInt(document.getElementById(`capaian_l_${blockId}`).value) || 0;
           const capP = parseInt(document.getElementById(`capaian_p_${blockId}`).value) || 0;
           const doVal = parseInt(document.getElementById(`dropout_${blockId}`).value) || 0;
-          const docId = `${tanggal}_${sekolah}_kls${kelas}_${jenisVaksinBias}`.replace(/[\s\/]/g, '_').toLowerCase();
+          const docId = `${activeFId}_${tanggal}_${sekolah}_kls${kelas}_${jenisVaksinBias}`.replace(/[\s\/]/g, '_').toLowerCase();
           await setDoc(doc(db, COL_BIAS, docId), {
+            faskes_id: activeFId,
+            faskes_nama: activeFName,
+            desa: SCHOOL_DESA_MAP[sekolah] || getP4DesaList()[0] || activeFName,
             sekolah,
             kelas,
             tanggal,
@@ -14448,13 +14969,17 @@ if (katSel === 'BIAS') {
     // =========================================================================
     async function exportDatabase() {
       try {
+        const activeFId = getP4FaskesId();
         const snap = await getDocs(collection(db, COL_KOHORT));
-        const backup = { register_imunisasi: [], date: new Date().toISOString() };
-        snap.forEach(d => backup.register_imunisasi.push(d.data()));
+        const backup = { faskes_id: activeFId, register_imunisasi: [], date: new Date().toISOString() };
+        snap.forEach(d => {
+          const row = d.data();
+          if (matchP4Faskes(row, activeFId)) backup.register_imunisasi.push(row);
+        });
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `Backup_Kohort_Firebase_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `Backup_Kohort_${getP4FaskesName().replace(/[^a-zA-Z0-9]+/g, '_')}_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
       } catch (err) {
         alert("Gagal Backup: " + err.message);
@@ -14462,6 +14987,8 @@ if (katSel === 'BIAS') {
     }
 
     async function startImport() {
+      const activeFId = getP4FaskesId();
+      const activeFName = getP4FaskesName();
       const fileInput = document.getElementById('importFile');
       const status = document.getElementById('importStatus');
       if (!fileInput.files[0]) return alert("Pilih file CSV atau JSON!");
@@ -14476,8 +15003,13 @@ if (katSel === 'BIAS') {
               const json = JSON.parse(e.target.result);
               if (json.register_imunisasi) {
                 for (const r of json.register_imunisasi) {
-                  const uniqueChildId = `${r.desa}_${r.nama_anak}_${r.tgl_lahir}`.replace(/[\s\/]/g, '_').toLowerCase();
-                  await setDoc(doc(db, COL_KOHORT, uniqueChildId), r, { merge: true });
+                  const rowFId = String(r.faskes_id || activeFId).trim();
+                  const uniqueChildId = `${rowFId}_${r.desa}_${r.nama_anak}_${r.tgl_lahir}`.replace(/[\s\/]/g, '_').toLowerCase();
+                  await setDoc(doc(db, COL_KOHORT, uniqueChildId), {
+                    ...r,
+                    faskes_id: rowFId,
+                    faskes_nama: r.faskes_nama || activeFName
+                  }, { merge: true });
                   count++;
                 }
               }
@@ -14488,8 +15020,10 @@ if (katSel === 'BIAS') {
                 if (!lines[j].trim() || lines[j].startsWith('"TOTAL_CAPAIAN_DOSIS"')) continue;
                 const cols = lines[j].split(';').map(c => c.replace(/"/g, '').trim());
                 if (cols.length >= 6) {
-                  const uniqueChildId = `${cols[0]}_${cols[2]}_${cols[3]}`.replace(/[\s\/]/g, '_').toLowerCase();
+                  const uniqueChildId = `${activeFId}_${cols[0]}_${cols[2]}_${cols[3]}`.replace(/[\s\/]/g, '_').toLowerCase();
                   const payload = {
+                    faskes_id: activeFId,
+                    faskes_nama: activeFName,
                     desa: cols[0],
                     kegiatan: cols[1],
                     nama_anak: cols[2],
@@ -14521,7 +15055,12 @@ if (katSel === 'BIAS') {
   </script>
   <script>
 (function() {
-  const OFFLINE_CACHE_KEY = 'imunku_offline_children_v1';
+  function getOfflineCacheKey() {
+    const fId = (typeof getP4FaskesId === 'function')
+      ? getP4FaskesId()
+      : String(window.activeFaskesId || localStorage.getItem('pkm_active_faskes_id') || 'default').trim();
+    return `imunku_offline_children_v1_${fId}`;
+  }
 
   // 1. Membuat kunci unik anak yang konsisten di semua perangkat
   window.getChildDocKey = function(data) {
@@ -14565,19 +15104,26 @@ if (katSel === 'BIAS') {
     return window.getOrCreateShortId(data);
   };
 
-  // 3. Simpan & Baca Cache Offline di Browser (localStorage)
+  // 3. Simpan & Baca Cache Offline di Browser (localStorage) Terisolasi per Faskes
   window.saveChildrenToOfflineCache = function(items) {
     try {
       const list = Array.isArray(items) ? items : (items ? [items] : []);
       if (list.length === 0) return;
-      const existing = JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '{}');
+      const activeFId = (typeof getP4FaskesId === 'function')
+        ? getP4FaskesId()
+        : String(window.activeFaskesId || localStorage.getItem('pkm_active_faskes_id') || '').trim();
+      const cacheKey = getOfflineCacheKey();
+      const existing = JSON.parse(localStorage.getItem(cacheKey) || '{}');
       list.forEach(item => {
         if (!item || !item.nama_anak) return;
+        const itemFId = String(item.faskes_id || item.faskesId || '').trim();
+        if (activeFId && itemFId && itemFId !== activeFId) return;
         const shortId = window.getOrCreateShortId(item);
         if (!shortId) return;
         existing[shortId] = {
           id: window.getChildDocKey(item),
           short_id: shortId,
+          faskes_id: itemFId || activeFId,
           nama_anak: item.nama_anak || '',
           tgl_lahir: item.tgl_lahir || '',
           jk: item.jk || 'L',
@@ -14586,7 +15132,7 @@ if (katSel === 'BIAS') {
           alamat_rt: item.alamat_rt || ''
         };
       });
-      localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(existing));
+      localStorage.setItem(cacheKey, JSON.stringify(existing));
     } catch (e) {
       console.warn('Gagal menyimpan cache offline:', e);
     }
@@ -14615,9 +15161,9 @@ if (katSel === 'BIAS') {
       }
     }
 
-    // Jika sedang offline / belum termuat, ambil dari localStorage
+    // Jika sedang offline / belum termuat, ambil dari localStorage sesuai faskes aktif
     try {
-      const cacheMap = JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) || '{}');
+      const cacheMap = JSON.parse(localStorage.getItem(getOfflineCacheKey()) || '{}');
       if (cacheMap[target]) return cacheMap[target];
       const allCached = Object.values(cacheMap);
       return allCached.find(item => String(item.id || '').toUpperCase() === target) || null;
@@ -14887,9 +15433,8 @@ import { getFirestore, collection, getDocs, setDoc, deleteDoc, doc } from "https
 window.BIAS_V2 = (function () {
   const dbRef = window.db || getFirestore();
   const COL_BIAS_NAME = 'laporan_bias';
-  const CACHE_KEY = 'pkm_bias_v2_cloud_cache';
 
-  const MASTER_SEKOLAH = [
+  const DEFAULT_MELATA_SEKOLAH = [
     { id: 'S01', desa: 'Melata', jenjang: 'SD', nama: 'SD NEGERI MELATA' },
     { id: 'S02', desa: 'Nanuah', jenjang: 'SD', nama: 'SD NEGERI NANUAH' },
     { id: 'S03', desa: 'Topalan', jenjang: 'SD', nama: 'SD NEGERI TOPALAN' },
@@ -14915,15 +15460,90 @@ window.BIAS_V2 = (function () {
     { id: 'S23', desa: 'Bukit Raya', jenjang: 'SMA/SMK', nama: 'SMK NEGERI 1 MENTHOBI RAYA' }
   ];
 
+  const MASTER_SEKOLAH = [];
   let records = [];
   let currentMode = 'standard';
   let currentTable = 'riwayat';
 
+  function getFaskesId() {
+    if (typeof getScopedFaskesId === 'function') return getScopedFaskesId();
+    return String(
+      window.activeFaskesId ||
+      localStorage.getItem('pkm_active_faskes_id') ||
+      'pkm_melata'
+    ).trim();
+  }
+
+  function getFaskesName() {
+    if (typeof getScopedFaskesName === 'function') return getScopedFaskesName();
+    return String(
+      (window.WL_Sub && window.WL_Sub.state && window.WL_Sub.state.faskesName) ||
+      window.activeFaskesName ||
+      localStorage.getItem('pkm_active_faskes_name') ||
+      'Fasilitas Kesehatan'
+    ).trim();
+  }
+
+  function isSuperadmin() {
+    if (typeof isCurrentUserSuperadmin === 'function') return isCurrentUserSuperadmin();
+    const role = String(
+      (typeof activeUserRole !== 'undefined' && activeUserRole) ||
+      (typeof currentUserRole !== 'undefined' && currentUserRole) ||
+      localStorage.getItem('pkm_app_role') ||
+      ''
+    ).toLowerCase();
+    return role.includes('superadmin');
+  }
+
+  function matchFaskes(d, fId) {
+    if (!fId || isSuperadmin()) return true;
+    const raw = String((d && (d.faskes_id || d.faskesId || d.kode_faskes)) || '').trim();
+    if (raw) return raw === fId;
+    return fId === 'pkm_melata';
+  }
+
+  function getCacheKey() {
+    return `pkm_bias_v2_cloud_cache_${getFaskesId()}`;
+  }
+
+  function syncMasterFromGlobal() {
+    const fId = getFaskesId();
+    const defaultDesa = (typeof ALL_DESA_LIST !== 'undefined' && Array.isArray(ALL_DESA_LIST) && ALL_DESA_LIST[0])
+      ? ALL_DESA_LIST[0]
+      : getFaskesName();
+
+    if (typeof SCHOOL_DATA !== 'undefined' && SCHOOL_DATA && typeof SCHOOL_DATA === 'object') {
+      const names = Object.keys(SCHOOL_DATA);
+      MASTER_SEKOLAH.length = 0;
+      names.forEach((nama, idx) => {
+        const j = SCHOOL_DATA[nama] || 'SD';
+        const d = (typeof SCHOOL_DESA_MAP !== 'undefined' && SCHOOL_DESA_MAP && SCHOOL_DESA_MAP[nama]) || defaultDesa;
+        MASTER_SEKOLAH.push({
+          id: 'S' + String(idx + 1).padStart(2, '0'),
+          desa: d,
+          jenjang: j === 'SMA' ? 'SMA/SMK' : j,
+          nama
+        });
+      });
+      return;
+    }
+
+    if (fId === 'pkm_melata') {
+      MASTER_SEKOLAH.length = 0;
+      DEFAULT_MELATA_SEKOLAH.forEach(s => MASTER_SEKOLAH.push({ ...s }));
+    } else {
+      MASTER_SEKOLAH.length = 0;
+    }
+  }
+
   function findSchoolMeta(schoolName) {
     const clean = String(schoolName || '').trim().toUpperCase();
+    const defaultDesa = (typeof ALL_DESA_LIST !== 'undefined' && Array.isArray(ALL_DESA_LIST) && ALL_DESA_LIST[0])
+      ? ALL_DESA_LIST[0]
+      : getFaskesName();
     return MASTER_SEKOLAH.find(s => s.nama.toUpperCase() === clean) || {
       id: 'EXT-' + clean.replace(/\s+/g, '_'),
-      desa: 'Melata',
+      desa: defaultDesa,
       jenjang: 'SD',
       nama: schoolName || '-'
     };
@@ -14938,11 +15558,16 @@ window.BIAS_V2 = (function () {
   }
 
   async function syncFromCloud() {
+    const fId = getFaskesId();
+    const cacheKey = getCacheKey();
+    syncMasterFromGlobal();
+    initDropdowns();
     try {
       const snap = await getDocs(collection(dbRef, COL_BIAS_NAME));
       const cloudList = [];
       snap.forEach(docSnap => {
         const d = docSnap.data();
+        if (!matchFaskes(d, fId)) return;
         const dt = d.data || {};
         const meta = findSchoolMeta(d.sekolah);
         const klsRaw = String(d.kelas || '').replace(/^Kelas\s+/i, '').trim();
@@ -14967,11 +15592,11 @@ window.BIAS_V2 = (function () {
       });
       cloudList.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
       records = cloudList;
-      localStorage.setItem(CACHE_KEY, JSON.stringify(records));
+      localStorage.setItem(cacheKey, JSON.stringify(records));
     } catch (e) {
       console.warn('Memuat cache lokal BIAS:', e);
       try {
-        records = JSON.parse(localStorage.getItem(CACHE_KEY) || '[]');
+        records = JSON.parse(localStorage.getItem(cacheKey) || '[]');
       } catch (_) {
         records = [];
       }
@@ -14980,21 +15605,24 @@ window.BIAS_V2 = (function () {
   }
 
   function initDropdowns() {
-    const desaList = [...new Set(MASTER_SEKOLAH.map(s => s.desa))];
+    const globalDesa = (typeof ALL_DESA_LIST !== 'undefined' && Array.isArray(ALL_DESA_LIST) && ALL_DESA_LIST.length > 0)
+      ? ALL_DESA_LIST
+      : [];
+    const desaList = [...new Set([...globalDesa, ...MASTER_SEKOLAH.map(s => s.desa)].filter(Boolean))];
     const fDesa = document.getElementById('bv2-filter-desa');
     const formDesa = document.getElementById('bv2-form-desa');
     const fSekolah = document.getElementById('bv2-filter-sekolah');
     const formSekolah = document.getElementById('bv2-form-sekolah');
     if (!fDesa) return;
 
-    fDesa.innerHTML = '<option value="">Semua Desa (12 Wilayah)</option>';
+    fDesa.innerHTML = `<option value="">Semua Desa (${desaList.length} Wilayah)</option>`;
     formDesa.innerHTML = '<option value="">-- Pilih Desa --</option>';
     desaList.forEach(d => {
       fDesa.innerHTML += `<option value="${d}">${d}</option>`;
       formDesa.innerHTML += `<option value="${d}">${d}</option>`;
     });
 
-    fSekolah.innerHTML = '<option value="">Semua Sekolah (23 Sekolah)</option>';
+    fSekolah.innerHTML = `<option value="">Semua Sekolah (${MASTER_SEKOLAH.length} Sekolah)</option>`;
     formSekolah.innerHTML = '<option value="">-- Pilih Sekolah --</option>';
     MASTER_SEKOLAH.forEach((s, idx) => {
       fSekolah.innerHTML += `<option value="${s.id}">${idx + 1}. ${s.nama}</option>`;
@@ -15245,7 +15873,7 @@ window.BIAS_V2 = (function () {
     if (infoEl) {
       infoEl.textContent = currentTable === 'riwayat'
         ? `Menampilkan ${filteredRecords.length} catatan input BIAS dari Cloud`
-        : `Menampilkan ${filteredSchools.length} sekolah wilayah ${(typeof activeFaskesName !== 'undefined' && activeFaskesName) ? activeFaskesName : 'Puskesmas Melata'}`;
+        : `Menampilkan ${filteredSchools.length} sekolah wilayah ${getFaskesName()}`;
     }
   }
 
@@ -15256,6 +15884,8 @@ window.BIAS_V2 = (function () {
   }
 
   async function simpanBias() {
+    const fId = getFaskesId();
+    const fName = getFaskesName();
     const tanggal = document.getElementById('bv2-tgl').value;
     const sekolahId = document.getElementById('bv2-form-sekolah').value;
     const periode = document.getElementById('bv2-form-periode').value;
@@ -15284,8 +15914,10 @@ window.BIAS_V2 = (function () {
       const dropOut = Math.max(0, (sasaranL + sasaranP) - (capaianL + capaianP));
 
       if (sasaranL + sasaranP > 0 || capaianL + capaianP > 0) {
-        const docId = `${tanggal}_${school.nama}_kls${kelasNum}_${vaksin}`.replace(/[\s\/]/g, '_').toLowerCase();
+        const docId = `${fId}_${tanggal}_${school.nama}_kls${kelasNum}_${vaksin}`.replace(/[\s\/]/g, '_').toLowerCase();
         await setDoc(doc(dbRef, COL_BIAS_NAME, docId), {
+          faskes_id: fId,
+          faskes_nama: fName,
           sekolah: school.nama,
           desa: school.desa,
           jenjang: school.jenjang,
@@ -15377,6 +16009,7 @@ window.BIAS_V2 = (function () {
 
   function init() {
     if (!document.getElementById('bias-v2-root')) return;
+    syncMasterFromGlobal();
     initDropdowns();
     addKelasRow();
     syncFromCloud();
@@ -15389,19 +16022,24 @@ window.BIAS_V2 = (function () {
   }
 
   function reloadMasterData(desaPosList, sekolahList) {
+    const defaultDesa = (Array.isArray(desaPosList) && desaPosList[0] && (desaPosList[0].desa || desaPosList[0]))
+      ? (desaPosList[0].desa || desaPosList[0])
+      : getFaskesName();
     if (Array.isArray(sekolahList)) {
       MASTER_SEKOLAH.length = 0;
       sekolahList.forEach((s, idx) => {
         MASTER_SEKOLAH.push({
           id: 'S' + String(idx + 1).padStart(2, '0'),
-          desa: s.desa || 'Melata',
+          desa: s.desa || defaultDesa,
           jenjang: s.jenjang === 'SMA' ? 'SMA/SMK' : (s.jenjang || 'SD'),
           nama: s.nama
         });
       });
+    } else {
+      syncMasterFromGlobal();
     }
     initDropdowns();
-    refreshAll();
+    syncFromCloud();
   }
 
   return {
@@ -15435,7 +16073,7 @@ window.BIAS_V2 = (function () {
     const desaVal = document.getElementById('catchup_filter_desa')?.value || 'ALL';
     const scopeEl = document.getElementById('cuKpiScopeBadge');
     if (scopeEl) {
-      const activeNamaFaskes = (typeof activeFaskesName !== 'undefined' && activeFaskesName) ? activeFaskesName : 'Puskesmas Melata';
+      const activeNamaFaskes = (typeof activeFaskesName !== 'undefined' && activeFaskesName) ? activeFaskesName : 'Fasilitas Kesehatan';
       scopeEl.textContent = desaVal === 'ALL'
         ? `Wilayah ${activeNamaFaskes} (Semua Desa)`
         : `Desa ${desaVal}`;
@@ -15621,9 +16259,9 @@ window.BIAS_V2 = (function () {
     if (kejarEl) kejarEl.textContent = kejarCount.toLocaleString('id-ID');
 
     // Hitung kelengkapan target desa dalam wilayah (dinamis sesuai faskes aktif)
-    const jmlDesaDalamWilayah = (typeof DESA_DALAM_WILAYAH !== 'undefined' && Array.isArray(DESA_DALAM_WILAYAH) && DESA_DALAM_WILAYAH.length > 0)
+    const jmlDesaDalamWilayah = (typeof DESA_DALAM_WILAYAH !== 'undefined' && Array.isArray(DESA_DALAM_WILAYAH))
       ? DESA_DALAM_WILAYAH.length
-      : 11;
+      : 0;
     let desaTargetTerisi = 0;
     let totalTargetBayi = 0;
     document.querySelectorAll('#containerTabelIDL tbody tr').forEach(tr => {
@@ -15753,7 +16391,7 @@ window.BIAS_V2 = (function () {
       const pillK = document.getElementById('bv2-pill-kelengkapan');
       const jmlSekolah = (typeof SCHOOL_DATA !== 'undefined' && SCHOOL_DATA)
         ? Object.keys(SCHOOL_DATA).length
-        : 23;
+        : 0;
       if (subK) subK.textContent = 'Klik untuk tampilkan status sekolah';
       if (pillK) pillK.textContent = `${jmlSekolah} Sekolah`;
     }
@@ -16241,11 +16879,11 @@ window.BIAS_V2 = (function () {
       <div class="wl-grid-2">
         <div class="wl-field">
           <label>Nama Puskesmas / Klinik</label>
-          <input type="text" id="wlProfNamaFaskes" class="wl-input" placeholder="Contoh: Puskesmas Melata">
+          <input type="text" id="wlProfNamaFaskes" class="wl-input" placeholder="Masukkan nama Puskesmas / Klinik">
         </div>
         <div class="wl-field">
           <label>Dinas Kesehatan Kab/Kota</label>
-          <input type="text" id="wlProfDinkes" class="wl-input" placeholder="Contoh: Dinas Kesehatan Kab. Lamandau">
+          <input type="text" id="wlProfDinkes" class="wl-input" placeholder="Masukkan nama Dinas Kesehatan Kab/Kota">
         </div>
       </div>
       <div class="wl-field">
@@ -16432,8 +17070,9 @@ import {
 (function() {
   'use strict';
 
-  // Nomor WhatsApp Admin SaaS (Ubah jika diperlukan)
-  const ADMIN_WA_NUMBER = '6285249000000';
+  // Nomor WhatsApp Admin SaaS
+  const ADMIN_WA_NUMBER = '6281549177303';
+  const ADMIN_WA_BACKUP = '081234566837';
   // ID Faskes Utama Pemilik Sistem (Selalu VIP / Lifetime agar tidak pernah terkunci)
   const OWNER_FASKES_IDS = ['pkm_melata', 'puskesmas_melata', 'default'];
 
@@ -16540,35 +17179,63 @@ import {
 
   window.WL_Sub = {
     state: {
-      faskesId: 'puskesmas_melata',
-      faskesName: 'Puskesmas Melata',
-      dinkesName: 'Dinas Kesehatan Kabupaten Lamandau',
+      faskesId: '',
+      faskesName: 'Fasilitas Kesehatan',
+      dinkesName: '',
       alamat: '',
       kapusName: '',
       kapusNip: '',
       pengelolaName: '',
       pengelolaNip: '',
-      plan: 'PRO',
-      status: 'VIP', // VIP | ACTIVE | EXPIRED
+      plan: 'FREE_INPUT',
+      status: 'EXPIRED',
       validUntil: null,
       simulateExpired: false
     },
 
+    getProfileStorageKey(fId) {
+      return `wl_faskes_profile_${String(fId || this.state.faskesId || 'default').trim()}`;
+    },
+
     detectFaskesIdentity() {
-      const savedProfile = JSON.parse(localStorage.getItem('wl_faskes_profile') || 'null');
-      const rawName = (typeof activeFaskesName !== 'undefined' && activeFaskesName)
-        || localStorage.getItem('pkm_active_faskes_name')
-        || (savedProfile && savedProfile.faskesName)
-        || 'Puskesmas Melata';
-
-      const rawId = (typeof activeFaskesId !== 'undefined' && activeFaskesId)
+      const rawId = String(
+        (typeof getScopedFaskesId === 'function' && getScopedFaskesId())
+        || (typeof activeFaskesId !== 'undefined' && activeFaskesId)
         || localStorage.getItem('pkm_active_faskes_id')
-        || slugifyFaskes(rawName);
+        || ''
+      ).trim();
 
-      this.state.faskesId = rawId;
-      this.state.faskesName = rawName;
-      if (savedProfile) {
-        Object.assign(this.state, savedProfile);
+      const rawName = String(
+        (typeof getScopedFaskesName === 'function' && getScopedFaskesName())
+        || (typeof activeFaskesName !== 'undefined' && activeFaskesName)
+        || localStorage.getItem('pkm_active_faskes_name')
+        || 'Fasilitas Kesehatan'
+      ).trim();
+
+      const resolvedId = rawId || slugifyFaskes(rawName);
+      const savedProfile = JSON.parse(localStorage.getItem(this.getProfileStorageKey(resolvedId)) || 'null');
+      const isOwner = OWNER_FASKES_IDS.includes(resolvedId.toLowerCase()) || rawName.toLowerCase().includes('melata');
+
+      this.state = {
+        faskesId: resolvedId,
+        faskesName: rawName,
+        dinkesName: '',
+        alamat: '',
+        kapusName: '',
+        kapusNip: '',
+        pengelolaName: '',
+        pengelolaNip: '',
+        plan: isOwner ? 'PRO' : 'FREE_INPUT',
+        status: isOwner ? 'VIP' : 'EXPIRED',
+        validUntil: null,
+        simulateExpired: false
+      };
+
+      if (savedProfile && savedProfile.faskesId === resolvedId) {
+        Object.assign(this.state, savedProfile, {
+          faskesId: resolvedId,
+          faskesName: savedProfile.faskesName || rawName
+        });
       }
     },
 
@@ -16579,8 +17246,7 @@ import {
         || localStorage.getItem('pkm_app_role')
         || ''
       ).toLowerCase();
-      const headerTxt = (document.querySelector('header, .header, .top-bar')?.textContent || '').toLowerCase();
-      return role.includes('superadmin') || headerTxt.includes('superadmin pusat');
+      return role.includes('superadmin');
     },
 
     isOwnerFaskes() {
@@ -16599,16 +17265,16 @@ import {
 
     async syncFromFirestore() {
       this.detectFaskesIdentity();
+      const cacheKey = this.getProfileStorageKey(this.state.faskesId);
       try {
         const docData = await WL_DB.getDocData('faskes_subscriptions', this.state.faskesId);
         if (docData) {
-          Object.assign(this.state, docData);
+          Object.assign(this.state, docData, { faskesId: this.state.faskesId });
           if (docData.validUntil && new Date(docData.validUntil).getTime() <= Date.now() && !this.isOwnerFaskes() && docData.status !== 'VIP') {
             this.state.status = 'EXPIRED';
           }
-          localStorage.setItem('wl_faskes_profile', JSON.stringify(this.state));
+          localStorage.setItem(cacheKey, JSON.stringify(this.state));
         } else if (!this.isOwnerFaskes()) {
-          // Otomatis daftarkan faskes baru sebagai EXPIRED / UNPAID (input data tetap terbuka)
           const initRecord = {
             faskesId: this.state.faskesId,
             faskesName: this.state.faskesName,
@@ -16618,6 +17284,7 @@ import {
             createdAt: new Date().toISOString()
           };
           Object.assign(this.state, initRecord);
+          localStorage.setItem(cacheKey, JSON.stringify(this.state));
           await WL_DB.setDocData('faskes_subscriptions', this.state.faskesId, initRecord, true).catch(() => {});
         }
       } catch (e) {
@@ -16726,7 +17393,7 @@ import {
         this.state.status = 'ACTIVE';
         this.state.validUntil = res.newValidUntil;
         this.state.simulateExpired = false;
-        localStorage.setItem('wl_faskes_profile', JSON.stringify(this.state));
+        localStorage.setItem(this.getProfileStorageKey(this.state.faskesId), JSON.stringify(this.state));
 
         fb.style.color = '#059669';
         fb.textContent = `✅ Berhasil! Paket ${res.plan} (+${res.addDays} hari) aktif s/d ${formatDateID(res.newValidUntil)}.`;
@@ -16744,7 +17411,7 @@ import {
 
     orderViaWhatsapp() {
       const msg = encodeURIComponent(
-        `Halo Admin, saya ingin memesan Voucher Lisensi Aplikasi Imunisasi White-Label.\n\n` +
+        `Halo Admin (081549177303 / ${ADMIN_WA_BACKUP}), saya ingin memesan Voucher Lisensi Aplikasi Imunisasi White-Label.\n\n` +
         `Nama Faskes: ${this.state.faskesName}\n` +
         `ID Faskes: ${this.state.faskesId}\n` +
         `Mohon info paket & nomor pembayarannya. Terima kasih.`
@@ -16766,6 +17433,7 @@ import {
 
     async saveFaskesProfile() {
       const updates = {
+        faskesId: this.state.faskesId,
         faskesName: document.getElementById('wlProfNamaFaskes').value.trim() || this.state.faskesName,
         dinkesName: document.getElementById('wlProfDinkes').value.trim(),
         alamat: document.getElementById('wlProfAlamat').value.trim(),
@@ -16776,7 +17444,7 @@ import {
         updatedAt: new Date().toISOString()
       };
       Object.assign(this.state, updates);
-      localStorage.setItem('wl_faskes_profile', JSON.stringify(this.state));
+      localStorage.setItem(this.getProfileStorageKey(this.state.faskesId), JSON.stringify(this.state));
       localStorage.setItem('pkm_active_faskes_name', updates.faskesName);
       this.applyWhiteLabelBranding();
       this.renderDock();
@@ -17123,5 +17791,48 @@ import {
 })();
 </script>
 <!-- === AKHIR MODUL WHITE-LABEL SUBSCRIPTION === -->
+<script>
+(function() {
+  // 1. Sinkronisasi status voucher & lisensi ketat berdasarkan faskes_id yang sama
+  if (window.WL_Sub) {
+    const origDetect = window.WL_Sub.detectFaskesIdentity.bind(window.WL_Sub);
+    window.WL_Sub.detectFaskesIdentity = function() {
+      origDetect();
+      const unifiedFId = (typeof getP4FaskesId === 'function')
+        ? getP4FaskesId()
+        : String(window.activeFaskesId || localStorage.getItem('pkm_active_faskes_id') || '').trim();
+      if (unifiedFId) {
+        this.state.faskesId = unifiedFId;
+      }
+    };
+
+    window.WL_Sub.orderViaWhatsapp = function() {
+      const msg = encodeURIComponent(
+        `Halo Admin (081549177303 / 081234566837), saya ingin memesan Voucher Lisensi Aplikasi Imunisasi White-Label.\n\n` +
+        `Nama Faskes: ${this.state.faskesName}\n` +
+        `ID Faskes: ${this.state.faskesId}\n` +
+        `Mohon info paket & nomor pembayarannya. Terima kasih.`
+      );
+      window.open(`https://wa.me/6281549177303?text=${msg}`, '_blank');
+    };
+
+    let lastFullSessionSig = '';
+    setInterval(function() {
+      const fIdNow = (typeof getP4FaskesId === 'function')
+        ? getP4FaskesId()
+        : (localStorage.getItem('pkm_active_faskes_id') || '');
+      const roleNow = localStorage.getItem('pkm_app_role') || '';
+      const userNow = (typeof activePetugasName !== 'undefined' && activePetugasName)
+        ? activePetugasName
+        : (localStorage.getItem('pkm_app_username') || '');
+      const sig = `${fIdNow}|${roleNow}|${userNow}`;
+      if (sig !== lastFullSessionSig) {
+        lastFullSessionSig = sig;
+        window.WL_Sub.syncFromFirestore();
+      }
+    }, 1500);
+  }
+})();
+</script>
 </body>
 </html>
